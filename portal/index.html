@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07142e">
+<title>Portal Sekolah · SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/portal/"><span class="logo">SFL</span><div><b>Portal Sekolah</b><span>Student Football League</span></div></a>
+  <div class="who" id="who"></div>
+  <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
+</div></header>
+<main id="app"><div class="loading">Memuat portal…</div></main>
+
+<dialog id="dlgPlayer" aria-labelledby="dlgPlayerTitle"><form id="formPlayer" method="dialog">
+  <div class="hd"><h3 id="dlgPlayerTitle">Tambah pemain</h3><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
+  <div class="bd">
+    <label>Nama lengkap pemain (sesuai akta)<input name="nama" required autocomplete="off"></label>
+    <div class="grid g2">
+      <label>Tanggal lahir<input name="tgl_lahir" type="date" required></label>
+      <label>No. punggung<input name="no_punggung" type="number" min="1" max="99" inputmode="numeric"></label>
+    </div>
+    <p class="note warn hide" id="ageWarn"></p>
+    <label>Posisi (opsional)<select name="posisi"><option value="">-</option><option>Kiper</option><option>Belakang</option><option>Tengah</option><option>Depan</option></select></label>
+    <div class="file-row"><label>Foto pemain (untuk ID card)<input name="foto" type="file" accept="image/*"></label><small>Foto wajah jelas, latar polos. Otomatis dikecilkan sebelum diupload.</small><small data-cur="foto_path"></small></div>
+    <div class="file-row"><label>Akta kelahiran<input name="akta" type="file" accept="image/*,application/pdf"></label><small>Foto/scan jelas atau PDF, maks 5 MB.</small><small data-cur="akta_path"></small></div>
+    <div class="file-row"><label>Rapor halaman depan (identitas siswa)<input name="raport" type="file" accept="image/*,application/pdf"></label><small data-cur="raport_path"></small></div>
+    <p class="note bad hide" id="playerErr" role="alert"></p>
+  </div>
+  <div class="ft"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="submit" id="savePlayer">Simpan pemain</button></div>
+</form></dialog>
+
+<script>
+(() => {
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signedMany, fname, isPdf, checkFile,
+          ageIssue, fmtDate, umur, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured } = window.SFLX;
+  const app = $("#app");
+  if (!configured()) { notConfigured(app); return; }
+
+  const S = { user: null, school: null, teams: [], players: [], authTab: "masuk", recovering: false };
+  const LOCKED = (t) => t.status === "diajukan" || t.status === "disetujui";
+
+  /* ---------------- AUTH ---------------- */
+  function renderAuth(msg) {
+    $("#logout").classList.add("hide"); $("#who").textContent = "";
+    const tab = S.authTab;
+    app.innerHTML = `<div class="auth">
+      <div class="hero-mini"><h1>SFL ${CFG.season}</h1><p>Daftarkan sekolahmu ke ${esc(CFG.kompetisi)}, input pemain, dan upload dokumen di satu tempat.</p></div>
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button role="tab" type="button" data-tab="masuk" aria-selected="${tab === "masuk"}">Masuk</button>
+          <button role="tab" type="button" data-tab="daftar" aria-selected="${tab === "daftar"}">Daftar sekolah</button>
+        </div>
+        ${msg ? `<p class="note ${msg[0]}">${msg[1]}</p>` : ""}
+        <div id="authBody" style="margin-top:16px"></div>
+      </div></div>`;
+    $$("[data-tab]").forEach((b) => b.onclick = () => { S.authTab = b.dataset.tab; renderAuth(); });
+    const body = $("#authBody");
+    if (tab === "masuk") {
+      body.innerHTML = `<form id="fLogin" class="grid">
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn gold" type="submit">Masuk</button>
+        <button class="btn ghost" type="button" id="toForgot">Lupa password?</button></form>`;
+      $("#fLogin").onsubmit = async (e) => {
+        e.preventDefault(); const f = e.target, btn = f.querySelector("[type=submit]"); btn.disabled = true;
+        const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+        btn.disabled = false; if (error) toast(errMsg(error), true);
+      };
+      $("#toForgot").onclick = () => { S.authTab = "lupa"; renderAuth(); };
+    } else if (tab === "lupa") {
+      body.innerHTML = `<form id="fForgot" class="grid"><p class="muted small" style="margin:0">Masukkan email akun sekolah. Kami kirim link untuk membuat password baru.</p>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <button class="btn gold" type="submit">Kirim link reset</button></form>`;
+      $("#fForgot").onsubmit = async (e) => {
+        e.preventDefault(); const btn = e.target.querySelector("button"); btn.disabled = true;
+        const { error } = await sb.auth.resetPasswordForEmail(e.target.email.value.trim(), { redirectTo: location.origin + "/portal/" });
+        btn.disabled = false;
+        if (error) toast(errMsg(error), true); else { S.authTab = "masuk"; renderAuth(["ok", "Link reset password sudah dikirim. Cek email kamu (termasuk folder spam)."]); }
+      };
+    } else {
+      body.innerHTML = `<form id="fDaftar" class="grid">
+        <label>Nama sekolah / SSB<input name="nama_sekolah" required placeholder="Contoh: SD Harapan Bangsa" autocomplete="organization"></label>
+        <label>Kota Regional Series<select name="kota" required>${CFG.kota.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
+        <div class="grid g2">
+          <label>Nama penanggung jawab<input name="pic_nama" required autocomplete="name"></label>
+          <label>WhatsApp penanggung jawab<input name="pic_wa" type="tel" inputmode="tel" required placeholder="08xx" autocomplete="tel"></label>
+        </div>
+        <label>Email (untuk login)<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password (min. 8 karakter)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label class="check"><input type="checkbox" name="setuju" required><span class="small">Saya mewakili sekolah dan setuju data pemain hanya dipakai panitia SFL untuk verifikasi & ID card pertandingan, serta dihapus setelah musim berakhir.</span></label>
+        <button class="btn gold" type="submit">Buat akun sekolah</button></form>`;
+      $("#fDaftar").onsubmit = async (e) => {
+        e.preventDefault(); const f = e.target, btn = f.querySelector("[type=submit]");
+        if (!/^[0-9+ -]{9,16}$/.test(f.pic_wa.value.trim())) return toast("Nomor WhatsApp sepertinya belum benar.", true);
+        btn.disabled = true; btn.textContent = "Membuat akun…";
+        const { data, error } = await sb.auth.signUp({ email: f.email.value.trim(), password: f.password.value,
+          options: { emailRedirectTo: location.origin + "/portal/",
+            data: { role: "sekolah", nama_sekolah: f.nama_sekolah.value.trim(), kota: f.kota.value, pic_nama: f.pic_nama.value.trim(), pic_wa: f.pic_wa.value.trim() } } });
+        btn.disabled = false; btn.textContent = "Buat akun sekolah";
+        if (error) return toast(errMsg(error), true);
+        if (!data.session) { S.authTab = "masuk"; renderAuth(["ok", `Akun dibuat! Kami mengirim email verifikasi ke <b>${esc(f.email.value.trim())}</b>. Klik link di email itu, lalu masuk di sini.`]); }
+      };
+    }
+  }
+
+  function renderRecovery() {
+    app.innerHTML = `<div class="auth"><div class="card"><h2>Buat password baru</h2>
+      <form id="fNew" class="grid" style="margin-top:12px"><label>Password baru (min. 8 karakter)<input name="p" type="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="btn gold" type="submit">Simpan password</button></form></div></div>`;
+    $("#fNew").onsubmit = async (e) => {
+      e.preventDefault(); const { error } = await sb.auth.updateUser({ password: e.target.p.value });
+      if (error) return toast(errMsg(error), true);
+      S.recovering = false; toast("Password tersimpan."); boot();
+    };
+  }
+
+  /* ---------------- DATA ---------------- */
+  async function load() {
+    const [s, t, p] = await Promise.all([
+      sb.from("schools").select("*").eq("id", S.user.id).maybeSingle(),
+      sb.from("teams").select("*").eq("school_id", S.user.id).order("kategori"),
+      sb.from("players").select("*").eq("school_id", S.user.id).order("created_at")
+    ]);
+    if (s.error || t.error || p.error) throw (s.error || t.error || p.error);
+    S.school = s.data; S.teams = t.data || []; S.players = p.data || [];
+  }
+
+  /* ---------------- DASHBOARD ---------------- */
+  function teamProgress(t) {
+    const ps = S.players.filter((p) => p.team_id === t.id);
+    const docsOk = ps.length > 0 && ps.every((p) => p.foto_path && p.akta_path && p.raport_path);
+    return { ps, docsOk, enough: ps.length >= CFG.minPemain };
+  }
+
+  function renderDash() {
+    const sc = S.school;
+    $("#who").innerHTML = `${esc(sc.nama)}<br><span style="color:#8ea0c4">${esc(S.user.email)}</span>`;
+    const cats = Object.keys(CFG.kategori);
+    const cards = cats.map((k) => {
+      const t = S.teams.find((x) => x.kategori === k);
+      if (!t) return `<button class="team empty" type="button" data-new="${k}"><span class="k">${k}</span><span class="muted">Belum didaftarkan</span><span class="btn sm">+ Daftarkan tim ${k}</span></button>`;
+      const { ps } = teamProgress(t);
+      return `<button class="team" type="button" data-team="${t.id}"><div class="spread"><span class="k">${k}</span>${badge(TEAM_STATUS, t.status)}</div>
+        <span class="muted small">${esc(t.kompetisi)} ${esc(t.kota)} · ${ps.length} pemain</span>
+        <span>${badge(PAY_STATUS, t.status_bayar)}</span>
+        ${t.status === "perlu_perbaikan" ? `<span class="small" style="color:var(--bad)">Ada catatan dari panitia, buka untuk melihat.</span>` : ""}</button>`;
+    }).join("");
+    const rek = CFG.rekening || {};
+    const wa = waLink(`Halo panitia SFL, saya dari ${sc.nama} (akun ${S.user.email}). Saya mau bertanya soal pendaftaran SFL ${CFG.season}.`);
+    app.innerHTML = `<div class="hero-mini"><h1>${esc(sc.nama)}</h1><p>${esc(CFG.kompetisi)} ${esc(sc.kota)} · SFL ${CFG.season}</p></div>
+      <div class="card"><h2>Tim sekolahmu</h2><p class="muted small" style="margin:0">Satu tim per kategori umur. Klik tim untuk mengisi pemain dan dokumen.</p>
+        <div class="teams">${cards}</div></div>
+      <div class="grid g2">
+        <div class="card"><h3>Alur pendaftaran</h3><ol class="steps">
+          <li><i>1</i>Daftarkan tim per kategori</li><li><i>2</i>Isi data pemain + upload foto, akta, rapor</li>
+          <li><i>3</i>Upload surat keterangan sekolah (ttd kepala sekolah & head coach)</li><li><i>4</i>Ajukan verifikasi ke panitia</li>
+          <li><i>5</i>Transfer biaya & upload bukti bayar</li><li><i>6</i>Panitia menyetujui → ID card pemain dicetak</li></ol></div>
+        <div class="card"><h3>Pembayaran</h3>
+          ${CFG.biayaPendaftaran ? `<p style="margin:6px 0"><b>${esc(CFG.biayaPendaftaran)}</b></p>` : `<p class="muted">Biaya pendaftaran diumumkan panitia.</p>`}
+          ${rek.nomor ? `<p class="small" style="margin:0">Transfer ke <b>${esc(rek.bank)} ${esc(rek.nomor)}</b><br>a.n. ${esc(rek.atasNama)}</p>` : ""}
+          <p class="tiny">Upload bukti transfer di halaman masing-masing tim.</p>
+          ${wa ? `<a class="btn ghost sm" href="${wa}" target="_blank" rel="noopener">Tanya panitia via WhatsApp</a>` : ""}</div>
+      </div>`;
+    $$("[data-team]").forEach((b) => b.onclick = () => go(`#tim/${b.dataset.team}`));
+    $$("[data-new]").forEach((b) => b.onclick = () => newTeam(b.dataset.new));
+  }
+
+  async function newTeam(kategori) {
+    if (!confirm(`Daftarkan tim ${kategori} untuk ${CFG.kompetisi} ${S.school.kota}?`)) return;
+    const { data, error } = await sb.from("teams").insert({ school_id: S.user.id, kategori, kota: S.school.kota, season: CFG.season }).select().single();
+    if (error) return toast(errMsg(error), true);
+    S.teams.push(data); toast(`Tim ${kategori} dibuat.`); go(`#tim/${data.id}`);
+  }
+
+  /* ---------------- TEAM PAGE ---------------- */
+  async function renderTeam(id) {
+    const t = S.teams.find((x) => x.id === id);
+    if (!t) return go("#");
+    const { ps, docsOk, enough } = teamProgress(t);
+    const locked = LOCKED(t);
+    const url = await signedMany([t.surat_path, t.bukti_bayar_path, ...ps.map((p) => p.foto_path)]);
+    const ready = { players: enough && ps.length <= CFG.maxPemain, docs: docsOk, surat: !!t.surat_path, ortu: t.persetujuan_ortu };
+    const canSubmit = !locked && Object.values(ready).every(Boolean);
+    const ages = ps.filter((p) => ageIssue(p.tgl_lahir, t.kategori)).length;
+    const docLink = (path, label) => path ? `<a class="doc" href="${url(path) || "#"}" target="_blank" rel="noopener">${label} ✓</a>` : `<span class="doc miss">${label} ✗</span>`;
+
+    const rows = ps.map((p, i) => {
+      const ai = ageIssue(p.tgl_lahir, t.kategori);
+      return `<tr><td>${i + 1}</td>
+        <td>${p.foto_path ? `<img class="thumb" src="${url(p.foto_path) || ""}" alt="">` : `<span class="thumb"></span>`}</td>
+        <td><b>${esc(p.nama)}</b>${p.no_punggung ? ` <span class="tiny">#${p.no_punggung}</span>` : ""}<br><span class="tiny">${fmtDate(p.tgl_lahir)} · ${umur(p.tgl_lahir)} th</span>${ai ? `<br><span class="small" style="color:var(--bad)">⚠ ${esc(ai)}</span>` : ""}${p.catatan_admin ? `<br><span class="small" style="color:var(--bad)">Panitia: ${esc(p.catatan_admin)}</span>` : ""}</td>
+        <td><div class="docs">${docLink(p.foto_path, "Foto")}${docLink(p.akta_path, "Akta")}${docLink(p.raport_path, "Rapor")}</div></td>
+        <td>${badge(PLAYER_STATUS, p.status)}${p.kode_id ? `<br><span class="tiny">${esc(p.kode_id)}</span>` : ""}</td>
+        <td>${locked ? "" : `<div class="row"><button class="btn ghost sm" type="button" data-edit="${p.id}">Ubah</button><button class="btn ghost sm" type="button" data-del="${p.id}" aria-label="Hapus ${esc(p.nama)}">Hapus</button></div>`}</td></tr>`;
+    }).join("");
+
+    const statusNote = {
+      draft: ["info", "Lengkapi semua data lalu tekan <b>Ajukan verifikasi</b>."],
+      diajukan: ["info", "Data sedang diperiksa panitia. Selama proses ini data dikunci dan tidak bisa diubah."],
+      perlu_perbaikan: ["bad", `<b>Panitia meminta perbaikan:</b> ${esc(t.catatan_admin || "lihat catatan di pemain.")}<br>Perbaiki data lalu ajukan ulang.`],
+      disetujui: ["ok", "Tim sudah <b>disetujui</b>. ID card pemain akan dicetak panitia."]
+    }[t.status];
+
+    app.innerHTML = `<div class="noprint"><button class="btn ghost sm" type="button" id="back">← Semua tim</button></div>
+      <div class="card"><div class="spread"><div><h1>Tim ${esc(t.kategori)}</h1><p class="muted" style="margin:2px 0 0">${esc(S.school.nama)} · ${esc(t.kompetisi)} ${esc(t.kota)}</p></div>
+        <div class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</div></div>
+        <p class="note ${statusNote[0]}">${statusNote[1]}</p></div>
+
+      <div class="card"><h2>1. Data tim</h2>
+        <form id="fTeam" class="grid g2" style="margin-top:10px">
+          <label>Nama head coach<input name="head_coach" value="${esc(t.head_coach)}" ${locked ? "disabled" : ""}></label>
+          <label>WhatsApp head coach<input name="head_coach_wa" type="tel" inputmode="tel" value="${esc(t.head_coach_wa)}" ${locked ? "disabled" : ""}></label>
+          ${locked ? "" : `<div><button class="btn sm" type="submit">Simpan data tim</button></div>`}
+        </form></div>
+
+      <div class="card"><div class="spread"><h2>2. Pemain (${ps.length}/${CFG.maxPemain})</h2>
+        ${locked ? "" : `<button class="btn gold" type="button" id="addPlayer" ${ps.length >= CFG.maxPemain ? "disabled" : ""}>+ Tambah pemain</button>`}</div>
+        <p class="tiny" style="margin:4px 0 0">Minimal ${CFG.minPemain}, maksimal ${CFG.maxPemain} pemain. Batas lahir ${esc(t.kategori)}: pada/setelah ${fmtDate(CFG.kategori[t.kategori].lahirMin)}.</p>
+        ${ages ? `<p class="note warn">${ages} pemain melebihi batas umur kategori ini. Periksa tanggal lahirnya, atau pindahkan ke kategori yang sesuai.</p>` : ""}
+        ${ps.length ? `<div class="tbl"><table class="ptable"><thead><tr><th>#</th><th>Foto</th><th>Pemain</th><th>Dokumen</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : `<p class="muted">Belum ada pemain.</p>`}</div>
+
+      <div class="card"><h2>3. Surat keterangan sekolah</h2>
+        <p class="muted small" style="margin:0">Surat dari sekolah yang menyatakan para pemain adalah siswa aktif, ditandatangani kepala sekolah dan head coach. Foto/scan jelas atau PDF.</p>
+        <div class="row" style="margin-top:10px">${docLink(t.surat_path, "Surat keterangan")}
+          ${locked ? "" : `<label class="btn ghost sm" style="display:inline-flex">${t.surat_path ? "Ganti file" : "Upload surat"}<input type="file" id="suratFile" accept="image/*,application/pdf" class="hide"></label>`}</div></div>
+
+      <div class="card"><h2>4. Ajukan verifikasi</h2>
+        <ol class="steps">
+          <li class="${ready.players ? "done" : ""}"><i>${ready.players ? "✓" : "1"}</i>Jumlah pemain ${CFG.minPemain}–${CFG.maxPemain} (sekarang ${ps.length})</li>
+          <li class="${ready.docs ? "done" : ""}"><i>${ready.docs ? "✓" : "2"}</i>Semua pemain punya foto, akta, dan rapor</li>
+          <li class="${ready.surat ? "done" : ""}"><i>${ready.surat ? "✓" : "3"}</i>Surat keterangan sekolah sudah diupload</li>
+          <li class="${ready.ortu ? "done" : ""}"><i>${ready.ortu ? "✓" : "4"}</i>Persetujuan orang tua</li></ol>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="ortu" ${t.persetujuan_ortu ? "checked" : ""} ${locked ? "disabled" : ""}>
+          <span class="small">Sekolah sudah mendapat persetujuan orang tua/wali setiap pemain untuk menyerahkan data & dokumen ini kepada panitia SFL.</span></label>
+        ${locked ? "" : `<div class="row" style="margin-top:14px"><button class="btn gold" type="button" id="submitTeam" ${canSubmit ? "" : "disabled"}>Ajukan verifikasi</button>
+          ${t.status === "draft" && t.status_bayar === "belum" ? `<button class="btn ghost sm" type="button" id="delTeam">Hapus tim</button>` : ""}</div>`}</div>
+
+      <div class="card"><h2>5. Bukti pembayaran</h2>
+        ${CFG.biayaPendaftaran ? `<p style="margin:4px 0"><b>${esc(CFG.biayaPendaftaran)}</b>${CFG.rekening?.nomor ? ` · ${esc(CFG.rekening.bank)} ${esc(CFG.rekening.nomor)} a.n. ${esc(CFG.rekening.atasNama)}` : ""}</p>` : ""}
+        <div class="row" style="margin-top:8px">${badge(PAY_STATUS, t.status_bayar)} ${docLink(t.bukti_bayar_path, "Bukti transfer")}
+          ${t.status_bayar === "lunas" ? "" : `<label class="btn ghost sm" style="display:inline-flex">${t.bukti_bayar_path ? "Ganti bukti" : "Upload bukti transfer"}<input type="file" id="bayarFile" accept="image/*,application/pdf" class="hide"></label>`}</div>
+        ${t.status_bayar === "ditolak" ? `<p class="note bad">Bukti transfer ditolak panitia${t.catatan_admin ? `: ${esc(t.catatan_admin)}` : ""}. Upload ulang bukti yang benar.</p>` : ""}</div>`;
+
+    $("#back").onclick = () => go("#");
+    const fTeam = $("#fTeam");
+    if (!locked) fTeam.onsubmit = async (e) => {
+      e.preventDefault();
+      await saveTeam(t, { head_coach: fTeam.head_coach.value.trim(), head_coach_wa: fTeam.head_coach_wa.value.trim() }, "Data tim tersimpan.");
+    };
+    $("#addPlayer") && ($("#addPlayer").onclick = () => openPlayer(t));
+    $$("[data-edit]").forEach((b) => b.onclick = () => openPlayer(t, S.players.find((p) => p.id === b.dataset.edit)));
+    $$("[data-del]").forEach((b) => b.onclick = async () => {
+      const p = S.players.find((x) => x.id === b.dataset.del);
+      if (!confirm(`Hapus ${p.nama} dari tim?`)) return;
+      const { error } = await sb.from("players").delete().eq("id", p.id);
+      if (error) return toast(errMsg(error), true);
+      await sb.storage.from("dokumen").remove([p.foto_path, p.akta_path, p.raport_path].filter(Boolean));
+      S.players = S.players.filter((x) => x.id !== p.id); toast("Pemain dihapus."); renderTeam(t.id);
+    });
+    const ortu = $("#ortu"); if (!locked) ortu.onchange = () => saveTeam(t, { persetujuan_ortu: ortu.checked });
+    const sf = $("#suratFile"); if (sf) sf.onchange = () => fileField(t, sf.files[0], "surat_path", "surat", "Surat keterangan tersimpan.");
+    const bf = $("#bayarFile"); if (bf) bf.onchange = () => fileField(t, bf.files[0], "bukti_bayar_path", "bayar", "Bukti transfer terkirim. Panitia akan mengecek.", { status_bayar: "menunggu_cek" });
+    const st = $("#submitTeam"); if (st) st.onclick = async () => {
+      if (!confirm("Ajukan ke panitia? Selama diverifikasi, data tim dan pemain dikunci.")) return;
+      await saveTeam(t, { status: "diajukan" }, "Terkirim! Panitia akan memeriksa data timmu.");
+    };
+    const dt = $("#delTeam"); if (dt) dt.onclick = async () => {
+      if (ps.length) return toast("Hapus semua pemain dulu sebelum menghapus tim.", true);
+      if (!confirm(`Hapus tim ${t.kategori}?`)) return;
+      const { error } = await sb.from("teams").delete().eq("id", t.id);
+      if (error) return toast(errMsg(error), true);
+      S.teams = S.teams.filter((x) => x.id !== t.id); go("#");
+    };
+  }
+
+  async function saveTeam(t, patch, okMsg) {
+    const { data, error } = await sb.from("teams").update(patch).eq("id", t.id).select().maybeSingle();
+    if (error) { toast(errMsg(error), true); return renderTeam(t.id); }
+    if (!data) { toast("Data tim sedang dikunci untuk verifikasi.", true); await refresh(); return; }
+    Object.assign(t, data); if (okMsg) toast(okMsg); renderTeam(t.id);
+  }
+
+  async function fileField(t, file, col, folder, okMsg, extra = {}) {
+    if (!file) return;
+    const bad = checkFile(file); if (bad) return toast(bad, true);
+    try {
+      toast("Mengupload…");
+      const path = await upload(`${S.user.id}/${t.id}/${folder}-${fname(file)}`, file);
+      const old = t[col];
+      await saveTeam(t, { [col]: path, ...extra }, okMsg);
+      if (old && old !== path && t[col] === path) sb.storage.from("dokumen").remove([old]);
+    } catch (e) { toast(errMsg(e), true); }
+  }
+
+  /* ---------------- PLAYER DIALOG ---------------- */
+  const dlg = $("#dlgPlayer"), fp = $("#formPlayer");
+  $$("[data-close]", dlg).forEach((b) => b.onclick = () => dlg.close());
+  let editing = null;
+  function openPlayer(team, p) {
+    editing = { team, p };
+    fp.reset(); $("#playerErr").classList.add("hide"); $("#ageWarn").classList.add("hide");
+    $("#dlgPlayerTitle").textContent = p ? `Ubah ${p.nama}` : `Tambah pemain ${team.kategori}`;
+    if (p) { fp.nama.value = p.nama; fp.tgl_lahir.value = p.tgl_lahir; fp.no_punggung.value = p.no_punggung || ""; fp.posisi.value = p.posisi || ""; }
+    $$("[data-cur]", fp).forEach((el) => el.textContent = p && p[el.dataset.cur] ? "✓ Sudah ada file. Pilih file baru hanya jika ingin mengganti." : "");
+    fp.tgl_lahir.max = new Date().toISOString().slice(0, 10);
+    dlg.showModal();
+  }
+  fp.tgl_lahir.addEventListener("change", () => {
+    const w = ageIssue(fp.tgl_lahir.value, editing.team.kategori), el = $("#ageWarn");
+    el.textContent = w ? `⚠ ${w}. Pemain ini tidak bisa disetujui di kategori ${editing.team.kategori}.` : ""; el.classList.toggle("hide", !w);
+  });
+  fp.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { team, p } = editing, err = $("#playerErr"), btn = $("#savePlayer");
+    const show = (m) => { err.textContent = m; err.classList.remove("hide"); };
+    const files = { foto_path: fp.foto.files[0], akta_path: fp.akta.files[0], raport_path: fp.raport.files[0] };
+    if (fp.foto.files[0] && !/^image\//.test(fp.foto.files[0].type)) return show("Foto pemain harus berupa gambar (JPG/PNG).");
+    for (const f of Object.values(files)) { const b = checkFile(f); if (b) return show(b); }
+    const no = fp.no_punggung.value ? +fp.no_punggung.value : null;
+    if (no && S.players.some((x) => x.team_id === team.id && x.no_punggung === no && (!p || x.id !== p.id))) return show(`Nomor punggung ${no} sudah dipakai pemain lain.`);
+    btn.disabled = true; btn.textContent = "Menyimpan…";
+    try {
+      const row = { nama: fp.nama.value.trim(), tgl_lahir: fp.tgl_lahir.value, no_punggung: no, posisi: fp.posisi.value || null };
+      let rec = p;
+      if (!rec) {
+        const { data, error } = await sb.from("players").insert({ ...row, team_id: team.id, school_id: S.user.id }).select().single();
+        if (error) throw error; rec = data; S.players.push(rec);
+      }
+      const patch = { ...row }, old = [];
+      for (const [col, f] of Object.entries(files)) if (f) {
+        btn.textContent = "Mengupload dokumen…";
+        patch[col] = await upload(`${S.user.id}/${team.id}/${rec.id}-${col.replace("_path", "")}-${fname(f)}`, f);
+        if (rec[col]) old.push(rec[col]);
+      }
+      const { data, error } = await sb.from("players").update(patch).eq("id", rec.id).select().single();
+      if (error) throw error;
+      Object.assign(rec, data);
+      if (old.length) sb.storage.from("dokumen").remove(old);
+      dlg.close(); toast(p ? "Data pemain diperbarui." : "Pemain ditambahkan."); renderTeam(team.id);
+    } catch (e2) { show(errMsg(e2)); }
+    finally { btn.disabled = false; btn.textContent = "Simpan pemain"; }
+  });
+
+  /* ---------------- ROUTER ---------------- */
+  const go = (h) => { if (location.hash === h || (h === "#" && !location.hash)) route(); else location.hash = h; };
+  async function refresh() { await load(); route(); }
+  function route() {
+    if (!S.user) return renderAuth();
+    if (!S.school) {
+      app.innerHTML = `<div class="card auth"><h2>Akun ini bukan akun sekolah</h2><p class="muted">Akun ${esc(S.user.email)} tidak terhubung ke data sekolah. Jika kamu admin, buka <a href="/admin/">panel admin</a>.</p></div>`;
+      return;
+    }
+    const m = location.hash.match(/^#tim\/(.+)$/);
+    m ? renderTeam(m[1]) : renderDash();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  $("#logout").onclick = async () => { await sb.auth.signOut(); location.hash = ""; };
+
+  async function boot() {
+    if (S.recovering) return renderRecovery();
+    const { data: { session } } = await sb.auth.getSession();
+    S.user = session?.user || null;
+    if (!S.user) return renderAuth();
+    $("#logout").classList.remove("hide");
+    try { await load(); route(); } catch (e) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p><button class="btn" onclick="location.reload()">Muat ulang</button></div>`; }
+  }
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === "PASSWORD_RECOVERY") { S.recovering = true; return renderRecovery(); }
+    if (ev === "SIGNED_IN" && !S.user && session) setTimeout(boot, 0);
+    if (ev === "SIGNED_OUT") { S.user = null; S.school = null; renderAuth(); }
+  });
+  boot();
+})();
+</script>
+</body>
+</html>

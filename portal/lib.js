@@ -1,0 +1,118 @@
+/* SFL Portal — fungsi bersama untuk /portal dan /admin */
+(function () {
+  const CFG = window.SFL_PORTAL;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const configured = () => !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
+  const sb = configured() ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+
+  let toastTimer;
+  function toast(msg, bad = false) {
+    let t = $("#toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.toggle("bad", bad); t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), bad ? 6000 : 3200);
+  }
+
+  // Pesan error Supabase → bahasa yang dimengerti sekolah
+  function errMsg(e) {
+    const m = (e && (e.message || e.error_description || e.msg)) || String(e || "");
+    if (/Invalid login credentials/i.test(m)) return "Email atau password salah.";
+    if (/Email not confirmed/i.test(m)) return "Email belum diverifikasi. Cek kotak masuk (atau folder spam) email kamu.";
+    if (/already registered|already been registered/i.test(m)) return "Email ini sudah terdaftar. Silakan masuk, atau pakai Lupa password.";
+    if (/Password should be at least/i.test(m)) return "Password minimal 8 karakter.";
+    if (/rate limit|too many/i.test(m)) return "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.";
+    if (/row-level security/i.test(m)) return "Data ini sedang dikunci (sedang diverifikasi panitia) atau bukan milik akunmu.";
+    if (/duplicate key.*teams_school_id_season_kategori/i.test(m)) return "Sekolahmu sudah mendaftarkan tim di kategori ini.";
+    if (/Payload too large|exceeded the maximum allowed size/i.test(m)) return "File terlalu besar (maks 5 MB).";
+    if (/mime type/i.test(m)) return "Format file tidak didukung. Gunakan JPG, PNG, atau PDF.";
+    if (/Failed to fetch|NetworkError/i.test(m)) return "Koneksi internet bermasalah. Coba lagi.";
+    return m || "Terjadi kesalahan. Coba lagi.";
+  }
+
+  // Kecilkan foto sebelum diupload (hemat kuota & cepat di sinyal lemah). PDF dibiarkan.
+  async function shrink(file, maxSide = 1600, quality = 0.82) {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+      if (scale === 1 && file.size < 900000) return file;
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", quality));
+      return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+    } catch (e) { return file; }
+  }
+
+  function checkFile(file) {
+    if (!file) return null;
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)) return "Format file harus JPG, PNG, atau PDF.";
+    return null;
+  }
+
+  async function upload(path, file) {
+    const f = await shrink(file);
+    if (f.size > 5 * 1024 * 1024) throw new Error("File terlalu besar (maks 5 MB). Coba foto ulang dengan resolusi lebih kecil.");
+    const { error } = await sb.storage.from("dokumen").upload(path, f, { upsert: true, contentType: f.type });
+    if (error) throw error;
+    return path;
+  }
+
+  const urlCache = new Map();
+  async function signed(path) {
+    if (!path) return null;
+    const hit = urlCache.get(path);
+    if (hit && hit.exp > Date.now()) return hit.url;
+    const { data, error } = await sb.storage.from("dokumen").createSignedUrl(path, 600);
+    if (error) return null;
+    urlCache.set(path, { url: data.signedUrl, exp: Date.now() + 540000 });
+    return data.signedUrl;
+  }
+  async function signedMany(paths) {
+    const list = [...new Set(paths.filter(Boolean))].filter((p) => !(urlCache.get(p)?.exp > Date.now()));
+    if (list.length) {
+      const { data } = await sb.storage.from("dokumen").createSignedUrls(list, 600);
+      (data || []).forEach((d) => d.signedUrl && urlCache.set(d.path, { url: d.signedUrl, exp: Date.now() + 540000 }));
+    }
+    return (p) => urlCache.get(p)?.url || null;
+  }
+
+  const fname = (file) => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.${file.type === "application/pdf" ? "pdf" : "jpg"}`;
+  const isPdf = (p) => /\.pdf$/i.test(p || "");
+
+  // Cek umur sesuai kategori
+  function ageIssue(tgl, kategori) {
+    const k = CFG.kategori[kategori];
+    if (!tgl || !k) return null;
+    return tgl < k.lahirMin ? `Lahir sebelum ${fmtDate(k.lahirMin)}, melebihi batas umur ${kategori}` : null;
+  }
+  const fmtDate = (d) => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
+  const umur = (d) => { if (!d) return ""; const b = new Date(d + "T00:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
+
+  const TEAM_STATUS = {
+    draft: ["Draft", ""], diajukan: ["Menunggu verifikasi", "info"],
+    perlu_perbaikan: ["Perlu perbaikan", "bad"], disetujui: ["Disetujui", "ok"]
+  };
+  const PAY_STATUS = {
+    belum: ["Belum bayar", ""], menunggu_cek: ["Bukti dicek panitia", "info"],
+    lunas: ["Lunas", "ok"], ditolak: ["Bukti ditolak", "bad"]
+  };
+  const PLAYER_STATUS = { menunggu: ["Menunggu", ""], disetujui: ["Disetujui", "ok"], ditolak: ["Ditolak", "bad"] };
+  const badge = (map, s) => { const [t, c] = map[s] || [s, ""]; return `<span class="badge ${c}">${esc(t)}</span>`; };
+
+  function waLink(text) {
+    return CFG.waPanitia ? `https://wa.me/${CFG.waPanitia}?text=${encodeURIComponent(text)}` : null;
+  }
+
+  function notConfigured(el) {
+    el.innerHTML = `<div class="card auth"><h2>Portal belum aktif</h2>
+      <p class="muted">Portal SFL sedang disiapkan. Pendaftaran online akan dibuka bersama pengumuman resmi SFL ${CFG.season}.</p>
+      <a class="btn gold" href="/">Kembali ke sfliga.com</a></div>`;
+  }
+
+  window.SFLX = { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signed, signedMany, fname, isPdf, checkFile,
+    ageIssue, fmtDate, umur, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured };
+})();

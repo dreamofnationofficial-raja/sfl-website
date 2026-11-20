@@ -1,0 +1,27 @@
+/* =====================================================================
+   PENGATURAN PORTAL SFL — ubah di sini, portal & admin otomatis mengikuti.
+   ===================================================================== */
+window.SFL_PORTAL = {
+  // Dari Supabase → Project Settings → API. "anon public key" aman ditaruh di sini.
+  // JANGAN PERNAH menaruh "service_role key" di file ini.
+  supabaseUrl: "",
+  supabaseAnonKey: "",
+
+  season: 2027,
+  kompetisi: "Regional Series",
+  kota: ["Jakarta", "Bogor", "Depok", "Tangerang"],
+
+  // Batas umur: pemain harus lahir PADA atau SETELAH tanggal ini (konfirmasi ke regulasi SFL).
+  kategori: {
+    "U-8":  { lahirMin: "2019-01-01" },
+    "U-10": { lahirMin: "2017-01-01" },
+    "U-12": { lahirMin: "2015-01-01" }
+  },
+  minPemain: 7,
+  maxPemain: 15,
+
+  // Info pembayaran yang tampil ke sekolah. Kosongkan jika belum ada.
+  biayaPendaftaran: "",          // contoh: "Rp 1.500.000 per tim"
+  rekening: { bank: "", nomor: "", atasNama: "" },
+  waPanitia: ""                  // contoh: "6281234567890"
+};
