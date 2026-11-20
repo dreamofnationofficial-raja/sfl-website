@@ -206,7 +206,15 @@ drop policy if exists players_delete on public.players;
 create policy players_delete on public.players for delete
   using ((school_id = auth.uid() and public.team_editable(team_id)) or public.is_admin());
 
+-- Izin akses untuk pengguna yang sudah login (RLS di atas tetap membatasi baris mana yang boleh dilihat/diubah)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.schools, public.teams, public.players to authenticated;
+grant select on public.admins to authenticated;
+grant usage, select on sequence public.player_kode_seq to authenticated;
 grant execute on function public.is_admin() to authenticated;
+grant execute on function public.team_editable(uuid) to authenticated;
+-- Pengunjung yang belum login tidak boleh menyentuh tabel apa pun
+revoke all on public.schools, public.teams, public.players, public.admins from anon;
 
 -- ---------- PENYIMPANAN DOKUMEN (privat, maks 5 MB, hanya JPG/PNG/WEBP/PDF) ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
