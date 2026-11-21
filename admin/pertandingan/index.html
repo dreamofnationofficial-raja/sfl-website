@@ -348,9 +348,10 @@
           || `<p class="muted">Belum ada tim ${esc(e.kategori)} yang mendaftar${e.kota ? " di " + esc(e.kota) : ""}.</p>`}</div></div>
 
       <div class="card"><h3>2. Format</h3>
+        <p class="small muted" style="margin:4px 0 0">Menentukan bentuk turnamen: tim dibagi ke beberapa <b>grup</b> (saling bertemu di hari 1), lalu tim terbaik masuk <b>babak gugur</b> (kalah langsung tersingkir, hari 2). Tidak yakin? Klik <b>Pakai format saran</b>.</p>
         <div class="grid g2" style="margin-top:8px">
-          <label>Jumlah grup<select id="fG" ${locked ? "disabled" : ""}>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${G0 === n ? "selected" : ""}>${n === 0 ? "Tanpa grup (langsung gugur)" : n + " grup"}</option>`).join("")}</select></label>
-          <label>Babak gugur<select id="fK" ${locked ? "disabled" : ""}>${[[0, "Tanpa babak gugur"], [2, "Final (2 tim)"], [4, "Semifinal (4 tim)"], [8, "Perempat final (8 tim)"], [16, "16 besar"]].map(([v, t]) => `<option value="${v}" ${K0 === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          <label>Jumlah grup<select id="fG" ${locked ? "disabled" : ""}>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${G0 === n ? "selected" : ""}>${n === 0 ? "Tanpa grup (langsung gugur)" : n + " grup"}</option>`).join("")}</select><span class="tiny">Contoh: 8 tim → 2 grup berisi 4 tim</span></label>
+          <label>Babak gugur<select id="fK" ${locked ? "disabled" : ""}>${[[0, "Tanpa babak gugur"], [2, "Final (2 tim)"], [4, "Semifinal (4 tim)"], [8, "Perempat final (8 tim)"], [16, "16 besar"]].map(([v, t]) => `<option value="${v}" ${K0 === v ? "selected" : ""}>${t}</option>`).join("")}</select><span class="tiny">Berapa tim yang lolos dari grup. Semifinal = 4 tim lolos</span></label>
         </div>
         <div class="sum" id="fSum"></div>
         <div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="sug" ${locked ? "disabled" : ""}>Pakai format saran</button>
@@ -380,7 +381,7 @@
       const n = picked().length, i = M.formatInfo(n, G(), K());
       $("#cnt").textContent = `${n} tim dipilih`;
       const gc = {}; if (G()) picked().forEach((id) => { const v = $(`[data-g="${id}"]`)?.value; gc[v || "-"] = (gc[v || "-"] || 0) + 1; });
-      $("#fSum").innerHTML = n < 2 ? "Pilih tim dulu." : `<b>${n} tim</b>${G() ? ` · grup ${i.sizes.join("/")}` : ""} · <b>${i.total} laga</b>${G() ? ` (grup ${i.grupLaga}, tiap tim ${i.lagaPerTim[0] === i.lagaPerTim[1] ? i.lagaPerTim[0] : i.lagaPerTim.join("–")} laga di hari 1)` : ""}${K() ? ` · gugur ${i.gugurLaga} laga` : ""}
+      $("#fSum").innerHTML = n < 2 ? "Centang tim peserta di bagian <b>1. Tim peserta</b> dulu. Setelah itu di sini muncul hitungannya: jumlah grup, jumlah laga, dan siapa yang lolos." : `<b>${n} tim</b>${G() ? ` · grup ${i.sizes.join("/")}` : ""} · <b>${i.total} laga</b>${G() ? ` (grup ${i.grupLaga}, tiap tim ${i.lagaPerTim[0] === i.lagaPerTim[1] ? i.lagaPerTim[0] : i.lagaPerTim.join("–")} laga di hari 1)` : ""}${K() ? ` · gugur ${i.gugurLaga} laga` : ""}
         ${i.lolos ? `<br>Lolos: ${esc(i.lolos)}` : ""}${n < 8 ? `<br><b style="color:var(--warn)">⚠ Kurang dari 8 tim.</b>` : ""}
         ${G() && gc["-"] ? `<br><b style="color:var(--bad)">${gc["-"]} tim belum punya grup.</b>` : ""}${i.err.map((x) => `<br><b style="color:var(--bad)">${esc(x)}</b>`).join("")}`;
       return i;
