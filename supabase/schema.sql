@@ -16,6 +16,8 @@ create table if not exists public.schools (
   created_at  timestamptz not null default now()
 );
 
+alter table public.schools add column if not exists logo_path text;   -- logo sekolah (bucket publik "logo")
+
 create table if not exists public.admins (
   user_id     uuid primary key references auth.users on delete cascade,
   nama        text,
@@ -132,6 +134,9 @@ begin
       if not exists (select 1 from public.players where team_id = new.id) then
         raise exception 'Tambahkan pemain sebelum mengajukan verifikasi.';
       end if;
+      if (select logo_path from public.schools where id = new.school_id) is null then
+        raise exception 'Upload logo sekolah dulu (bagian Profil sekolah di halaman utama portal).';
+      end if;
       if exists (select 1 from public.players where team_id = new.id
                  and (foto_path is null or akta_path is null or raport_path is null or no_punggung is null)) then
         raise exception 'Masih ada pemain yang data/dokumennya belum lengkap (nomor punggung, foto, akta, rapor).';
@@ -237,6 +242,25 @@ create policy dokumen_update on storage.objects for update to authenticated
 drop policy if exists dokumen_delete on storage.objects;
 create policy dokumen_delete on storage.objects for delete to authenticated
   using (bucket_id = 'dokumen' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- ---------- LOGO SEKOLAH (publik: dipakai di website, bagan & konten Instagram) ----------
+-- Bukan data pribadi. Hanya PNG/JPG/WEBP (tanpa SVG), maks 2 MB. Folder = id akun sekolah.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('logo', 'logo', true, 2097152, array['image/png','image/jpeg','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists logo_insert on storage.objects;
+create policy logo_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'logo' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+drop policy if exists logo_update on storage.objects;
+create policy logo_update on storage.objects for update to authenticated
+  using (bucket_id = 'logo' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+drop policy if exists logo_delete on storage.objects;
+create policy logo_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'logo' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+drop policy if exists logo_select on storage.objects;
+create policy logo_select on storage.objects for select to authenticated
+  using (bucket_id = 'logo' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
 -- =====================================================================
 -- MODUL PERTANDINGAN & BAGAN
@@ -480,7 +504,7 @@ language sql stable security definer set search_path = public as $$
         'ukuran_gugur', e.ukuran_gugur, 'status', e.status,
         'diperbarui', greatest(e.updated_at, (select max(m.updated_at) from public.matches m where m.event_id = e.id)))) from ev e), '[]'::jsonb),
     'teams', coalesce((select jsonb_agg(jsonb_build_object(
-        'event_id', et.event_id, 'team_id', et.team_id, 'nama', s.nama, 'grup', et.grup,
+        'event_id', et.event_id, 'team_id', et.team_id, 'nama', s.nama, 'logo', s.logo_path, 'grup', et.grup,
         'seed', et.seed, 'peringkat_manual', et.peringkat_manual))
       from public.event_teams et join ev on ev.id = et.event_id
       join public.teams t on t.id = et.team_id join public.schools s on s.id = t.school_id), '[]'::jsonb),

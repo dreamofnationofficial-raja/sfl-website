@@ -43,7 +43,7 @@
 <script>
 (() => {
   const { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signedMany, fname, isPdf, checkFile,
-          ageIssue, fmtDate, umur, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured } = window.SFLX;
+          ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured } = window.SFLX;
   const app = $("#app");
   if (!configured()) { notConfigured(app); return; }
 
@@ -96,6 +96,8 @@
           <label>Nama penanggung jawab<input name="pic_nama" required autocomplete="name"></label>
           <label>WhatsApp penanggung jawab<input name="pic_wa" type="tel" inputmode="tel" required placeholder="08xx" autocomplete="tel"></label>
         </div>
+        <div class="file-row"><label>Logo sekolah<input name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <small>PNG/JPG, maks 2 MB. Sebaiknya PNG latar transparan, bentuk persegi. Dipakai di website, bagan & konten Instagram SFL. Bisa diupload nanti.</small></div>
         <label>Email (untuk login)<input name="email" type="email" autocomplete="email" required></label>
         <label>Password (min. 8 karakter)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
         <label class="check"><input type="checkbox" name="setuju" required><span class="small">Saya mewakili sekolah dan setuju data pemain hanya dipakai panitia SFL untuk verifikasi & ID card pertandingan, serta dihapus setelah musim berakhir.</span></label>
@@ -103,12 +105,19 @@
       $("#fDaftar").onsubmit = async (e) => {
         e.preventDefault(); const f = e.target, btn = f.querySelector("[type=submit]");
         if (!/^[0-9+ -]{9,16}$/.test(f.pic_wa.value.trim())) return toast("Nomor WhatsApp sepertinya belum benar.", true);
+        const logo = f.logo.files[0];
+        if (logo && !/^image\/(png|jpeg|webp)$/.test(logo.type)) return toast("Logo harus berupa gambar PNG, JPG, atau WEBP.", true);
         btn.disabled = true; btn.textContent = "Membuat akun…";
         const { data, error } = await sb.auth.signUp({ email: f.email.value.trim(), password: f.password.value,
           options: { emailRedirectTo: location.origin + "/portal/",
             data: { role: "sekolah", nama_sekolah: f.nama_sekolah.value.trim(), kota: f.kota.value, pic_nama: f.pic_nama.value.trim(), pic_wa: f.pic_wa.value.trim() } } });
         btn.disabled = false; btn.textContent = "Buat akun sekolah";
         if (error) return toast(errMsg(error), true);
+        if (logo && data.session) {
+          try { const path = await uploadLogo(data.user.id, logo); await sb.from("schools").update({ logo_path: path }).eq("id", data.user.id); }
+          catch (x) { toast("Akun dibuat, tapi logo gagal diupload. Upload ulang di halaman utama portal.", true); }
+          if (S.user) refresh();
+        }
         if (!data.session) { S.authTab = "masuk"; renderAuth(["ok", `Akun dibuat! Kami mengirim email verifikasi ke <b>${esc(f.email.value.trim())}</b>. Klik link di email itu, lalu masuk di sini.`]); }
       };
     }
@@ -159,11 +168,17 @@
     const rek = CFG.rekening || {};
     const wa = waLink(`Halo panitia SFL, saya dari ${sc.nama} (akun ${S.user.email}). Saya mau bertanya soal pendaftaran SFL ${CFG.season}.`);
     app.innerHTML = `<div class="hero-mini"><h1>${esc(sc.nama)}</h1><p>${esc(CFG.kompetisi)} ${esc(sc.kota)} · SFL ${CFG.season}</p></div>
+      <div class="card"><div class="spread" style="align-items:flex-start"><div><h2>Profil sekolah</h2>
+          <p class="muted small" style="margin:2px 0 0">Logo dipakai di website, bagan, dan konten Instagram SFL. <b>Wajib</b> sebelum mengajukan verifikasi.</p>
+          <p class="tiny" style="margin:4px 0 0">PNG/JPG maks 2 MB, sebaiknya PNG latar transparan berbentuk persegi.</p></div>
+          <div class="row">${sc.logo_path ? `<img src="${logoUrl(sc.logo_path)}" alt="Logo ${esc(sc.nama)}" style="width:84px;height:84px;object-fit:contain;background:#f2f5fb;border:1px solid var(--line);border-radius:12px;padding:6px">`
+            : `<span class="badge bad">Logo belum diupload</span>`}
+            <label class="btn ${sc.logo_path ? "ghost sm" : "gold"}" style="display:inline-flex">${sc.logo_path ? "Ganti logo" : "Upload logo sekolah"}<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div></div></div>
       <div class="card"><h2>Tim sekolahmu</h2><p class="muted small" style="margin:0">Satu tim per kategori umur. Klik tim untuk mengisi pemain dan dokumen.</p>
         <div class="teams">${cards}</div></div>
       <div class="grid g2">
         <div class="card"><h3>Alur pendaftaran</h3><ol class="steps">
-          <li><i>1</i>Daftarkan tim per kategori</li><li><i>2</i>Isi data pemain + upload foto, akta, rapor</li>
+          <li class="${sc.logo_path ? "done" : ""}"><i>${sc.logo_path ? "✓" : "0"}</i>Upload logo sekolah</li><li><i>1</i>Daftarkan tim per kategori</li><li><i>2</i>Isi data pemain + upload foto, akta, rapor</li>
           <li><i>3</i>Upload surat keterangan sekolah (ttd kepala sekolah & head coach)</li><li><i>4</i>Ajukan verifikasi ke panitia</li>
           <li><i>5</i>Transfer biaya & upload bukti bayar</li><li><i>6</i>Panitia menyetujui → ID card pemain dicetak</li></ol></div>
         <div class="card"><h3>Pembayaran</h3>
@@ -172,6 +187,17 @@
           <p class="tiny">Upload bukti transfer di halaman masing-masing tim.</p>
           ${wa ? `<a class="btn ghost sm" href="${wa}" target="_blank" rel="noopener">Tanya panitia via WhatsApp</a>` : ""}</div>
       </div>`;
+    $("#logoFile").onchange = async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        toast("Mengupload logo…");
+        const old = sc.logo_path, path = await uploadLogo(S.user.id, file);
+        const { error } = await sb.from("schools").update({ logo_path: path }).eq("id", S.user.id);
+        if (error) throw error;
+        if (old) sb.storage.from("logo").remove([old]);
+        sc.logo_path = path; toast("Logo sekolah tersimpan."); renderDash();
+      } catch (x) { toast(errMsg(x), true); }
+    };
     $$("[data-team]").forEach((b) => b.onclick = () => go(`#tim/${b.dataset.team}`));
     $$("[data-new]").forEach((b) => b.onclick = () => newTeam(b.dataset.new));
   }
@@ -190,7 +216,7 @@
     const { ps, docsOk, enough } = teamProgress(t);
     const locked = LOCKED(t);
     const url = await signedMany([t.surat_path, t.bukti_bayar_path, ...ps.map((p) => p.foto_path)]);
-    const ready = { players: enough && ps.length <= CFG.maxPemain, docs: docsOk, surat: !!t.surat_path, ortu: t.persetujuan_ortu };
+    const ready = { players: enough && ps.length <= CFG.maxPemain, docs: docsOk, surat: !!t.surat_path, ortu: t.persetujuan_ortu, logo: !!S.school.logo_path };
     const canSubmit = !locked && Object.values(ready).every(Boolean);
     const ages = ps.filter((p) => ageIssue(p.tgl_lahir, t.kategori)).length;
     const docLink = (path, label) => path ? `<a class="doc" href="${url(path) || "#"}" target="_blank" rel="noopener">${label} ✓</a>` : `<span class="doc miss">${label} ✗</span>`;
@@ -241,7 +267,8 @@
           <li class="${ready.players ? "done" : ""}"><i>${ready.players ? "✓" : "1"}</i>Jumlah pemain ${CFG.minPemain}–${CFG.maxPemain} (sekarang ${ps.length})</li>
           <li class="${ready.docs ? "done" : ""}"><i>${ready.docs ? "✓" : "2"}</i>Semua pemain punya nomor punggung, foto, akta, dan rapor</li>
           <li class="${ready.surat ? "done" : ""}"><i>${ready.surat ? "✓" : "3"}</i>Surat keterangan sekolah sudah diupload</li>
-          <li class="${ready.ortu ? "done" : ""}"><i>${ready.ortu ? "✓" : "4"}</i>Persetujuan orang tua</li></ol>
+          <li class="${ready.ortu ? "done" : ""}"><i>${ready.ortu ? "✓" : "4"}</i>Persetujuan orang tua</li>
+          <li class="${ready.logo ? "done" : ""}"><i>${ready.logo ? "✓" : "5"}</i>Logo sekolah sudah diupload ${ready.logo ? "" : `<a href="#" id="toLogo">(upload di halaman utama)</a>`}</li></ol>
         <label class="check" style="margin-top:12px"><input type="checkbox" id="ortu" ${t.persetujuan_ortu ? "checked" : ""} ${locked ? "disabled" : ""}>
           <span class="small">Sekolah sudah mendapat persetujuan orang tua/wali setiap pemain untuk menyerahkan data & dokumen ini kepada panitia SFL.</span></label>
         ${locked ? "" : `<div class="row" style="margin-top:14px"><button class="btn gold" type="button" id="submitTeam" ${canSubmit ? "" : "disabled"}>Ajukan verifikasi</button>
@@ -254,6 +281,7 @@
         ${t.status_bayar === "ditolak" ? `<p class="note bad">Bukti transfer ditolak panitia${t.catatan_admin ? `: ${esc(t.catatan_admin)}` : ""}. Upload ulang bukti yang benar.</p>` : ""}</div>`;
 
     $("#back").onclick = () => go("#");
+    $("#toLogo") && ($("#toLogo").onclick = (e) => { e.preventDefault(); go("#"); });
     const fTeam = $("#fTeam");
     if (!locked) fTeam.onsubmit = async (e) => {
       e.preventDefault();

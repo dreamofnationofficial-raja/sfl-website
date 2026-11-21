@@ -83,6 +83,28 @@
     return (p) => urlCache.get(p)?.url || null;
   }
 
+  // Logo sekolah: bucket publik "logo". PNG transparan dipertahankan; diperkecil ke maks 800 px.
+  const logoUrl = (path) => path ? `${CFG.supabaseUrl}/storage/v1/object/public/logo/${path.split("/").map(encodeURIComponent).join("/")}` : null;
+  async function uploadLogo(schoolId, file) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error("Logo harus berupa gambar PNG, JPG, atau WEBP.");
+    let f = file;
+    try {
+      const bmp = await createImageBitmap(file), sc = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+      if (sc < 1 || file.size > 1500000) {
+        const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        const type = file.type === "image/jpeg" ? "image/jpeg" : "image/png";
+        const blob = await new Promise((r) => c.toBlob(r, type, 0.9));
+        if (blob) f = new File([blob], "logo." + (type === "image/png" ? "png" : "jpg"), { type });
+      }
+    } catch (e) { /* pakai file asli */ }
+    if (f.size > 2 * 1024 * 1024) throw new Error("Logo terlalu besar (maks 2 MB).");
+    const path = `${schoolId}/logo-${Date.now().toString(36)}.${f.type === "image/jpeg" ? "jpg" : f.type === "image/webp" ? "webp" : "png"}`;
+    const { error } = await sb.storage.from("logo").upload(path, f, { upsert: true, contentType: f.type });
+    if (error) throw error;
+    return path;
+  }
+
   const fname = (file) => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.${file.type === "application/pdf" ? "pdf" : "jpg"}`;
   const isPdf = (p) => /\.pdf$/i.test(p || "");
 
@@ -117,5 +139,5 @@
   }
 
   window.SFLX = { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signed, signedMany, fname, isPdf, checkFile,
-    ageIssue, fmtDate, umur, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured };
+    ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured };
 })();

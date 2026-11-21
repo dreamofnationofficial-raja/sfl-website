@@ -44,7 +44,7 @@
 
 <script>
 (() => {
-  const { CFG, $, $$, esc, sb, configured, toast, errMsg, signedMany, isPdf, ageIssue, fmtDate, umur,
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, signedMany, isPdf, ageIssue, fmtDate, umur, logoUrl,
           TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, notConfigured } = window.SFLX;
   const app = $("#app");
   if (!configured()) { notConfigured(app); return; }
@@ -123,8 +123,8 @@
       : `<figure><a href="${url(path)}" target="_blank" rel="noopener"><img src="${url(path)}" alt="${label}"></a><figcaption>${label}<a href="${url(path)}" target="_blank" rel="noopener">Buka</a></figcaption></figure>`;
     const wa = (n) => n ? `https://wa.me/${String(n).replace(/\D/g, "").replace(/^0/, "62")}` : null;
     app.innerHTML = `<a class="btn ghost sm" href="#">← Semua tim</a>
-      <div class="card"><div class="spread"><div><h1>${esc(sc.nama)} · ${esc(t.kategori)}</h1>
-        <p class="muted" style="margin:2px 0 0">${esc(t.kompetisi)} ${esc(t.kota)} · didaftarkan ${fmtDate(t.created_at.slice(0, 10))}${t.submitted_at ? ` · diajukan ${fmtDate(t.submitted_at.slice(0, 10))}` : ""}</p></div>
+      <div class="card"><div class="spread"><div class="row">${sc.logo_path ? `<img src="${logoUrl(sc.logo_path)}" alt="Logo ${esc(sc.nama)}" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff">` : `<span class="badge warn">Belum ada logo</span>`}<div><h1>${esc(sc.nama)} · ${esc(t.kategori)}</h1>
+        <p class="muted" style="margin:2px 0 0">${esc(t.kompetisi)} ${esc(t.kota)} · didaftarkan ${fmtDate(t.created_at.slice(0, 10))}${t.submitted_at ? ` · diajukan ${fmtDate(t.submitted_at.slice(0, 10))}` : ""}</p></div></div>
         <div class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</div></div>
         <div class="grid g3" style="margin-top:14px">
           <div><span class="tiny">Penanggung jawab</span><br><b>${esc(sc.pic_nama)}</b><br>${wa(sc.pic_wa) ? `<a href="${wa(sc.pic_wa)}" target="_blank" rel="noopener">${esc(sc.pic_wa)}</a>` : "-"}<br><span class="tiny">${esc(sc.email)}</span></div>
