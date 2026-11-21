@@ -1,0 +1,19 @@
+# Panduan kerja repo sfl-website (untuk Claude)
+
+Website resmi SFL (Student Football League) di **sfliga.com**. Setiap push ke branch `main` otomatis dipublish Netlify (~1 menit). Pemilik tidak membuka Netlify/GitHub sendiri: Claude yang mengedit, menguji, dan push.
+
+## Struktur
+- `index.html` — halaman utama, satu file. Isi diatur dari blok `CONFIG` dan `SFL` di `<script>` ("EDIT DI SINI"). Gambar (logo, piala hero `#plate`, foto juara) tertanam base64 → edit pakai skrip Python, jangan baca/tulis ulang file utuh.
+- `portal/` — portal sekolah (sfliga.com/portal). `portal/config.js` = kunci Supabase (publishable, aman publik), batas umur, jumlah pemain, biaya, rekening, WA panitia. `portal/lib.js` & `portal/portal.css` dipakai bersama dengan admin.
+- `admin/` — panel admin (sfliga.com/admin): verifikasi, pembayaran, export CSV, cetak ID card.
+- `supabase/schema.sql` — database + RLS + storage. Perubahan skema: edit file ini (harus idempotent), lalu minta pemilik menjalankannya di Supabase → SQL Editor. Claude tidak punya akses langsung ke Supabase.
+- `docs/SETUP-PORTAL.md` — panduan setup Supabase.
+
+## Aturan
+- Bahasa ke pemilik: Indonesia santai-profesional. Jelaskan hasil, bukan langkah teknis.
+- Sebelum push: render halaman di Chrome headless (desktop 1366px & HP 390px), cek tidak ada error console dan tidak ada scroll horizontal.
+- Perubahan kecil (teks, angka, gambar) → langsung push ke `main`. Perubahan besar (tata letak, fitur baru) → tunjukkan screenshot dulu.
+- Jangan pernah commit: service_role/secret key Supabase, password, data pribadi pemain/sekolah.
+- Data anak dilindungi (UU PDP): jangan melonggarkan RLS atau membuat bucket `dokumen` publik.
+- Rollback darurat: Netlify → Deploys → deploy lama → Publish deploy, atau `git revert` lalu push.
+- Commit message dalam bahasa Indonesia, singkat.
