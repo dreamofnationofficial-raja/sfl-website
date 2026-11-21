@@ -28,7 +28,7 @@
     <label>Nama lengkap pemain (sesuai akta)<input name="nama" required autocomplete="off"></label>
     <div class="grid g2">
       <label>Tanggal lahir<input name="tgl_lahir" type="date" required></label>
-      <label>No. punggung<input name="no_punggung" type="number" min="1" max="99" inputmode="numeric"></label>
+      <label>No. punggung (wajib)<input name="no_punggung" type="number" min="1" max="99" inputmode="numeric" required></label>
     </div>
     <p class="note warn hide" id="ageWarn"></p>
     <label>Posisi (opsional)<select name="posisi"><option value="">-</option><option>Kiper</option><option>Belakang</option><option>Tengah</option><option>Depan</option></select></label>
@@ -139,7 +139,7 @@
   /* ---------------- DASHBOARD ---------------- */
   function teamProgress(t) {
     const ps = S.players.filter((p) => p.team_id === t.id);
-    const docsOk = ps.length > 0 && ps.every((p) => p.foto_path && p.akta_path && p.raport_path);
+    const docsOk = ps.length > 0 && ps.every((p) => p.foto_path && p.akta_path && p.raport_path && p.no_punggung);
     return { ps, docsOk, enough: ps.length >= CFG.minPemain };
   }
 
@@ -226,7 +226,7 @@
 
       <div class="card"><div class="spread"><h2>2. Pemain (${ps.length}/${CFG.maxPemain})</h2>
         ${locked ? "" : `<button class="btn gold" type="button" id="addPlayer" ${ps.length >= CFG.maxPemain ? "disabled" : ""}>+ Tambah pemain</button>`}</div>
-        <p class="tiny" style="margin:4px 0 0">Minimal ${CFG.minPemain}, maksimal ${CFG.maxPemain} pemain. Batas lahir ${esc(t.kategori)}: pada/setelah ${fmtDate(CFG.kategori[t.kategori].lahirMin)}.</p>
+        <p class="tiny" style="margin:4px 0 0">Nomor punggung berlaku untuk satu musim dan dipakai mencatat pencetak gol. Minimal ${CFG.minPemain}, maksimal ${CFG.maxPemain} pemain. Batas lahir ${esc(t.kategori)}: pada/setelah ${fmtDate(CFG.kategori[t.kategori].lahirMin)}.</p>
         ${ages ? `<p class="note warn">${ages} pemain melebihi batas umur kategori ini. Periksa tanggal lahirnya, atau pindahkan ke kategori yang sesuai.</p>` : ""}
         ${ps.length ? `<div class="tbl"><table class="ptable"><thead><tr><th>#</th><th>Foto</th><th>Pemain</th><th>Dokumen</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
           : `<p class="muted">Belum ada pemain.</p>`}</div>
@@ -239,7 +239,7 @@
       <div class="card"><h2>4. Ajukan verifikasi</h2>
         <ol class="steps">
           <li class="${ready.players ? "done" : ""}"><i>${ready.players ? "✓" : "1"}</i>Jumlah pemain ${CFG.minPemain}–${CFG.maxPemain} (sekarang ${ps.length})</li>
-          <li class="${ready.docs ? "done" : ""}"><i>${ready.docs ? "✓" : "2"}</i>Semua pemain punya foto, akta, dan rapor</li>
+          <li class="${ready.docs ? "done" : ""}"><i>${ready.docs ? "✓" : "2"}</i>Semua pemain punya nomor punggung, foto, akta, dan rapor</li>
           <li class="${ready.surat ? "done" : ""}"><i>${ready.surat ? "✓" : "3"}</i>Surat keterangan sekolah sudah diupload</li>
           <li class="${ready.ortu ? "done" : ""}"><i>${ready.ortu ? "✓" : "4"}</i>Persetujuan orang tua</li></ol>
         <label class="check" style="margin-top:12px"><input type="checkbox" id="ortu" ${t.persetujuan_ortu ? "checked" : ""} ${locked ? "disabled" : ""}>
@@ -329,6 +329,7 @@
     if (fp.foto.files[0] && !/^image\//.test(fp.foto.files[0].type)) return show("Foto pemain harus berupa gambar (JPG/PNG).");
     for (const f of Object.values(files)) { const b = checkFile(f); if (b) return show(b); }
     const no = fp.no_punggung.value ? +fp.no_punggung.value : null;
+    if (!no || no < 1 || no > 99) return show("Isi nomor punggung 1–99. Nomor ini dipakai untuk mencatat pencetak gol dan tercetak di ID card.");
     if (no && S.players.some((x) => x.team_id === team.id && x.no_punggung === no && (!p || x.id !== p.id))) return show(`Nomor punggung ${no} sudah dipakai pemain lain.`);
     btn.disabled = true; btn.textContent = "Menyimpan…";
     try {

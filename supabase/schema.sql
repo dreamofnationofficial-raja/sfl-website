@@ -62,6 +62,8 @@ create table if not exists public.players (
 );
 create index if not exists players_team_idx on public.players(team_id);
 create index if not exists teams_school_idx on public.teams(school_id);
+-- Nomor punggung unik dalam satu tim (dipakai untuk mencatat pencetak gol)
+create unique index if not exists players_team_nopunggung_uq on public.players(team_id, no_punggung) where no_punggung is not null;
 create sequence if not exists public.player_kode_seq;
 
 -- ---------- FUNGSI BANTU ----------
@@ -131,8 +133,8 @@ begin
         raise exception 'Tambahkan pemain sebelum mengajukan verifikasi.';
       end if;
       if exists (select 1 from public.players where team_id = new.id
-                 and (foto_path is null or akta_path is null or raport_path is null)) then
-        raise exception 'Masih ada pemain yang dokumennya belum lengkap (foto, akta, rapor).';
+                 and (foto_path is null or akta_path is null or raport_path is null or no_punggung is null)) then
+        raise exception 'Masih ada pemain yang data/dokumennya belum lengkap (nomor punggung, foto, akta, rapor).';
       end if;
       new.submitted_at := now();
     end if;
