@@ -32,6 +32,6 @@ window.SFL_PORTAL = {
     { nama: "SFL Super Cup", kota: false },
     { nama: "Grand Champions", kota: false }
   ],
-  // Nilai awal jadwal otomatis (bisa diubah per kompetisi). durasi = menit per laga termasuk jeda.
-  jadwalDefault: { jam1: "07:30", jam2: "07:30", durasi: 25, lapangan: 2 }
+  // Nilai awal jadwal otomatis (bisa diubah per kompetisi). hari = 1 atau 2 hari; durasi = menit per laga termasuk jeda.
+  jadwalDefault: { hari: 2, jam1: "07:30", jam2: "07:30", durasi: 25, lapangan: 2 }
 };

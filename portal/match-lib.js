@@ -124,7 +124,7 @@
       }));
     }
     if (K >= 2) {
-      const R = rondeCount(K), hari = G ? 2 : 1, rounds = [];
+      const R = rondeCount(K), hari = G && ev.hari_gugur !== 1 ? 2 : 1, rounds = [];
       for (let r = 1; r <= R; r++) {
         const n = teamsInRound(K, r) / 2;
         rounds.push(Array.from({ length: n }, (_, i) => ({ id: uid(), event_id: ev.id, kode: babakKode(K, r, i + 1), fase: "gugur", ronde: r, posisi: i + 1, hari })));

@@ -170,16 +170,18 @@
       <label id="kotaL">Kota<select name="kota">${CFG.kota.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
       <label>Kategori<select name="kategori">${Object.keys(CFG.kategori).map((k) => `<option>${k}</option>`).join("")}</select></label>
       <label>Venue<input name="venue" placeholder="Nama lapangan / lokasi"></label>
-      <div class="grid g2"><label>Tanggal hari 1<input name="h1" type="date"></label><label>Tanggal hari 2<input name="h2" type="date"></label></div>
-      <p class="tiny" style="margin:0">Hari 1 fase grup, hari 2 babak gugur. Bisa diubah nanti.</p>`,
+      <label>Lama kompetisi<select name="nh"><option value="2" ${(d.hari || 2) === 2 ? "selected" : ""}>2 hari (hari 1 grup, hari 2 gugur)</option><option value="1" ${d.hari === 1 ? "selected" : ""}>1 hari (grup lalu gugur di hari yang sama)</option></select></label>
+      <div class="grid g2"><label>Tanggal hari 1<input name="h1" type="date"></label><label id="h2L">Tanggal hari 2<input name="h2" type="date"></label></div>
+      <p class="tiny" style="margin:0">Belum pasti 1 atau 2 hari? Pilih saja dulu, bisa diubah kapan pun di tab Tim & format.</p>`,
       `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="mk">Buat</button>`, () => {
         const f = $("#dlgForm"), sync = () => { const k = KOMP.find((x) => x.nama === f.kompetisi.value); $("#kotaL").style.display = k && k.kota ? "" : "none"; };
         f.kompetisi.onchange = sync; sync();
+        f.nh.onchange = () => ($("#h2L").style.display = f.nh.value === "1" ? "none" : ""); f.nh.onchange();
         $("#mk").onclick = async () => {
           const k = KOMP.find((x) => x.nama === f.kompetisi.value);
           const row = { season: CFG.season, kompetisi: f.kompetisi.value, kota: k.kota ? f.kota.value : null, kategori: f.kategori.value,
-            venue: f.venue.value.trim() || null, tgl_hari1: f.h1.value || null, tgl_hari2: f.h2.value || null,
-            jumlah_grup: k.kota ? 2 : 0, ukuran_gugur: k.kota ? 4 : 8, pengaturan: { ...d } };
+            venue: f.venue.value.trim() || null, tgl_hari1: f.h1.value || null, tgl_hari2: f.nh.value === "1" ? null : f.h2.value || null,
+            jumlah_grup: k.kota ? 2 : 0, ukuran_gugur: k.kota ? 4 : 8, pengaturan: { ...d, hari: +f.nh.value } };
           const res = await run(sb.from("events").insert(row).select().single(), "Kompetisi dibuat. Pilih tim pesertanya.");
           if (res) { dlg.close(); S.tab = "setup"; location.hash = "#e/" + res.id; }
         };
@@ -336,6 +338,7 @@
     const dr = S.draft && S.draft.id === e.id ? S.draft : null;
     const chosen = dr ? new Set(dr.picked) : new Set(S.ets.map((x) => x.team_id)), grp = dr ? dr.grp : Object.fromEntries(S.ets.map((x) => [x.team_id, x.grup || ""]));
     const G0 = dr ? dr.G : e.jumlah_grup, K0 = dr ? dr.K : e.ukuran_gugur;
+    const hari0 = (set.hari ?? (S.matches.some((m) => m.hari === 2) || !S.matches.length ? 2 : 1)) === 1 ? 1 : 2;
     const locked = S.matches.some((m) => m.status !== "terjadwal") || S.goals.length > 0;
     const okTeam = (t) => t.status === "disetujui" && t.status_bayar === "lunas";
     body.innerHTML = `
@@ -360,19 +363,22 @@
       <div class="card"><h3>3. Jadwal & info</h3>
         <div class="grid g2" style="margin-top:8px">
           <label>Venue<input id="sV" value="${esc(e.venue || "")}"></label>
+          <label>Lama kompetisi<select id="sHari"><option value="2" ${hari0 === 2 ? "selected" : ""}>2 hari (grup hari 1, gugur hari 2)</option><option value="1" ${hari0 === 1 ? "selected" : ""}>1 hari (grup lalu gugur)</option></select></label>
           <label>Tanggal hari 1<input id="sD1" type="date" value="${e.tgl_hari1 || ""}"></label>
-          <label>Tanggal hari 2<input id="sD2" type="date" value="${e.tgl_hari2 || ""}"></label>
+          <label class="h2only">Tanggal hari 2<input id="sD2" type="date" value="${e.tgl_hari2 || ""}"></label>
           <label>Jam mulai hari 1<input id="sJ1" type="time" value="${esc(set.jam1)}"></label>
-          <label>Jam mulai hari 2<input id="sJ2" type="time" value="${esc(set.jam2)}"></label>
+          <label class="h2only">Jam mulai hari 2<input id="sJ2" type="time" value="${esc(set.jam2)}"></label>
           <label>Menit per laga (termasuk jeda)<input id="sDur" type="number" min="5" max="120" inputmode="numeric" value="${set.durasi}"></label>
           <label>Jumlah lapangan<input id="sLap" type="number" min="1" max="8" inputmode="numeric" value="${set.lapangan}"></label>
           <label>Status<select id="sSt">${[["persiapan", "Persiapan"], ["berjalan", "Berjalan"], ["selesai", "Selesai"]].map(([v, t]) => `<option value="${v}" ${e.status === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         </div>
+        <div class="sum" id="est"></div>
         <label class="check" style="margin-top:12px"><input type="checkbox" id="sPub" ${e.publik ? "checked" : ""}> Tampilkan jadwal, hasil, klasemen & bagan di sfliga.com</label></div>
 
       ${locked ? `<p class="note warn">Kompetisi sudah berjalan (ada laga dimulai/gol tercatat), jadi tim & format dikunci. Info & jadwal tetap bisa diubah.</p>` : ""}
       <div class="sticky-act"><button class="btn gold" type="button" id="saveInfo">Simpan info</button>
-        ${locked ? `<button class="btn ghost" type="button" id="reTime">Atur ulang jam otomatis</button>` : `<button class="btn green" type="button" id="gen">${S.matches.length ? "Simpan & buat ulang jadwal" : "Simpan & buat jadwal"}</button>`}
+        ${locked ? "" : `<button class="btn green" type="button" id="gen">${S.matches.length ? "Simpan & buat ulang jadwal" : "Simpan & buat jadwal"}</button>`}
+        ${S.matches.length ? `<button class="btn ghost" type="button" id="reTime">Atur ulang hari & jam otomatis</button>` : ""}
         <button class="btn red sm" type="button" id="delEv" style="margin-left:auto">Hapus kompetisi</button></div>`;
 
     const picked = () => $$("[data-team]").filter((c) => c.checked).map((c) => c.dataset.team);
@@ -397,9 +403,27 @@
       const res = M.drawGroups(picked(), G()); Object.entries(res).forEach(([id, g]) => { const s = $(`[data-g="${id}"]`); if (s) s.value = g; }); sum(); toast("Grup diundi. Bisa diubah manual sebelum disimpan.");
     });
 
-    const info = () => ({ venue: $("#sV").value.trim() || null, tgl_hari1: $("#sD1").value || null, tgl_hari2: $("#sD2").value || null,
+    const info = () => ({ venue: $("#sV").value.trim() || null, tgl_hari1: $("#sD1").value || null,
       status: $("#sSt").value, publik: $("#sPub").checked,
-      pengaturan: { jam1: $("#sJ1").value, jam2: $("#sJ2").value, durasi: +$("#sDur").value || 25, lapangan: +$("#sLap").value || 1 } });
+      tgl_hari2: $("#sHari").value === "1" ? null : $("#sD2").value || null,
+      pengaturan: { hari: +$("#sHari").value, jam1: $("#sJ1").value, jam2: $("#sJ2").value, durasi: +$("#sDur").value || 25, lapangan: +$("#sLap").value || 1 } });
+    // perkiraan jam selesai: bantu memutuskan 1 atau 2 hari
+    const est = () => {
+      const p = info().pengaturan, ids = picked(), box = $("#est");
+      $$(".h2only").forEach((x) => (x.style.display = p.hari === 1 ? "none" : ""));
+      if (ids.length < 2 || M.formatInfo(ids.length, G(), K()).err.length) { box.innerHTML = "Perkiraan jam selesai muncul setelah tim & format valid."; return; }
+      let grp = {}; if (G()) { grp = M.drawGroups(ids, G(), () => 0.5); ids.forEach((id) => { const v = $(`[data-g="${id}"]`)?.value; if (v) grp[id] = v; }); }
+      const ms = M.buildMatches({ id: "x", jumlah_grup: G(), ukuran_gugur: K(), hari_gugur: p.hari }, ids.map((id) => ({ team_id: id, grup: grp[id] || null })));
+      const up = M.autoSchedule(ms, p), end = {};
+      up.forEach((u) => { const h = ms.find((m) => m.id === u.id).hari, t = M.toMin(u.jam) + p.durasi; end[h] = Math.max(end[h] || 0, t); });
+      const cnt = (h) => ms.filter((m) => m.hari === h).length;
+      box.innerHTML = `<b>Perkiraan:</b> ` + Object.keys(end).sort().map((h) => `Hari ${h}: ${cnt(+h)} laga, ${h === "1" ? p.jam1 : p.jam2}–<b>${M.toTime(end[h])}</b>`).join(" · ")
+        + `<br><span class="tiny">Dengan ${p.lapangan} lapangan & ${p.durasi} menit per laga. Kalau 1 hari selesai terlalu sore, pilih 2 hari atau tambah lapangan.</span>`;
+    };
+    ["#sHari", "#sJ1", "#sJ2", "#sDur", "#sLap"].forEach((sel) => ($(sel).oninput = $(sel).onchange = est));
+    $$("[data-team], [data-g]").forEach((x) => x.addEventListener("change", est));
+    $("#fK").addEventListener("change", est);
+    est();
     async function saveTeams() {
       const ids = picked(), rows = ids.map((id) => ({ event_id: e.id, team_id: id, grup: G() ? ($(`[data-g="${id}"]`)?.value || null) : null }));
       const gone = S.ets.map((x) => x.team_id).filter((id) => !ids.includes(id));
@@ -426,17 +450,20 @@
       if (!(await saveTeams())) return;
       if (S.matches.length && !(await run(sb.from("matches").delete().eq("event_id", e.id)))) return;
       const ets = picked().map((id) => ({ team_id: id, grup: G() ? $(`[data-g="${id}"]`).value : null }));
-      const ms = M.buildMatches({ id: e.id, jumlah_grup: G(), ukuran_gugur: K() }, ets);
+      const ms = M.buildMatches({ id: e.id, jumlah_grup: G(), ukuran_gugur: K(), hari_gugur: patch.pengaturan.hari }, ets);
       M.autoSchedule(ms, patch.pengaturan).forEach((u) => Object.assign(ms.find((m) => m.id === u.id), u));
       if (!(await run(sb.from("matches").insert(ms)))) return;
       toast(`${ms.length} laga dibuat.`); S.tab = "jadwal"; refresh();
     });
     $("#reTime") && ($("#reTime").onclick = async () => {
-      if (!confirm("Atur ulang jam & lapangan semua laga yang belum dimulai?")) return;
-      const p = info().pengaturan; if (!(await run(sb.from("events").update({ pengaturan: p }).eq("id", e.id)))) return;
-      const ups = M.autoSchedule(S.matches.map((m) => ({ ...m })), p).filter((u) => S.matches.find((m) => m.id === u.id).status === "terjadwal");
-      for (const u of ups) if (!(await run(sb.from("matches").update({ jam: u.jam, lapangan: u.lapangan }).eq("id", u.id)))) return;
-      toast("Jam diperbarui."); refresh();
+      const p = info().pengaturan;
+      if (!confirm(`Atur ulang semua laga yang belum dimulai: ${p.hari === 1 ? "semua laga di 1 hari" : "grup di hari 1, babak gugur di hari 2"}, jam & lapangan dihitung ulang?`)) return;
+      if (!(await run(sb.from("events").update(info()).eq("id", e.id)))) return;
+      const ms = S.matches.map((m) => ({ ...m, hari: m.status !== "terjadwal" ? m.hari : m.fase === "gugur" && e.jumlah_grup ? (p.hari === 1 ? 1 : 2) : 1 }));
+      const ups = M.autoSchedule(ms, p).filter((u) => S.matches.find((m) => m.id === u.id).status === "terjadwal");
+      for (const u of ups) { const h = ms.find((m) => m.id === u.id).hari;
+        if (!(await run(sb.from("matches").update({ hari: h, jam: u.jam, lapangan: u.lapangan }).eq("id", u.id)))) return; }
+      toast("Hari & jam diperbarui."); refresh();
     });
     $("#delEv").onclick = async () => {
       if (!confirm(`Hapus ${evName(e)} beserta semua jadwal, skor, dan gol? Tidak bisa dibatalkan.`)) return;
