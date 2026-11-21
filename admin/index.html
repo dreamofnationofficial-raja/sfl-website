@@ -133,8 +133,8 @@
         </div>
         ${t.catatan_admin ? `<p class="note warn"><b>Catatan terakhir ke sekolah:</b> ${esc(t.catatan_admin)}</p>` : ""}
         <div class="row" style="margin-top:14px">
-          <button class="btn green" id="approve" type="button">Setujui tim</button>
-          <button class="btn red" id="revise" type="button">Minta perbaikan</button>
+          ${t.status === "disetujui" ? `<span class="done-ok">✓ Tim sudah disetujui</span>` : `<button class="btn green" id="approve" type="button">Setujui tim</button>`}
+          <button class="btn ${t.status === "disetujui" ? "ghost sm" : "red"}" id="revise" type="button">Minta perbaikan</button>
           ${t.status !== "draft" ? `<button class="btn ghost sm" id="toDraft" type="button">Buka kunci (kembali ke draft)</button>` : ""}
           <button class="btn ghost sm" id="printTeam" type="button">Cetak ID card tim ini</button></div></div>
 
@@ -142,8 +142,10 @@
         <div class="card"><h3>Surat keterangan sekolah</h3><div class="preview" style="grid-template-columns:minmax(0,1fr);max-width:220px;margin-top:8px">${fig(t.surat_path, "Surat")}</div></div>
         <div class="card"><h3>Pembayaran</h3><p style="margin:4px 0">${badge(PAY_STATUS, t.status_bayar)}</p>
           <div class="preview" style="grid-template-columns:minmax(0,1fr);max-width:220px">${fig(t.bukti_bayar_path, "Bukti transfer")}</div>
-          <div class="row" style="margin-top:10px"><button class="btn green sm" id="paid" type="button" ${t.bukti_bayar_path ? "" : "disabled"}>Tandai lunas</button>
-          <button class="btn red sm" id="payBad" type="button" ${t.bukti_bayar_path ? "" : "disabled"}>Tolak bukti</button></div></div>
+          <div class="row" style="margin-top:10px">${t.status_bayar === "lunas"
+            ? `<span class="done-ok">✓ Sudah lunas</span><button class="btn ghost sm" id="payUndo" type="button">Batalkan lunas</button>`
+            : `<button class="btn green sm" id="paid" type="button" ${t.bukti_bayar_path ? "" : "disabled"}>Tandai lunas</button>
+               ${t.status_bayar === "ditolak" ? `<span class="done-bad">✗ Bukti ditolak</span>` : `<button class="btn red sm" id="payBad" type="button" ${t.bukti_bayar_path ? "" : "disabled"}>Tolak bukti</button>`}`}</div></div>
       </div>
 
       <div class="card"><h2>Pemain (${ps.length})</h2>
@@ -153,7 +155,11 @@
               <br><span class="small">Lahir ${fmtDate(p.tgl_lahir)} (${umur(p.tgl_lahir)} th)${p.posisi ? ` · ${esc(p.posisi)}` : ""}</span>
               ${ai ? `<br><span class="small" style="color:var(--bad);font-weight:700">⚠ ${esc(ai)}</span>` : ""}
               ${p.catatan_admin ? `<br><span class="small" style="color:var(--bad)">Catatan: ${esc(p.catatan_admin)}</span>` : ""}</div>
-              <div class="row"><button class="btn green sm" data-ok="${p.id}" type="button">Setujui</button><button class="btn red sm" data-no="${p.id}" type="button">Tolak</button></div></div>
+              <div class="row">${p.status === "disetujui"
+                ? `<span class="done-ok">✓ Sudah disetujui</span><button class="btn ghost sm" data-undo="${p.id}" type="button">Batalkan</button>`
+                : p.status === "ditolak"
+                ? `<span class="done-bad">✗ Ditolak</span><button class="btn ghost sm" data-ok="${p.id}" type="button">Setujui ulang</button>`
+                : `<button class="btn green sm" data-ok="${p.id}" type="button">Setujui</button><button class="btn red sm" data-no="${p.id}" type="button">Tolak</button>`}</div></div>
             <div class="preview" style="margin-top:10px;max-width:520px">${fig(p.foto_path, "Foto")}${fig(p.akta_path, "Akta")}${fig(p.raport_path, "Rapor")}</div></div>`; }).join("") || `<p class="muted">Belum ada pemain.</p>`}</div>`;
 
     const upd = async (table, match, patch, msg) => {
@@ -172,7 +178,11 @@
       if (note === null) return;
       upd("players", { id: p.id }, { status: "ditolak", catatan_admin: note.trim() || null }, `${p.nama} ditolak.`);
     });
-    $("#approve").onclick = async () => {
+    $$("[data-undo]").forEach((b) => b.onclick = () => {
+      const p = ps.find((x) => x.id === b.dataset.undo);
+      if (confirm(`Batalkan persetujuan ${p.nama}? Status kembali ke "Menunggu".`)) upd("players", { id: p.id }, { status: "menunggu" }, `Persetujuan ${p.nama} dibatalkan.`);
+    });
+    $("#approve") && ($("#approve").onclick = async () => {
       const pending = ps.filter((p) => p.status === "menunggu");
       const ages = pending.filter((p) => ageIssue(p.tgl_lahir, t.kategori));
       if (!confirm(`Setujui tim ini?${pending.length ? `\n${pending.length} pemain berstatus menunggu akan ikut disetujui.` : ""}${ages.length ? `\n⚠ ${ages.length} di antaranya melebihi batas umur!` : ""}`)) return;
@@ -181,7 +191,7 @@
         if (error) return toast(errMsg(error), true);
       }
       upd("teams", { id: t.id }, { status: "disetujui", catatan_admin: null }, "Tim disetujui.");
-    };
+    });
     $("#revise").onclick = () => {
       const note = prompt("Apa yang harus diperbaiki sekolah? (catatan ini dilihat sekolah)", t.catatan_admin || "");
       if (note === null) return;
@@ -189,12 +199,13 @@
       upd("teams", { id: t.id }, { status: "perlu_perbaikan", catatan_admin: note.trim() }, "Permintaan perbaikan dikirim. Kabari sekolah lewat WhatsApp.");
     };
     $("#toDraft") && ($("#toDraft").onclick = () => confirm("Buka kunci? Sekolah bisa mengubah data lagi.") && upd("teams", { id: t.id }, { status: "draft" }, "Kunci dibuka."));
-    $("#paid").onclick = () => upd("teams", { id: t.id }, { status_bayar: "lunas" }, "Ditandai lunas.");
-    $("#payBad").onclick = () => {
+    $("#payUndo") && ($("#payUndo").onclick = () => confirm("Batalkan status lunas? Status kembali ke \"Bukti dicek panitia\".") && upd("teams", { id: t.id }, { status_bayar: "menunggu_cek" }, "Status lunas dibatalkan."));
+    $("#paid") && ($("#paid").onclick = () => upd("teams", { id: t.id }, { status_bayar: "lunas" }, "Ditandai lunas."));
+    $("#payBad") && ($("#payBad").onclick = () => {
       const note = prompt("Alasan bukti ditolak (dilihat sekolah):", "Nominal / rekening tidak sesuai");
       if (note === null) return;
       upd("teams", { id: t.id }, { status_bayar: "ditolak", catatan_admin: note.trim() || t.catatan_admin }, "Bukti bayar ditolak.");
-    };
+    });
     $("#printTeam").onclick = () => printCards(ps.filter((p) => p.status === "disetujui"));
   }
 
