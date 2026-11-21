@@ -14,6 +14,8 @@ a{color:var(--blue)}
 .top .brand b{font:800 22px "Barlow Condensed",sans-serif;letter-spacing:.5px}
 .top .brand div span{display:block;font-size:12px;color:#b9c6e0;line-height:1.1}
 .top .who{font-size:14px;color:#dbe5ff;text-align:right;line-height:1.2}
+.nav{display:flex;gap:4px;margin-right:6px}.nav a{color:#b9c6e0;text-decoration:none;font-weight:700;font-size:14px;padding:8px 10px;border-radius:8px}
+.nav a[aria-current=page]{background:#173f9a;color:#fff}
 .logo{width:38px;height:38px;border-radius:9px;background:var(--blue);display:grid;place-items:center;font:800 15px "Barlow Condensed",sans-serif;color:#fff;border:2px solid var(--gold)}
 main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);margin-top:16px}
@@ -84,6 +86,6 @@ dialog .ft{position:sticky;bottom:0;background:#fff;padding:14px 20px;border-top
 .preview figcaption{padding:6px 8px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:6px}
 .preview .pdf{aspect-ratio:3/4;display:grid;place-items:center;color:var(--soft);font-weight:700;text-decoration:none}
 @media(max-width:860px){.teams,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.teams,.g2,.g3,.preview{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.top .who{display:none}.filters select,.filters input{flex:1}}
+@media(max-width:560px){.nav a{padding:8px 6px;font-size:13px}.top:has(.nav) .brand div{display:none}.teams,.g2,.g3,.preview{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.top .who{display:none}.filters select,.filters input{flex:1}}
 @media(max-width:560px){.ptable thead{display:none}.ptable tr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}.ptable td{border:0;padding:0}.ptable td:first-child{display:none}.ptable td:nth-child(2){grid-row:span 4}.ptable td:last-child:empty{display:none}}
 @media print{.noprint{display:none!important}body{background:#fff}}

@@ -10,6 +10,7 @@ Website resmi SFL. Satu file `index.html`, di-host di Netlify, domain sfliga.com
 ## Portal sekolah & admin
 - `portal/` — portal sekolah (sfliga.com/portal): akun, tim, pemain, dokumen, bukti bayar.
 - `admin/` — panel admin (sfliga.com/admin): verifikasi, pembayaran, export CSV, cetak ID card.
+- `admin/pertandingan/` — jadwal, skor, Gladiator, klasemen, bagan, top skor, DSP (panduan: `docs/PANDUAN-PERTANDINGAN.md`).
 - `portal/config.js` — pengaturan (kunci Supabase, batas umur, jumlah pemain, biaya, rekening).
 - `supabase/schema.sql` — database & aturan keamanan. Setup: lihat `docs/SETUP-PORTAL.md`.
 

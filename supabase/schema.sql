@@ -239,6 +239,272 @@ create policy dokumen_delete on storage.objects for delete to authenticated
   using (bucket_id = 'dokumen' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
 -- =====================================================================
+-- MODUL PERTANDINGAN & BAGAN
+-- Kompetisi (event) = satu kompetisi di satu kota untuk satu kategori, mis. Regional Series Jakarta U-10.
+-- Skor laga = skor waktu normal (dihitung otomatis dari daftar gol).
+-- Gladiator dicatat terpisah di laga dan TIDAK masuk daftar gol / top skor.
+-- =====================================================================
+create table if not exists public.events (
+  id            uuid primary key default gen_random_uuid(),
+  season        int  not null default 2027,
+  kompetisi     text not null default 'Regional Series',
+  kota          text,                                   -- kosong untuk Grand Champions / Super Cup
+  kategori      text not null check (kategori in ('U-8','U-10','U-12')),
+  venue         text,
+  tgl_hari1     date,
+  tgl_hari2     date,
+  jumlah_grup   int  not null default 2 check (jumlah_grup between 0 and 8),
+  ukuran_gugur  int  not null default 4 check (ukuran_gugur in (0,2,4,8,16)),
+  pengaturan    jsonb not null default '{}'::jsonb,       -- jam mulai, durasi laga, jumlah lapangan
+  publik        boolean not null default false,          -- tampil di sfliga.com
+  status        text not null default 'persiapan' check (status in ('persiapan','berjalan','selesai')),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+create unique index if not exists events_uq on public.events (season, kompetisi, coalesce(kota, ''), kategori);
+
+create table if not exists public.event_teams (
+  event_id          uuid not null references public.events on delete cascade,
+  team_id           uuid not null references public.teams on delete cascade,
+  grup              text,
+  seed              int,
+  peringkat_manual  int,           -- jalan terakhir bila panitia harus menetapkan urutan manual
+  primary key (event_id, team_id)
+);
+
+create table if not exists public.matches (
+  id             uuid primary key default gen_random_uuid(),
+  event_id       uuid not null references public.events on delete cascade,
+  kode           text not null,                          -- A1, B3, PF1, SF2, F, GL1 (Gladiator penentu grup)
+  no_laga        int,
+  fase           text not null check (fase in ('grup','gugur','penentu')),
+  grup           text,
+  ronde          int,                                    -- babak gugur: 1 = babak pertama
+  posisi         int,
+  hari           int  not null default 1 check (hari between 1 and 3),
+  jam            time,
+  lapangan       text,
+  home_team_id   uuid references public.teams on delete set null,
+  away_team_id   uuid references public.teams on delete set null,
+  home_label     text,                                   -- label sebelum tim diketahui, mis. "Juara Grup A"
+  away_label     text,
+  skor_home      int  not null default 0,
+  skor_away      int  not null default 0,
+  status         text not null default 'terjadwal' check (status in ('terjadwal','berlangsung','selesai')),
+  glad_pemenang  uuid references public.teams on delete set null,
+  glad_fase      text check (glad_fase in ('3v3','2v2','1v1','penalti')),
+  glad_detik     int  check (glad_detik between 0 and 180),
+  glad_no        int  check (glad_no between 1 and 99),
+  glad_player_id uuid references public.players on delete set null,
+  pen_home       int  check (pen_home >= 0),
+  pen_away       int  check (pen_away >= 0),
+  next_match_id  uuid references public.matches on delete set null,
+  next_slot      text check (next_slot in ('home','away')),
+  catatan        text,
+  updated_at     timestamptz not null default now(),
+  unique (event_id, kode)
+);
+create index if not exists matches_event_idx on public.matches(event_id);
+
+create table if not exists public.goals (
+  id           uuid primary key default gen_random_uuid(),
+  match_id     uuid not null references public.matches on delete cascade,
+  team_id      uuid not null references public.teams on delete cascade,   -- tim yang MENDAPAT gol
+  jenis        text not null default 'biasa' check (jenis in ('biasa','penalti','bunuh_diri')),
+  no_punggung  int  check (no_punggung between 1 and 99),                 -- untuk bunuh diri: nomor pemain lawan
+  player_id    uuid references public.players on delete set null,          -- diisi otomatis dari nomor punggung
+  menit        int  check (menit between 0 and 120),
+  created_by   uuid default auth.uid(),
+  created_at   timestamptz not null default now()
+);
+create index if not exists goals_match_idx on public.goals(match_id);
+
+-- Pemenang laga: skor waktu normal; jika imbang (atau laga penentu) → pemenang Gladiator
+create or replace function public.match_winner(m public.matches) returns uuid
+language sql immutable as $$
+  select case
+    when m.status <> 'selesai' or m.home_team_id is null or m.away_team_id is null then null
+    when m.fase <> 'penentu' and m.skor_home > m.skor_away then m.home_team_id
+    when m.fase <> 'penentu' and m.skor_away > m.skor_home then m.away_team_id
+    else m.glad_pemenang end;
+$$;
+
+-- Nama pemain yang tampil publik: nama depan + inisial (data anak, UU PDP). Contoh: "Raka P.", "M. Fajar R."
+create or replace function public.nama_publik(n text) returns text
+language sql immutable as $$
+  with w as (select regexp_split_to_array(initcap(trim(regexp_replace(coalesce(n, ''), '\s+', ' ', 'g'))), ' ') a)
+  select case
+    when n is null or trim(n) = '' then null
+    when lower(a[1]) in ('muhammad','muhamad','mohammad','mohamad','mochammad','mochamad','muhammmad','moh','moh.','muh','muh.','m','m.','mhd','mhd.')
+         and array_length(a, 1) >= 2
+      then 'M. ' || a[2] || coalesce(' ' || left(a[3], 1) || '.', '')
+    else a[1] || coalesce(' ' || left(a[2], 1) || '.', '') end
+  from w;
+$$;
+
+create or replace function public.touch_updated() returns trigger
+language plpgsql as $$ begin new.updated_at := now(); return new; end $$;
+drop trigger if exists events_touch on public.events;
+create trigger events_touch before update on public.events for each row execute function public.touch_updated();
+
+-- Penjaga data laga
+create or replace function public.matches_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare wt uuid;
+begin
+  new.updated_at := now();
+  if new.home_team_id is not null and new.home_team_id = new.away_team_id then
+    raise exception 'Tim kandang dan tamu tidak boleh sama.';
+  end if;
+  if tg_op = 'UPDATE' and (new.home_team_id is distinct from old.home_team_id or new.away_team_id is distinct from old.away_team_id)
+     and exists (select 1 from public.goals where match_id = new.id) then
+    raise exception 'Laga % sudah punya catatan gol. Hapus golnya dulu sebelum mengganti tim.', new.kode;
+  end if;
+  -- Gladiator
+  if new.glad_pemenang is not null and new.glad_pemenang is distinct from new.home_team_id
+     and new.glad_pemenang is distinct from new.away_team_id then
+    new.glad_pemenang := null;
+  end if;
+  if new.glad_pemenang is null then
+    new.glad_fase := null; new.glad_detik := null; new.glad_no := null; new.glad_player_id := null;
+    new.pen_home := null; new.pen_away := null;
+  elsif new.glad_fase = 'penalti' then
+    new.glad_detik := null; new.glad_no := null; new.glad_player_id := null;
+    if new.pen_home is null or new.pen_away is null or new.pen_home = new.pen_away then
+      raise exception 'Isi skor adu penalti sudden death (tidak boleh imbang).';
+    end if;
+    wt := case when new.pen_home > new.pen_away then new.home_team_id else new.away_team_id end;
+    if wt is distinct from new.glad_pemenang then
+      raise exception 'Pemenang Gladiator tidak sesuai dengan skor adu penalti.';
+    end if;
+  else
+    new.pen_home := null; new.pen_away := null;
+    if new.glad_fase is null then raise exception 'Pilih fase Gladiator saat gol terjadi (3v3, 2v2, 1v1, atau penalti).'; end if;
+    new.glad_player_id := (select id from public.players p
+                           where p.team_id = new.glad_pemenang and p.no_punggung = new.glad_no and p.status = 'disetujui' limit 1);
+  end if;
+  if new.status = 'selesai' and new.fase in ('gugur','penentu') and public.match_winner(new) is null then
+    if new.home_team_id is null or new.away_team_id is null then
+      raise exception 'Laga % belum punya dua tim.', new.kode;
+    end if;
+    raise exception 'Laga % imbang: catat hasil Gladiator dulu sebelum menandai selesai.', new.kode;
+  end if;
+  return new;
+end $$;
+drop trigger if exists matches_guard on public.matches;
+create trigger matches_guard before insert or update on public.matches
+  for each row execute function public.matches_guard();
+
+-- Pemenang babak gugur otomatis maju ke laga berikutnya
+create or replace function public.matches_advance() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare w uuid; nx public.matches;
+begin
+  if new.next_match_id is null or new.fase <> 'gugur' then return null; end if;
+  w := public.match_winner(new);
+  select * into nx from public.matches where id = new.next_match_id;
+  if not found then return null; end if;
+  if (new.next_slot = 'home' and nx.home_team_id is not distinct from w)
+     or (new.next_slot = 'away' and nx.away_team_id is not distinct from w) then return null; end if;
+  if nx.status <> 'terjadwal' then
+    raise exception 'Laga % sudah dimulai/selesai. Kembalikan laga itu ke status Terjadwal dulu sebelum mengubah hasil laga %.', nx.kode, new.kode;
+  end if;
+  if new.next_slot = 'home' then update public.matches set home_team_id = w where id = nx.id;
+  else update public.matches set away_team_id = w where id = nx.id; end if;
+  return null;
+end $$;
+drop trigger if exists matches_advance on public.matches;
+create trigger matches_advance after insert or update on public.matches
+  for each row execute function public.matches_advance();
+
+-- Penjaga gol: tim harus bermain di laga itu; pemain dicari otomatis dari nomor punggung (roster disetujui)
+create or replace function public.goals_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare m public.matches; pt uuid;
+begin
+  if tg_op = 'UPDATE' then new.match_id := old.match_id; new.created_by := old.created_by; new.created_at := old.created_at; end if;
+  select * into m from public.matches where id = new.match_id;
+  if new.team_id is distinct from m.home_team_id and new.team_id is distinct from m.away_team_id then
+    raise exception 'Tim ini tidak bermain di laga %.', m.kode;
+  end if;
+  pt := case when new.jenis = 'bunuh_diri'
+             then case when new.team_id = m.home_team_id then m.away_team_id else m.home_team_id end
+             else new.team_id end;
+  new.player_id := (select id from public.players p
+                    where p.team_id = pt and p.no_punggung = new.no_punggung and p.status = 'disetujui' limit 1);
+  return new;
+end $$;
+drop trigger if exists goals_guard on public.goals;
+create trigger goals_guard before insert or update on public.goals
+  for each row execute function public.goals_guard();
+
+-- Skor laga = jumlah gol yang tercatat
+create or replace function public.goals_score() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare mid uuid := coalesce(new.match_id, old.match_id);
+begin
+  update public.matches m set
+    skor_home = (select count(*) from public.goals g where g.match_id = m.id and g.team_id = m.home_team_id),
+    skor_away = (select count(*) from public.goals g where g.match_id = m.id and g.team_id = m.away_team_id)
+  where m.id = mid;
+  return null;
+end $$;
+drop trigger if exists goals_score on public.goals;
+create trigger goals_score after insert or update or delete on public.goals
+  for each row execute function public.goals_score();
+
+alter table public.events      enable row level security;
+alter table public.event_teams enable row level security;
+alter table public.matches     enable row level security;
+alter table public.goals       enable row level security;
+drop policy if exists events_admin on public.events;
+create policy events_admin on public.events for all using (public.is_admin()) with check (public.is_admin());
+drop policy if exists event_teams_admin on public.event_teams;
+create policy event_teams_admin on public.event_teams for all using (public.is_admin()) with check (public.is_admin());
+drop policy if exists matches_admin on public.matches;
+create policy matches_admin on public.matches for all using (public.is_admin()) with check (public.is_admin());
+drop policy if exists goals_admin on public.goals;
+create policy goals_admin on public.goals for all using (public.is_admin()) with check (public.is_admin());
+grant select, insert, update, delete on public.events, public.event_teams, public.matches, public.goals to authenticated;
+revoke all on public.events, public.event_teams, public.matches, public.goals from anon;
+
+-- Data publik untuk sfliga.com: hanya kompetisi yang dicentang "tampil di website".
+-- Tidak memuat data pribadi selain nama sekolah dan nama pendek pencetak gol.
+create or replace function public.sfl_public(p_season int default 2027) returns jsonb
+language sql stable security definer set search_path = public as $$
+  with ev as (select * from public.events where publik and season = p_season)
+  select jsonb_build_object(
+    'events', coalesce((select jsonb_agg(jsonb_build_object(
+        'id', e.id, 'kompetisi', e.kompetisi, 'kota', e.kota, 'kategori', e.kategori, 'venue', e.venue,
+        'tgl_hari1', e.tgl_hari1, 'tgl_hari2', e.tgl_hari2, 'jumlah_grup', e.jumlah_grup,
+        'ukuran_gugur', e.ukuran_gugur, 'status', e.status,
+        'diperbarui', greatest(e.updated_at, (select max(m.updated_at) from public.matches m where m.event_id = e.id)))) from ev e), '[]'::jsonb),
+    'teams', coalesce((select jsonb_agg(jsonb_build_object(
+        'event_id', et.event_id, 'team_id', et.team_id, 'nama', s.nama, 'grup', et.grup,
+        'seed', et.seed, 'peringkat_manual', et.peringkat_manual))
+      from public.event_teams et join ev on ev.id = et.event_id
+      join public.teams t on t.id = et.team_id join public.schools s on s.id = t.school_id), '[]'::jsonb),
+    'matches', coalesce((select jsonb_agg(jsonb_build_object(
+        'id', m.id, 'event_id', m.event_id, 'kode', m.kode, 'no_laga', m.no_laga, 'fase', m.fase, 'grup', m.grup,
+        'ronde', m.ronde, 'posisi', m.posisi, 'hari', m.hari, 'jam', m.jam, 'lapangan', m.lapangan,
+        'home_team_id', m.home_team_id, 'away_team_id', m.away_team_id, 'home_label', m.home_label, 'away_label', m.away_label,
+        'skor_home', m.skor_home, 'skor_away', m.skor_away, 'status', m.status,
+        'glad_pemenang', m.glad_pemenang, 'glad_fase', m.glad_fase, 'glad_detik', m.glad_detik, 'glad_no', m.glad_no,
+        'glad_nama', public.nama_publik(p.nama), 'pen_home', m.pen_home, 'pen_away', m.pen_away,
+        'next_match_id', m.next_match_id, 'next_slot', m.next_slot))
+      from public.matches m join ev on ev.id = m.event_id
+      left join public.players p on p.id = m.glad_player_id), '[]'::jsonb),
+    'goals', coalesce((select jsonb_agg(jsonb_build_object(
+        'match_id', g.match_id, 'team_id', g.team_id, 'jenis', g.jenis, 'no', g.no_punggung, 'menit', g.menit,
+        'player_id', g.player_id, 'nama', public.nama_publik(p.nama)) order by g.menit nulls last, g.created_at)
+      from public.goals g join public.matches m on m.id = g.match_id join ev on ev.id = m.event_id
+      left join public.players p on p.id = g.player_id), '[]'::jsonb),
+    'waktu', now());
+$$;
+revoke all on function public.sfl_public(int) from public;
+grant execute on function public.sfl_public(int) to anon, authenticated;
+
+-- =====================================================================
 -- MENAMBAH ADMIN (jalankan terpisah, ganti email & nama):
 --   1) Supabase → Authentication → Users → Add user → isi email + password admin
 --   2) Jalankan:

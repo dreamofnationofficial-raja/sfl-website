@@ -23,5 +23,15 @@ window.SFL_PORTAL = {
   // Info pembayaran yang tampil ke sekolah. Kosongkan jika belum ada.
   biayaPendaftaran: "",          // contoh: "Rp 1.500.000 per tim"
   rekening: { bank: "", nomor: "", atasNama: "" },
-  waPanitia: ""                  // contoh: "6281234567890"
+  waPanitia: "",                 // contoh: "6281234567890"
+
+  // ---------- Pertandingan & bagan ----------
+  // Kompetisi yang bisa dibuat di panel admin → Pertandingan. "kota: true" = per kota.
+  kompetisiPertandingan: [
+    { nama: "Regional Series", kota: true },
+    { nama: "SFL Super Cup", kota: false },
+    { nama: "Grand Champions", kota: false }
+  ],
+  // Nilai awal jadwal otomatis (bisa diubah per kompetisi). durasi = menit per laga termasuk jeda.
+  jadwalDefault: { jam1: "07:30", jam2: "07:30", durasi: 25, lapangan: 2 }
 };

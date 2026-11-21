@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07142e">
+<title>Pertandingan · Admin SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<style>
+.evs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:inherit;display:grid;gap:6px}
+.ev:hover{border-color:var(--blue2)}.ev b{font:800 24px/1.05 "Barlow Condensed",sans-serif}
+.subtabs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.subtabs button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 15px Barlow,sans-serif;color:var(--soft);cursor:pointer}
+.subtabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ml{display:grid;gap:8px;margin-top:12px}
+.mr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit}
+.mr:hover{border-color:var(--blue2)}
+.mr .t{font:800 20px/1 "Barlow Condensed",sans-serif}.mr .t small{display:block;font:600 12px Barlow,sans-serif;color:var(--mute);margin-top:3px}
+.mr .tm{display:grid;gap:2px;font-weight:600;font-size:15px}.mr .tm span{display:flex;justify-content:space-between;gap:8px}
+.mr .tm i{font-style:normal;font-weight:800;min-width:18px;text-align:right}.mr .tm .w{color:var(--ok)}
+.mr .meta{font-size:12px;color:var(--mute)}
+.lbl{color:var(--mute);font-style:italic;font-weight:500}
+.live{display:inline-flex;align-items:center;gap:5px;color:#c0362c;font-weight:800;font-size:12px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#e0392d;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.gl{background:#1a1300;color:var(--gold2);border-radius:6px;padding:2px 7px;font:800 11px Barlow,sans-serif;letter-spacing:.6px}
+.board{background:linear-gradient(135deg,#173f9a,#07142e);color:#fff;border-radius:16px;padding:16px;margin-top:12px}
+.board .sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center;margin-top:8px}
+.board .nm{font:800 20px/1.1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.board .sc{font:800 64px/1 "Barlow Condensed",sans-serif;letter-spacing:2px}
+.board .info{font-size:13px;color:#b9c6e0;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.seg button{min-height:44px;border-radius:10px;border:2px solid #2f4c86;background:transparent;color:#dbe5ff;font:700 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.addg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.addg .btn{min-height:56px;font-size:16px}
+.gls{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.gls li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.gls li .x{flex:none;width:34px;height:34px;font-size:17px}
+.side-a{border-left:4px solid var(--blue2)!important}.side-b{border-left:4px solid var(--gold)!important}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.chips button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#f7f9fd;font:800 18px "Barlow Condensed",sans-serif;cursor:pointer;line-height:1.05;padding:4px}
+.chips button small{display:block;font:600 11px Barlow,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff}.chips button[aria-pressed=true] small{color:#b9c6e0}
+.bigno{font:800 40px "Barlow Condensed",sans-serif;text-align:center;min-height:64px}
+.who-prev{min-height:24px;font-weight:700}
+#jn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}#jn button{min-width:0;padding:0 6px;font-size:14px;line-height:1.1}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:#fff;font:700 15px Barlow,sans-serif;cursor:pointer;padding:6px}
+.pick button[aria-pressed=true]{border-color:var(--gold);background:#fff7d6}
+.st td.n,.st th.n{text-align:center}.st tr.q td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
+.st td.ket{font-size:12px;color:var(--mute)}
+.bk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;padding-bottom:6px}
+.bk .col{display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.bk h4{margin:0;font-size:13px;color:var(--mute)}
+.tlist{display:grid;gap:6px;margin-top:8px}
+.tlist label{display:flex;gap:10px;align-items:center;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.tlist label select{width:auto;min-width:76px;margin-left:auto;min-height:38px}
+.sum{background:var(--infobg);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.sticky-act{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+/* DSP — Daftar Susunan Pemain (A4) */
+#print{display:none}
+.dsp{font-family:Barlow,sans-serif;color:#000;page-break-after:always;break-after:page;padding:2mm}
+.dsp:last-child{page-break-after:auto;break-after:auto}
+.dsp .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.8mm solid #000;padding-bottom:2mm}
+.dsp h1{font:800 8mm/1 "Barlow Condensed",sans-serif;margin:0}.dsp .org{font:700 3.4mm Barlow,sans-serif}
+.dsp .code{font:800 7mm/1 "Barlow Condensed",sans-serif;border:.6mm solid #000;padding:1.5mm 3mm;text-align:center}
+.dsp .code small{display:block;font:600 2.6mm Barlow,sans-serif}
+.dsp .info{display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm;font-size:3.3mm;margin:3mm 0}
+.dsp .info b{display:inline-block;min-width:26mm;font-weight:600;color:#333}
+.dsp .tname{font:800 6.5mm "Barlow Condensed",sans-serif;margin:2mm 0;text-transform:uppercase}
+.dsp table{width:100%;border-collapse:collapse;font-size:3.4mm}
+.dsp th,.dsp td{border:.3mm solid #000;padding:1.4mm 1.6mm;text-align:left;color:#000;white-space:normal}
+.dsp th{background:#e8e8e8;font-size:3mm;font-weight:700}
+.dsp td.c,.dsp th.c{text-align:center}.dsp td.no{font:800 4.6mm "Barlow Condensed",sans-serif;text-align:center;width:13mm}
+.dsp .box{display:inline-block;width:4mm;height:4mm;border:.3mm solid #000}
+.dsp .gk{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:3.3mm;margin-top:3mm}
+.dsp .line{border-bottom:.3mm solid #000;display:inline-block;min-width:22mm}
+.dsp .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:7mm;font-size:3.2mm;text-align:center}
+.dsp .sign div{border-top:.3mm solid #000;padding-top:1mm;margin-top:14mm}
+.dsp .rules{font-size:2.8mm;color:#222;margin-top:4mm;line-height:1.35}
+@media print{@page{size:A4;margin:10mm} body>*:not(#print){display:none!important} #print{display:block!important}}
+@media(max-width:860px){.evs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.evs{grid-template-columns:minmax(0,1fr)}.board .sc{font-size:54px}.st .hide-sm{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+<script src="/portal/match-lib.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/admin/pertandingan/"><span class="logo">SFL</span><div><b>Pertandingan</b><span>Jadwal, skor &amp; bagan</span></div></a>
+  <nav class="nav" aria-label="Menu admin"><a href="/admin/">Pendaftaran</a><a href="/admin/pertandingan/" aria-current="page">Pertandingan</a></nav>
+  <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
+</div></header>
+<main id="app"><div class="loading">Memuat…</div></main>
+<div id="print"></div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><form id="dlgForm" method="dialog">
+  <div class="hd"><h3 id="dlgTitle"></h3><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
+  <div class="bd" id="dlgBody"></div>
+  <div class="ft" id="dlgFoot"></div>
+</form></dialog>
+
+<script>
+(() => {
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, fmtDate, notConfigured } = window.SFLX;
+  const M = window.SFLM;
+  const app = $("#app");
+  if (!configured()) { notConfigured(app); return; }
+  const KOMP = CFG.kompetisiPertandingan || [{ nama: "Regional Series", kota: true }];
+  const S = { user: null, ev: null, ets: [], tm: {}, matches: [], goals: [], players: [], tab: sessionStorage.getItem("sfl-m-tab") || "jadwal", day: 1 };
+
+  /* ---------------- util ---------------- */
+  const evName = (e) => `${e.kompetisi}${e.kota ? " " + e.kota : ""} · ${e.kategori}`;
+  const tName = (id) => (id && S.tm[id] ? S.tm[id].nama : null);
+  const side = (m, s) => tName(m[s + "_team_id"]) ? esc(tName(m[s + "_team_id"])) : `<span class="lbl">${esc(m[s + "_label"] || "Belum ditentukan")}</span>`;
+  const jam = (t) => (t ? String(t).slice(0, 5) : "--:--");
+  const tglHari = (h) => (h === 2 ? S.ev.tgl_hari2 : S.ev.tgl_hari1);
+  const roster = (teamId) => S.players.filter((p) => p.team_id === teamId).sort((a, b) => (a.no_punggung ?? 999) - (b.no_punggung ?? 999));
+  const byNo = (teamId, no) => S.players.find((p) => p.team_id === teamId && p.no_punggung === +no);
+  const phase = (m) => m.fase === "grup" ? `Grup ${m.grup}` : m.fase === "penentu" ? `Gladiator penentu Grup ${m.grup}` : M.babakNama(S.ev.ukuran_gugur, m.ronde);
+  const statusTag = (m) => m.status === "berlangsung" ? `<span class="live">LIVE</span>` : m.status === "selesai" ? `<span class="badge ok">Selesai</span>` : `<span class="badge">Terjadwal</span>`;
+  async function run(p, okMsg) { const { error, data } = await p; if (error) { toast(errMsg(error), true); return null; } if (okMsg) toast(okMsg); return data || true; }
+
+  const dlg = $("#dlg");
+  function openDlg(title, body, foot, onOpen) {
+    $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = body; $("#dlgFoot").innerHTML = foot;
+    $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
+    $("#dlgForm").onsubmit = (ev) => { ev.preventDefault(); $("#dlgFoot .btn.gold")?.click(); };
+    dlg.onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); $("#dlgFoot .btn.gold")?.click(); } };
+    dlg.showModal(); onOpen && onOpen();
+  }
+
+  /* ---------------- login ---------------- */
+  function renderLogin() {
+    $("#logout").classList.add("hide");
+    app.innerHTML = `<div class="auth"><div class="card"><h2>Masuk admin</h2>
+      <form id="fl" class="grid" style="margin-top:12px"><label>Email<input name="e" type="email" autocomplete="username" required></label>
+      <label>Password<input name="p" type="password" autocomplete="current-password" required></label><button class="btn gold">Masuk</button></form></div></div>`;
+    $("#fl").onsubmit = async (e) => { e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: e.target.e.value.trim(), password: e.target.p.value });
+      if (error) toast(errMsg(error), true); };
+  }
+
+  /* ---------------- daftar kompetisi ---------------- */
+  async function renderList() {
+    const { data, error } = await sb.from("events").select("*, event_teams(count), matches(status)").eq("season", CFG.season).order("kompetisi").order("kota").order("kategori");
+    if (error) return (app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(error))}</p></div>`);
+    app.innerHTML = `<div class="spread"><h1>Pertandingan SFL ${CFG.season}</h1><button class="btn gold" id="newEv" type="button">+ Buat kompetisi</button></div>
+      <p class="muted small" style="margin:6px 0 0">Satu kompetisi = satu kota & satu kategori (mis. Regional Series Jakarta U-10). Pilih untuk input jadwal & skor.</p>
+      <div class="evs">${data.map((e) => { const ms = e.matches || [], done = ms.filter((m) => m.status === "selesai").length, live = ms.some((m) => m.status === "berlangsung");
+        return `<a class="ev" href="#e/${e.id}"><span class="tiny">${esc(e.kompetisi)}${e.tgl_hari1 ? " · " + fmtDate(e.tgl_hari1) : ""}</span><b>${esc(e.kota || "Jabodetabek")} · ${esc(e.kategori)}</b>
+          <span class="small">${e.event_teams?.[0]?.count || 0} tim · ${done}/${ms.length} laga selesai</span>
+          <span class="row">${live ? `<span class="live">LIVE</span>` : ""}${e.publik ? `<span class="badge ok">Tampil di website</span>` : `<span class="badge">Belum tampil</span>`}</span></a>`; }).join("")
+        || `<div class="card" style="grid-column:1/-1"><p class="muted">Belum ada kompetisi. Klik <b>Buat kompetisi</b> untuk mulai.</p></div>`}</div>`;
+    $("#newEv").onclick = newEvent;
+  }
+
+  function newEvent() {
+    const d = CFG.jadwalDefault || {};
+    openDlg("Buat kompetisi", `
+      <label>Kompetisi<select name="kompetisi">${KOMP.map((k) => `<option>${esc(k.nama)}</option>`).join("")}</select></label>
+      <label id="kotaL">Kota<select name="kota">${CFG.kota.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
+      <label>Kategori<select name="kategori">${Object.keys(CFG.kategori).map((k) => `<option>${k}</option>`).join("")}</select></label>
+      <label>Venue<input name="venue" placeholder="Nama lapangan / lokasi"></label>
+      <div class="grid g2"><label>Tanggal hari 1<input name="h1" type="date"></label><label>Tanggal hari 2<input name="h2" type="date"></label></div>
+      <p class="tiny" style="margin:0">Hari 1 fase grup, hari 2 babak gugur. Bisa diubah nanti.</p>`,
+      `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="mk">Buat</button>`, () => {
+        const f = $("#dlgForm"), sync = () => { const k = KOMP.find((x) => x.nama === f.kompetisi.value); $("#kotaL").style.display = k && k.kota ? "" : "none"; };
+        f.kompetisi.onchange = sync; sync();
+        $("#mk").onclick = async () => {
+          const k = KOMP.find((x) => x.nama === f.kompetisi.value);
+          const row = { season: CFG.season, kompetisi: f.kompetisi.value, kota: k.kota ? f.kota.value : null, kategori: f.kategori.value,
+            venue: f.venue.value.trim() || null, tgl_hari1: f.h1.value || null, tgl_hari2: f.h2.value || null,
+            jumlah_grup: k.kota ? 2 : 0, ukuran_gugur: k.kota ? 4 : 8, pengaturan: { ...d } };
+          const res = await run(sb.from("events").insert(row).select().single(), "Kompetisi dibuat. Pilih tim pesertanya.");
+          if (res) { dlg.close(); S.tab = "setup"; location.hash = "#e/" + res.id; }
+        };
+      });
+  }
+
+  /* ---------------- muat data kompetisi ---------------- */
+  async function loadEvent(id) {
+    const [e, et, m, g] = await Promise.all([
+      sb.from("events").select("*").eq("id", id).single(),
+      sb.from("event_teams").select("*, teams(id, kota, head_coach, status, status_bayar, schools(nama))").eq("event_id", id),
+      sb.from("matches").select("*").eq("event_id", id).order("no_laga"),
+      sb.from("goals").select("*, matches!inner(event_id)").eq("matches.event_id", id).order("menit", { nullsFirst: false }).order("created_at")
+    ]);
+    const err = e.error || et.error || m.error || g.error; if (err) throw err;
+    S.draft = null; S.ev = e.data; S.ets = et.data.map((x) => ({ ...x, nama: x.teams?.schools?.nama || "Tim", team: x.teams }));
+    S.tm = Object.fromEntries(S.ets.map((x) => [x.team_id, x]));
+    S.matches = m.data; S.goals = g.data;
+    const ids = S.ets.map((x) => x.team_id);
+    if (ids.length) {
+      const p = await sb.from("players").select("id, team_id, nama, no_punggung, status, kode_id").in("team_id", ids);
+      if (p.error) throw p.error; S.players = p.data;
+    } else S.players = [];
+  }
+  const refresh = async () => { await loadEvent(S.ev.id); route(true); };
+
+  /* ---------------- halaman kompetisi ---------------- */
+  const TABS = [["jadwal", "Jadwal & skor"], ["klasemen", "Klasemen"], ["bagan", "Bagan"], ["skor", "Top skor"], ["setup", "Tim & format"]];
+  async function renderEvent(id, keep) {
+    if (!keep || !S.ev || S.ev.id !== id) {
+      try { await loadEvent(id); } catch (e) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p><a class="btn ghost sm" href="#">← Kembali</a></div>`; return; }
+    }
+    if (!S.matches.length && S.tab !== "setup") S.tab = "setup";
+    const e = S.ev;
+    app.innerHTML = `<a class="btn ghost sm" href="#">← Semua kompetisi</a>
+      <div class="spread" style="margin-top:12px"><div><h1>${esc(evName(e))}</h1>
+        <p class="muted small" style="margin:2px 0 0">${esc(e.venue || "Venue belum diisi")} · ${e.tgl_hari1 ? fmtDate(e.tgl_hari1) : "tanggal belum diisi"}${e.tgl_hari2 ? " & " + fmtDate(e.tgl_hari2) : ""}</p></div>
+        <div class="row">${e.publik ? `<span class="badge ok">Tampil di sfliga.com</span>` : `<span class="badge warn">Belum tampil di website</span>`}<button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button></div></div>
+      <div class="subtabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" type="button" data-t="${k}" aria-selected="${S.tab === k}">${t}</button>`).join("")}</div>
+      <div id="tabBody"></div>`;
+    $$("[data-t]").forEach((b) => (b.onclick = () => { S.tab = b.dataset.t; sessionStorage.setItem("sfl-m-tab", S.tab); renderEvent(id, true); }));
+    $("#rf").onclick = refresh;
+    ({ jadwal: tabJadwal, klasemen: tabKlasemen, bagan: tabBagan, skor: tabSkor, setup: tabSetup })[S.tab]();
+  }
+
+  /* ---------- Jadwal ---------- */
+  function matchRow(m) {
+    const w = M.winner(m), sc = (s) => (m.status === "terjadwal" ? "" : m["skor_" + s]);
+    return `<a class="mr" href="#m/${m.id}"><div class="t">${jam(m.jam)}<small>${m.lapangan ? "Lap. " + esc(m.lapangan) : ""}</small></div>
+      <div class="tm"><span class="${w && w === m.home_team_id ? "w" : ""}">${side(m, "home")}<i>${m.fase === "penentu" ? "" : sc("home")}</i></span>
+        <span class="${w && w === m.away_team_id ? "w" : ""}">${side(m, "away")}<i>${m.fase === "penentu" ? "" : sc("away")}</i></span>
+        <span class="meta">${esc(m.kode)} · ${esc(phase(m))}${M.isGladiator(m) ? ` · <span class="gl">GLADIATOR</span>` : ""}</span></div>
+      <div>${statusTag(m)}</div></a>`;
+  }
+  function tabJadwal() {
+    const days = [...new Set(S.matches.map((m) => m.hari))].sort();
+    if (!days.includes(S.day)) S.day = days[0] || 1;
+    const list = S.matches.filter((m) => m.hari === S.day).sort((a, b) => jam(a.jam).localeCompare(jam(b.jam)) || String(a.lapangan).localeCompare(String(b.lapangan)) || a.no_laga - b.no_laga);
+    $("#tabBody").innerHTML = `<div class="spread" style="margin-top:14px"><div class="tabs">${days.map((d) => `<button type="button" data-d="${d}" aria-selected="${d === S.day}">Hari ${d}${tglHari(d) ? " · " + fmtDate(tglHari(d)) : ""}</button>`).join("")}</div>
+        <div class="row"><button class="btn ghost sm" id="dspDay" type="button">Cetak DSP hari ini</button></div></div>
+      <div class="ml">${list.map(matchRow).join("") || `<p class="muted">Belum ada laga di hari ini.</p>`}</div>`;
+    $$("[data-d]").forEach((b) => (b.onclick = () => { S.day = +b.dataset.d; tabJadwal(); }));
+    $("#dspDay").onclick = () => printDsp(list);
+  }
+
+  /* ---------- Klasemen ---------- */
+  function tabKlasemen() {
+    const e = S.ev, body = $("#tabBody");
+    if (!e.jumlah_grup) { body.innerHTML = `<div class="card"><p class="muted">Kompetisi ini tanpa fase grup (langsung babak gugur).</p></div>`; return; }
+    const st = M.standings(e, S.ets, S.matches), ko = e.ukuran_gugur ? M.knockoutFill(e, st) : null;
+    const qual = (g, x) => e.ukuran_gugur && (x.rank <= st.q || (ko && ko.pairs.flat().some((s) => s && s.team_id === x.team_id)));
+    body.innerHTML = st.groups.map((g) => `<div class="card"><div class="spread"><h3>Grup ${g.grup}</h3><span class="tiny">${g.played}/${g.matches} laga selesai</span></div>
+      <div class="tbl"><table class="st"><thead><tr><th>#</th><th>Tim</th><th class="n">Main</th><th class="n hide-sm">M</th><th class="n hide-sm">S</th><th class="n hide-sm">K</th><th class="n hide-sm">GM</th><th class="n hide-sm">GK</th><th class="n">SG</th><th class="n">Poin</th><th>Ket.</th></tr></thead>
+      <tbody>${g.rows.map((x) => `<tr class="${qual(g, x) ? "q" : ""}"><td>${x.rank}</td><td><b>${esc(x.nama)}</b></td><td class="n">${x.main}</td><td class="n hide-sm">${x.m}</td><td class="n hide-sm">${x.s}</td><td class="n hide-sm">${x.k}</td><td class="n hide-sm">${x.gm}</td><td class="n hide-sm">${x.gk}</td><td class="n">${x.sg > 0 ? "+" : ""}${x.sg}</td><td class="n"><b>${x.poin}</b></td><td class="ket">${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>
+      ${g.needs.map((n) => `<p class="note warn"><b>Butuh Gladiator penentu:</b> ${n.teams.map((t) => esc(tName(t))).join(", ")} masih sama setelah poin, head-to-head, selisih gol, dan jumlah gol.
+        <br><button class="btn sm" type="button" data-glmk="${g.grup}" style="margin-top:8px">Buat ${n.missing.length} laga Gladiator penentu</button></p>`).join("")}
+      ${g.penentu.length ? `<div class="ml">${g.penentu.map(matchRow).join("")}</div>` : ""}
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" data-man="${g.grup}">Urutan manual panitia</button></div></div>`).join("")
+      + `<p class="tiny">Urutan penentu: poin (3/1/0) → head-to-head → selisih gol → jumlah gol → Gladiator. Garis hijau = posisi lolos.</p>`
+      + (e.ukuran_gugur ? `<div class="card"><h3>Isi bagan babak gugur</h3>
+        ${ko.problems.length ? `<ul class="small" style="margin:6px 0">${ko.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : `<p class="note ok">Semua laga grup selesai. Bagan siap diisi.</p>`}
+        <p class="small muted">Pasangan: ${ko.pairs.map(([a, b]) => `${esc(a?.nama || "?")} vs ${esc(b?.nama || "?")}`).join(" · ") || "-"}</p>
+        <button class="btn gold" type="button" id="fillKo">Isi bagan dari klasemen</button></div>` : "");
+    $$("[data-glmk]").forEach((b) => (b.onclick = () => makePenentu(st.groups.find((g) => g.grup === b.dataset.glmk))));
+    $$("[data-man]").forEach((b) => (b.onclick = () => manualOrder(st.groups.find((g) => g.grup === b.dataset.man))));
+    $("#fillKo") && ($("#fillKo").onclick = () => fillKo(ko));
+  }
+  async function makePenentu(g) {
+    const n = g.needs.flatMap((x) => x.missing), used = S.matches.filter((m) => m.fase === "penentu").length;
+    const last = S.matches.filter((m) => m.grup === g.grup && m.fase === "grup").sort((a, b) => jam(b.jam).localeCompare(jam(a.jam)))[0];
+    const rows = n.map(([a, b], i) => ({ event_id: S.ev.id, kode: `GL${used + i + 1}`, fase: "penentu", grup: g.grup, hari: last?.hari || 1, jam: last?.jam || null,
+      lapangan: last?.lapangan || null, home_team_id: a, away_team_id: b, no_laga: S.matches.length + i + 1 }));
+    if (!confirm(`Buat ${rows.length} laga Gladiator penentu untuk Grup ${g.grup}?`)) return;
+    if (await run(sb.from("matches").insert(rows), "Laga Gladiator penentu dibuat. Isi hasilnya dari Jadwal.")) refresh();
+  }
+  function manualOrder(g) {
+    openDlg(`Urutan manual · Grup ${g.grup}`, `<p class="small muted" style="margin:0">Dipakai hanya jika Gladiator pun tidak bisa memisahkan tim (sangat jarang). Isi 1, 2, 3… untuk tim yang imbang; kosongkan lainnya.</p>
+      ${g.rows.map((x) => `<label style="grid-template-columns:1fr 90px;align-items:center">${esc(x.nama)}<input type="number" min="1" max="20" inputmode="numeric" data-tid="${x.team_id}" value="${x.manual ?? ""}"></label>`).join("")}`,
+      `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="sv">Simpan</button>`, () => {
+        $("#sv").onclick = async () => {
+          for (const i of $$("[data-tid]", dlg)) {
+            const r = await run(sb.from("event_teams").update({ peringkat_manual: i.value ? +i.value : null }).match({ event_id: S.ev.id, team_id: i.dataset.tid }));
+            if (!r) return;
+          }
+          dlg.close(); toast("Urutan manual disimpan."); refresh();
+        };
+      });
+  }
+  async function fillKo(ko) {
+    const r1 = S.matches.filter((m) => m.fase === "gugur" && m.ronde === 1).sort((a, b) => a.posisi - b.posisi);
+    if (!ko.pairs.length) return toast("Klasemen belum lengkap.", true);
+    if (ko.problems.length && !confirm(`Masih ada catatan:\n- ${ko.problems.join("\n- ")}\n\nTetap isi bagan dengan urutan klasemen saat ini?`)) return;
+    if (!ko.problems.length && !confirm("Isi babak gugur pertama dengan tim yang lolos?")) return;
+    for (let i = 0; i < r1.length; i++) {
+      const [a, b] = ko.pairs[i] || [];
+      const ok = await run(sb.from("matches").update({ home_team_id: a?.team_id || null, away_team_id: b?.team_id || null }).eq("id", r1[i].id));
+      if (!ok) return;
+    }
+    toast("Bagan babak gugur terisi."); S.tab = "bagan"; refresh();
+  }
+
+  /* ---------- Bagan ---------- */
+  function tabBagan() {
+    const ko = S.matches.filter((m) => m.fase === "gugur"), R = M.rondeCount(S.ev.ukuran_gugur);
+    if (!ko.length) { $("#tabBody").innerHTML = `<div class="card"><p class="muted">Kompetisi ini tanpa babak gugur.</p></div>`; return; }
+    $("#tabBody").innerHTML = `<div class="card"><div class="bk">${Array.from({ length: R }, (_, i) => i + 1).map((r) => `<div class="col"><h4>${M.babakNama(S.ev.ukuran_gugur, r)}</h4>
+      ${ko.filter((m) => m.ronde === r).sort((a, b) => a.posisi - b.posisi).map(matchRow).join("")}</div>`).join("")}</div>
+      <p class="tiny">Pemenang otomatis maju ke babak berikutnya saat laga ditandai selesai. Babak pertama diisi dari tab Klasemen, atau manual lewat “Ubah laga”.</p></div>`;
+  }
+
+  /* ---------- Top skor ---------- */
+  function tabSkor() {
+    const pl = Object.fromEntries(S.players.map((p) => [p.id, p]));
+    const goals = S.goals.map((g) => ({ ...g, nama: pl[g.player_id]?.nama, no: g.no_punggung }));
+    const top = M.topScorers(goals);
+    const unreg = S.goals.filter((g) => !g.player_id && g.jenis !== "bunuh_diri");
+    let rank = 0, prev = null;
+    $("#tabBody").innerHTML = `<div class="card"><h3>Top skor</h3><div class="tbl"><table><thead><tr><th>#</th><th>Pemain</th><th>Tim</th><th>Gol</th></tr></thead>
+      <tbody>${top.map((x, i) => { if (x.gol !== prev) { rank = i + 1; prev = x.gol; } return `<tr><td>${rank}</td><td><b>${esc(x.nama)}</b> <span class="tiny">#${x.no}</span></td><td>${esc(tName(pl[x.player_id]?.team_id))}</td><td><b>${x.gol}</b>${x.pen ? ` <span class="tiny">(${x.pen} pen)</span>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="4" class="muted">Belum ada gol.</td></tr>`}</tbody></table></div>
+      <p class="tiny">Tidak termasuk gol bunuh diri dan gol Gladiator. Di sfliga.com nama tampil singkat (nama depan + inisial).</p></div>
+      ${unreg.length ? `<div class="card"><h3>Gol tanpa nama (${unreg.length})</h3><p class="small muted">Nomor punggung tidak ada di daftar pemain terverifikasi, jadi belum masuk top skor. Cek ke tim, lalu perbaiki nomor di laga terkait.</p>
+        <ul class="small">${unreg.map((g) => { const m = S.matches.find((x) => x.id === g.match_id); return `<li><a href="#m/${g.match_id}">${esc(m?.kode)}</a> · ${esc(tName(g.team_id))} · ${g.no_punggung ? "#" + g.no_punggung : "nomor tidak dicatat"}</li>`; }).join("")}</ul></div>` : ""}`;
+  }
+
+  /* ---------- Tim & format ---------- */
+  async function tabSetup() {
+    const e = S.ev, body = $("#tabBody"), set = { ...(CFG.jadwalDefault || {}), ...(e.pengaturan || {}) };
+    body.innerHTML = `<div class="loading" style="min-height:20vh">Memuat tim…</div>`;
+    let q = sb.from("teams").select("id, kota, status, status_bayar, schools(nama)").eq("season", e.season).eq("kategori", e.kategori);
+    if (e.kota) q = q.eq("kota", e.kota);
+    const { data: cands, error } = await q;
+    if (error) { body.innerHTML = `<p class="note bad">${esc(errMsg(error))}</p>`; return; }
+    cands.sort((a, b) => String(a.schools?.nama).localeCompare(String(b.schools?.nama)));
+    const dr = S.draft && S.draft.id === e.id ? S.draft : null;
+    const chosen = dr ? new Set(dr.picked) : new Set(S.ets.map((x) => x.team_id)), grp = dr ? dr.grp : Object.fromEntries(S.ets.map((x) => [x.team_id, x.grup || ""]));
+    const G0 = dr ? dr.G : e.jumlah_grup, K0 = dr ? dr.K : e.ukuran_gugur;
+    const locked = S.matches.some((m) => m.status !== "terjadwal") || S.goals.length > 0;
+    const okTeam = (t) => t.status === "disetujui" && t.status_bayar === "lunas";
+    body.innerHTML = `
+      <div class="card"><h3>1. Tim peserta</h3>
+        <p class="small muted" style="margin:4px 0 0">Tim ${esc(e.kategori)}${e.kota ? " kota " + esc(e.kota) : ""} yang terdaftar di portal. Disarankan hanya tim <b>disetujui + lunas</b>. Minimal 8 tim.</p>
+        <div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="selOk">Pilih semua yang siap main</button><span class="tiny" id="cnt"></span></div>
+        <div class="tlist">${cands.map((t) => `<label><input type="checkbox" data-team="${t.id}" ${chosen.has(t.id) ? "checked" : ""} ${locked ? "disabled" : ""}>
+          <span>${esc(t.schools?.nama)}${e.kota ? "" : ` <span class="tiny">${esc(t.kota)}</span>`}<br>${okTeam(t) ? `<span class="badge ok">Siap main</span>` : `<span class="badge warn">${t.status !== "disetujui" ? "Belum disetujui" : "Belum lunas"}</span>`}</span>
+          ${G0 ? `<select data-g="${t.id}" aria-label="Grup" ${locked ? "disabled" : ""}><option value="">Grup</option>${M.LETTERS.slice(0, G0).split("").map((g) => `<option ${grp[t.id] === g ? "selected" : ""}>${g}</option>`).join("")}</select>` : ""}</label>`).join("")
+          || `<p class="muted">Belum ada tim ${esc(e.kategori)} yang mendaftar${e.kota ? " di " + esc(e.kota) : ""}.</p>`}</div></div>
+
+      <div class="card"><h3>2. Format</h3>
+        <div class="grid g2" style="margin-top:8px">
+          <label>Jumlah grup<select id="fG" ${locked ? "disabled" : ""}>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${G0 === n ? "selected" : ""}>${n === 0 ? "Tanpa grup (langsung gugur)" : n + " grup"}</option>`).join("")}</select></label>
+          <label>Babak gugur<select id="fK" ${locked ? "disabled" : ""}>${[[0, "Tanpa babak gugur"], [2, "Final (2 tim)"], [4, "Semifinal (4 tim)"], [8, "Perempat final (8 tim)"], [16, "16 besar"]].map(([v, t]) => `<option value="${v}" ${K0 === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        </div>
+        <div class="sum" id="fSum"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="sug" ${locked ? "disabled" : ""}>Pakai format saran</button>
+          ${G0 ? `<button class="btn ghost sm" type="button" id="draw" ${locked ? "disabled" : ""}>Undi grup otomatis</button>` : ""}</div></div>
+
+      <div class="card"><h3>3. Jadwal & info</h3>
+        <div class="grid g2" style="margin-top:8px">
+          <label>Venue<input id="sV" value="${esc(e.venue || "")}"></label>
+          <label>Tanggal hari 1<input id="sD1" type="date" value="${e.tgl_hari1 || ""}"></label>
+          <label>Tanggal hari 2<input id="sD2" type="date" value="${e.tgl_hari2 || ""}"></label>
+          <label>Jam mulai hari 1<input id="sJ1" type="time" value="${esc(set.jam1)}"></label>
+          <label>Jam mulai hari 2<input id="sJ2" type="time" value="${esc(set.jam2)}"></label>
+          <label>Menit per laga (termasuk jeda)<input id="sDur" type="number" min="5" max="120" inputmode="numeric" value="${set.durasi}"></label>
+          <label>Jumlah lapangan<input id="sLap" type="number" min="1" max="8" inputmode="numeric" value="${set.lapangan}"></label>
+          <label>Status<select id="sSt">${[["persiapan", "Persiapan"], ["berjalan", "Berjalan"], ["selesai", "Selesai"]].map(([v, t]) => `<option value="${v}" ${e.status === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        </div>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="sPub" ${e.publik ? "checked" : ""}> Tampilkan jadwal, hasil, klasemen & bagan di sfliga.com</label></div>
+
+      ${locked ? `<p class="note warn">Kompetisi sudah berjalan (ada laga dimulai/gol tercatat), jadi tim & format dikunci. Info & jadwal tetap bisa diubah.</p>` : ""}
+      <div class="sticky-act"><button class="btn gold" type="button" id="saveInfo">Simpan info</button>
+        ${locked ? `<button class="btn ghost" type="button" id="reTime">Atur ulang jam otomatis</button>` : `<button class="btn green" type="button" id="gen">${S.matches.length ? "Simpan & buat ulang jadwal" : "Simpan & buat jadwal"}</button>`}
+        <button class="btn red sm" type="button" id="delEv" style="margin-left:auto">Hapus kompetisi</button></div>`;
+
+    const picked = () => $$("[data-team]").filter((c) => c.checked).map((c) => c.dataset.team);
+    const G = () => +$("#fG").value, K = () => +$("#fK").value;
+    const sum = () => {
+      const n = picked().length, i = M.formatInfo(n, G(), K());
+      $("#cnt").textContent = `${n} tim dipilih`;
+      const gc = {}; if (G()) picked().forEach((id) => { const v = $(`[data-g="${id}"]`)?.value; gc[v || "-"] = (gc[v || "-"] || 0) + 1; });
+      $("#fSum").innerHTML = n < 2 ? "Pilih tim dulu." : `<b>${n} tim</b>${G() ? ` · grup ${i.sizes.join("/")}` : ""} · <b>${i.total} laga</b>${G() ? ` (grup ${i.grupLaga}, tiap tim ${i.lagaPerTim[0] === i.lagaPerTim[1] ? i.lagaPerTim[0] : i.lagaPerTim.join("–")} laga di hari 1)` : ""}${K() ? ` · gugur ${i.gugurLaga} laga` : ""}
+        ${i.lolos ? `<br>Lolos: ${esc(i.lolos)}` : ""}${n < 8 ? `<br><b style="color:var(--warn)">⚠ Kurang dari 8 tim.</b>` : ""}
+        ${G() && gc["-"] ? `<br><b style="color:var(--bad)">${gc["-"]} tim belum punya grup.</b>` : ""}${i.err.map((x) => `<br><b style="color:var(--bad)">${esc(x)}</b>`).join("")}`;
+      return i;
+    };
+    $$("[data-team], [data-g]").forEach((x) => (x.onchange = sum));
+    const keepDraft = () => { const g = {}; $$("[data-g]").forEach((x) => (g[x.dataset.g] = x.value)); S.draft = { id: e.id, picked: picked(), grp: g, G: G(), K: K() }; };
+    $("#fG").onchange = () => { keepDraft(); tabSetup(); };
+    $("#fK").onchange = sum;
+    sum();
+    $("#selOk").onclick = () => { if (locked) return; $$("[data-team]").forEach((c) => (c.checked = okTeam(cands.find((t) => t.id === c.dataset.team)))); sum(); };
+    $("#sug").onclick = () => { const s = M.suggestFormat(picked().length); $("#fG").value = s.grup; $("#fK").value = s.gugur; keepDraft(); tabSetup(); };
+    $("#draw") && ($("#draw").onclick = () => {
+      const res = M.drawGroups(picked(), G()); Object.entries(res).forEach(([id, g]) => { const s = $(`[data-g="${id}"]`); if (s) s.value = g; }); sum(); toast("Grup diundi. Bisa diubah manual sebelum disimpan.");
+    });
+
+    const info = () => ({ venue: $("#sV").value.trim() || null, tgl_hari1: $("#sD1").value || null, tgl_hari2: $("#sD2").value || null,
+      status: $("#sSt").value, publik: $("#sPub").checked,
+      pengaturan: { jam1: $("#sJ1").value, jam2: $("#sJ2").value, durasi: +$("#sDur").value || 25, lapangan: +$("#sLap").value || 1 } });
+    async function saveTeams() {
+      const ids = picked(), rows = ids.map((id) => ({ event_id: e.id, team_id: id, grup: G() ? ($(`[data-g="${id}"]`)?.value || null) : null }));
+      const gone = S.ets.map((x) => x.team_id).filter((id) => !ids.includes(id));
+      if (gone.length && !(await run(sb.from("event_teams").delete().eq("event_id", e.id).in("team_id", gone)))) return false;
+      if (rows.length && !(await run(sb.from("event_teams").upsert(rows, { onConflict: "event_id,team_id" })))) return false;
+      return true;
+    }
+    $("#saveInfo").onclick = async () => {
+      const patch = info(); if (!locked) { patch.jumlah_grup = G(); patch.ukuran_gugur = K(); }
+      if (!(await run(sb.from("events").update(patch).eq("id", e.id)))) return;
+      if (!locked && !(await saveTeams())) return;
+      toast("Tersimpan."); refresh();
+    };
+    $("#gen") && ($("#gen").onclick = async () => {
+      const i = sum(), n = picked().length;
+      if (n < 2) return toast("Pilih minimal 2 tim.", true);
+      if (i.err.length) return toast(i.err[0], true);
+      if (G() && picked().some((id) => !$(`[data-g="${id}"]`)?.value)) return toast("Masih ada tim tanpa grup. Klik Undi grup otomatis atau pilih manual.", true);
+      if (G()) { const cnt = {}; picked().forEach((id) => { const g = $(`[data-g="${id}"]`).value; cnt[g] = (cnt[g] || 0) + 1; });
+        const used = M.LETTERS.slice(0, G()).split(""); if (used.some((g) => (cnt[g] || 0) < 2)) return toast("Setiap grup minimal 2 tim.", true); }
+      if (S.matches.length && !confirm("Jadwal lama akan dihapus dan dibuat ulang. Lanjut?")) return;
+      const patch = { ...info(), jumlah_grup: G(), ukuran_gugur: K() };
+      if (!(await run(sb.from("events").update(patch).eq("id", e.id)))) return;
+      if (!(await saveTeams())) return;
+      if (S.matches.length && !(await run(sb.from("matches").delete().eq("event_id", e.id)))) return;
+      const ets = picked().map((id) => ({ team_id: id, grup: G() ? $(`[data-g="${id}"]`).value : null }));
+      const ms = M.buildMatches({ id: e.id, jumlah_grup: G(), ukuran_gugur: K() }, ets);
+      M.autoSchedule(ms, patch.pengaturan).forEach((u) => Object.assign(ms.find((m) => m.id === u.id), u));
+      if (!(await run(sb.from("matches").insert(ms)))) return;
+      toast(`${ms.length} laga dibuat.`); S.tab = "jadwal"; refresh();
+    });
+    $("#reTime") && ($("#reTime").onclick = async () => {
+      if (!confirm("Atur ulang jam & lapangan semua laga yang belum dimulai?")) return;
+      const p = info().pengaturan; if (!(await run(sb.from("events").update({ pengaturan: p }).eq("id", e.id)))) return;
+      const ups = M.autoSchedule(S.matches.map((m) => ({ ...m })), p).filter((u) => S.matches.find((m) => m.id === u.id).status === "terjadwal");
+      for (const u of ups) if (!(await run(sb.from("matches").update({ jam: u.jam, lapangan: u.lapangan }).eq("id", u.id)))) return;
+      toast("Jam diperbarui."); refresh();
+    });
+    $("#delEv").onclick = async () => {
+      if (!confirm(`Hapus ${evName(e)} beserta semua jadwal, skor, dan gol? Tidak bisa dibatalkan.`)) return;
+      if (prompt('Ketik HAPUS untuk konfirmasi') !== "HAPUS") return;
+      if (await run(sb.from("events").delete().eq("id", e.id), "Kompetisi dihapus.")) { S.ev = null; location.hash = ""; }
+    };
+  }
+
+  /* ---------------- layar laga (HP) ---------------- */
+  async function renderMatch(id, keep) {
+    let m = S.matches.find((x) => x.id === id);
+    if (!m || !keep) {
+      const { data, error } = await sb.from("matches").select("event_id").eq("id", id).single();
+      if (error) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(error))}</p><a class="btn ghost sm" href="#">← Kembali</a></div>`; return; }
+      try { await loadEvent(data.event_id); } catch (e) { toast(errMsg(e), true); return; }
+      m = S.matches.find((x) => x.id === id);
+    }
+    const e = S.ev, goals = S.goals.filter((g) => g.match_id === m.id);
+    const both = m.home_team_id && m.away_team_id, tie = m.skor_home === m.skor_away;
+    const showGlad = both && (m.fase === "penentu" || (m.fase === "gugur" && tie) || m.glad_pemenang);
+    const pl = Object.fromEntries(S.players.map((p) => [p.id, p]));
+    const gline = (g) => {
+      const isA = g.team_id === m.home_team_id, p = pl[g.player_id];
+      const who = p ? `#${g.no_punggung} ${esc(p.nama)}` : g.no_punggung ? `#${g.no_punggung} <span class="badge warn">nomor belum terdaftar</span>` : `<span class="lbl">Pencetak tidak dicatat</span>`;
+      return `<li class="${isA ? "side-a" : "side-b"}"><span>${g.menit != null ? `<b>${g.menit}'</b> ` : ""}${who}${g.jenis === "penalti" ? ` <span class="badge info">Penalti</span>` : ""}${g.jenis === "bunuh_diri" ? ` <span class="badge bad">Bunuh diri</span>` : ""}<br><span class="tiny">Gol untuk ${esc(tName(g.team_id))}</span></span>
+        <button class="x" type="button" data-delg="${g.id}" aria-label="Hapus gol">×</button></li>`;
+    };
+    app.innerHTML = `<div class="spread"><a class="btn ghost sm" href="#e/${e.id}">← ${esc(evName(e))}</a><button class="btn ghost sm" id="rf" type="button">↻</button></div>
+      <div class="board"><div class="info">${esc(m.kode)} · ${esc(phase(m))} · Hari ${m.hari} · ${jam(m.jam)}${m.lapangan ? " · Lapangan " + esc(m.lapangan) : ""}</div>
+        <div class="sides"><div class="nm">${side(m, "home")}</div>
+          <div class="sc">${m.fase === "penentu" ? "VS" : `${m.skor_home}–${m.skor_away}`}</div>
+          <div class="nm">${side(m, "away")}</div></div>
+        ${M.isGladiator(m) ? `<div class="info" style="margin-top:6px"><span class="gl">GLADIATOR</span> ${esc(tName(m.glad_pemenang))} menang · ${esc(M.gladText(m))}</div>` : ""}
+        <div class="seg">${[["terjadwal", "Terjadwal"], ["berlangsung", "Berlangsung"], ["selesai", "Selesai"]].map(([v, t]) => `<button type="button" data-st="${v}" aria-pressed="${m.status === v}" ${both ? "" : "disabled"}>${t}</button>`).join("")}</div></div>
+      ${!both ? `<p class="note warn">Tim laga ini belum ditentukan. Isi dari tab Klasemen, atau pilih manual lewat “Ubah laga”.</p>` : ""}
+      ${both && m.fase !== "penentu" ? `<div class="addg"><button class="btn" type="button" data-addg="home">+ Gol<br>${esc(tName(m.home_team_id))}</button><button class="btn gold" type="button" data-addg="away">+ Gol<br>${esc(tName(m.away_team_id))}</button></div>
+        <div class="card"><h3>Gol (${goals.length})</h3><ul class="gls">${goals.map(gline).join("") || `<li class="muted" style="border:0">Belum ada gol.</li>`}</ul>
+        <p class="tiny">Skor otomatis dari daftar gol. Gol Gladiator dicatat terpisah di bawah (tidak masuk top skor).</p></div>` : ""}
+      ${showGlad ? gladPanel(m) : ""}
+      <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="edit">Ubah laga</button>
+        <button class="btn ghost" type="button" id="dsp" ${both ? "" : "disabled"}>Cetak DSP</button>
+        ${m.fase === "penentu" && m.status !== "selesai" ? `<button class="btn red sm" type="button" id="delM">Hapus laga</button>` : ""}</div>`;
+
+    $("#rf").onclick = () => renderMatch(id);
+    $$("[data-st]").forEach((b) => (b.onclick = async () => {
+      const v = b.dataset.st; if (v === m.status) return;
+      if (v === "selesai" && (m.fase === "penentu" || m.fase === "gugur") && (m.fase === "penentu" || tie) && !m.glad_pemenang) {
+        toast(m.fase === "penentu" ? "Catat pemenang Gladiator dulu." : "Skor imbang: catat hasil Gladiator dulu.", true); $("#glad")?.scrollIntoView({ behavior: "smooth" }); return; }
+      if (v === "terjadwal" && m.status === "selesai" && !confirm("Batalkan status selesai? Jika babak gugur, tim yang sudah maju akan ditarik kembali.")) return;
+      if (await run(sb.from("matches").update({ status: v }).eq("id", m.id), v === "selesai" ? "Laga selesai." : v === "berlangsung" ? "Laga dimulai (LIVE)." : "Status diubah.")) renderMatch(id);
+    }));
+    $$("[data-addg]").forEach((b) => (b.onclick = () => goalDialog(m, b.dataset.addg)));
+    $$("[data-delg]").forEach((b) => (b.onclick = async () => {
+      if (!confirm("Hapus gol ini?")) return;
+      if (await run(sb.from("goals").delete().eq("id", b.dataset.delg), "Gol dihapus.")) renderMatch(id);
+    }));
+    $("#edit").onclick = () => editMatch(m, goals.length > 0);
+    $("#dsp").onclick = () => printDsp([m]);
+    $("#delM") && ($("#delM").onclick = async () => { if (confirm("Hapus laga Gladiator penentu ini?") && await run(sb.from("matches").delete().eq("id", m.id), "Laga dihapus.")) { S.tab = "klasemen"; location.hash = "#e/" + e.id; } });
+    if (showGlad) bindGlad(m);
+  }
+
+  function goalDialog(m, s) {
+    const team = m[s + "_team_id"], opp = m[(s === "home" ? "away" : "home") + "_team_id"];
+    let jenis = "biasa";
+    const chips = (tid) => roster(tid).filter((p) => p.no_punggung).map((p) => `<button type="button" data-no="${p.no_punggung}">${p.no_punggung}<small>${esc(String(p.nama).split(" ")[0])}</small></button>`).join("") || `<p class="tiny">Belum ada pemain bernomor.</p>`;
+    openDlg(`Gol untuk ${tName(team)}`, `
+      <div class="tabs" role="group" aria-label="Jenis gol" id="jn">${[["biasa", "Gol biasa"], ["penalti", "Penalti"], ["bunuh_diri", "Bunuh diri lawan"]].map(([v, t]) => `<button type="button" data-j="${v}" aria-selected="${v === "biasa"}">${t}</button>`).join("")}</div>
+      <label>Nomor punggung <span class="tiny" id="whoTeam"></span><input id="gNo" class="bigno" type="number" inputmode="numeric" min="1" max="99" placeholder="No."></label>
+      <div class="who-prev" id="gWho" aria-live="polite"></div>
+      <div class="chips" id="gChips"></div>
+      <label>Menit (opsional)<input id="gMin" type="number" inputmode="numeric" min="0" max="120" placeholder="mis. 12"></label>`,
+      `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="gSave">Simpan gol</button>`, () => {
+        const scorerTeam = () => (jenis === "bunuh_diri" ? opp : team);
+        const prev = () => {
+          const no = $("#gNo").value, p = no && byNo(scorerTeam(), no), w = $("#gWho");
+          $("#whoTeam").textContent = `(pemain ${tName(scorerTeam())})`;
+          w.innerHTML = !no ? `<span class="tiny">Ketik nomor atau ketuk nomor di bawah. Kosongkan jika tidak tahu.</span>`
+            : p ? (p.status === "disetujui" ? `<span style="color:var(--ok)">✓ ${esc(p.nama)}</span>` : `<span style="color:var(--warn)">⚠ ${esc(p.nama)} — belum diverifikasi, tidak masuk top skor</span>`)
+            : `<span style="color:var(--bad)">Nomor belum terdaftar — gol tetap dicatat tanpa nama</span>`;
+          $$("#gChips button").forEach((c) => c.setAttribute("aria-pressed", c.dataset.no === no));
+        };
+        const loadChips = () => { $("#gChips").innerHTML = chips(scorerTeam()); $$("#gChips button").forEach((c) => (c.onclick = () => { $("#gNo").value = c.dataset.no; prev(); })); prev(); };
+        $$("[data-j]", dlg).forEach((b) => (b.onclick = () => { jenis = b.dataset.j; $$("[data-j]", dlg).forEach((x) => x.setAttribute("aria-selected", x === b)); $("#gNo").value = ""; loadChips(); }));
+        $("#gNo").oninput = prev; loadChips();
+        $("#gSave").onclick = async () => {
+          const no = $("#gNo").value ? +$("#gNo").value : null, mn = $("#gMin").value === "" ? null : +$("#gMin").value;
+          if (no != null && (no < 1 || no > 99)) return toast("Nomor punggung 1–99.", true);
+          $("#gSave").disabled = true;
+          const ok = await run(sb.from("goals").insert({ match_id: m.id, team_id: team, jenis, no_punggung: no, menit: mn }), "Gol tercatat.");
+          $("#gSave").disabled = false;
+          if (ok) { dlg.close(); renderMatch(m.id); }
+        };
+      });
+  }
+
+  function gladPanel(m) {
+    const pen = m.glad_fase === "penalti";
+    return `<div class="card" id="glad"><div class="spread"><h3><span class="gl">GLADIATOR</span></h3>${m.glad_pemenang ? `<span class="badge ok">Tercatat</span>` : `<span class="badge warn">Belum dicatat</span>`}</div>
+      <p class="small muted" style="margin:4px 0 10px">3v3 · 3 menit · golden goal. Menit 0–1 3v3, 1–2 2v2, 2–3 1v1. Masih 0–0 → penalti sudden death.</p>
+      <div class="grid">
+        <div><span class="tiny">Pemenang</span><div class="pick" id="gwin">${["home", "away"].map((s) => `<button type="button" data-w="${m[s + "_team_id"]}" aria-pressed="${m.glad_pemenang === m[s + "_team_id"]}">${esc(tName(m[s + "_team_id"]))}</button>`).join("")}</div></div>
+        <div><span class="tiny">Ditentukan lewat</span><div class="pick" id="gway"><button type="button" data-way="gol" aria-pressed="${!pen}">Gol Gladiator</button><button type="button" data-way="penalti" aria-pressed="${pen}">Penalti sudden death</button></div></div>
+        <div id="gGol" class="grid g2 ${pen ? "hide" : ""}">
+          <label>Waktu gol (menit:detik)<input id="gT" inputmode="decimal" placeholder="mis. 1:42" value="${esc(M.fmtDetik(m.glad_detik))}"></label>
+          <label>Fase<select id="gF">${["3v3", "2v2", "1v1"].map((f) => `<option ${m.glad_fase === f ? "selected" : ""}>${f}</option>`).join("")}</select></label>
+          <label>No. punggung pencetak<input id="gN" type="number" inputmode="numeric" min="1" max="99" value="${m.glad_no ?? ""}"></label>
+          <div class="who-prev" id="gNw" style="align-self:end"></div></div>
+        <div id="gPen" class="grid g2 ${pen ? "" : "hide"}">
+          <label>Penalti ${esc(tName(m.home_team_id))}<input id="pH" type="number" inputmode="numeric" min="0" value="${m.pen_home ?? ""}"></label>
+          <label>Penalti ${esc(tName(m.away_team_id))}<input id="pA" type="number" inputmode="numeric" min="0" value="${m.pen_away ?? ""}"></label></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn gold" type="button" id="gSv">Simpan hasil Gladiator</button>${m.glad_pemenang ? `<button class="btn ghost sm" type="button" id="gDel">Hapus hasil</button>` : ""}</div></div>`;
+  }
+  function bindGlad(m) {
+    let win = m.glad_pemenang, way = m.glad_fase === "penalti" ? "penalti" : "gol";
+    const nw = () => { const no = $("#gN").value, p = win && no && byNo(win, no);
+      $("#gNw").innerHTML = !win ? `<span class="tiny">Pilih pemenang dulu</span>` : !no ? "" : p ? `<span style="color:var(--ok)">✓ ${esc(p.nama)}</span>` : `<span style="color:var(--bad)">Nomor belum terdaftar</span>`; };
+    $$("#gwin button").forEach((b) => (b.onclick = () => { win = b.dataset.w; $$("#gwin button").forEach((x) => x.setAttribute("aria-pressed", x === b)); nw(); }));
+    $$("#gway button").forEach((b) => (b.onclick = () => { way = b.dataset.way; $$("#gway button").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#gGol").classList.toggle("hide", way !== "gol"); $("#gPen").classList.toggle("hide", way === "gol"); }));
+    $("#gT").oninput = () => { const s = M.parseDetik($("#gT").value); if (s != null) $("#gF").value = M.faseDariDetik(s); };
+    $("#gN").oninput = nw; nw();
+    $("#gSv").onclick = async () => {
+      if (!win) return toast("Pilih pemenang Gladiator.", true);
+      let patch;
+      if (way === "gol") {
+        const t = $("#gT").value.trim() ? M.parseDetik($("#gT").value) : null;
+        if ($("#gT").value.trim() && t == null) return toast("Waktu tidak valid. Contoh: 1:42 (maks 3:00).", true);
+        patch = { glad_pemenang: win, glad_fase: $("#gF").value, glad_detik: t, glad_no: $("#gN").value ? +$("#gN").value : null, pen_home: null, pen_away: null };
+      } else {
+        const h = $("#pH").value, a = $("#pA").value;
+        if (h === "" || a === "") return toast("Isi skor penalti kedua tim.", true);
+        if (+h === +a) return toast("Skor penalti sudden death tidak boleh imbang.", true);
+        if ((+h > +a ? m.home_team_id : m.away_team_id) !== win) return toast("Pemenang tidak sesuai skor penalti.", true);
+        patch = { glad_pemenang: win, glad_fase: "penalti", glad_detik: null, glad_no: null, pen_home: +h, pen_away: +a };
+      }
+      if (await run(sb.from("matches").update(patch).eq("id", m.id), "Hasil Gladiator tersimpan. Tandai laga Selesai bila sudah final.")) renderMatch(m.id);
+    };
+    $("#gDel") && ($("#gDel").onclick = async () => { if (confirm("Hapus hasil Gladiator?") && await run(sb.from("matches").update({ glad_pemenang: null }).eq("id", m.id), "Dihapus.")) renderMatch(m.id); });
+  }
+
+  function editMatch(m, hasGoals) {
+    const opts = (cur) => `<option value="">— belum ditentukan —</option>` + S.ets.map((t) => `<option value="${t.team_id}" ${cur === t.team_id ? "selected" : ""}>${esc(t.nama)}${t.grup ? " (Grup " + t.grup + ")" : ""}</option>`).join("");
+    openDlg(`Ubah laga ${m.kode}`, `
+      <div class="grid g2"><label>Hari<select name="h">${[1, 2, 3].map((h) => `<option ${m.hari === h ? "selected" : ""}>${h}</option>`).join("")}</select></label>
+        <label>Jam<input name="j" type="time" value="${jam(m.jam) === "--:--" ? "" : jam(m.jam)}"></label></div>
+      <label>Lapangan<input name="l" value="${esc(m.lapangan || "")}"></label>
+      <label>Tim 1 (kiri)<select name="a" ${hasGoals ? "disabled" : ""}>${opts(m.home_team_id)}</select></label>
+      <label>Tim 2 (kanan)<select name="b" ${hasGoals ? "disabled" : ""}>${opts(m.away_team_id)}</select></label>
+      ${hasGoals ? `<p class="tiny" style="margin:0">Tim tidak bisa diganti karena sudah ada gol tercatat.</p>` : `<p class="tiny" style="margin:0">Ganti tim hanya untuk koreksi atau penetapan manual panitia.</p>`}
+      <label>Catatan internal<textarea name="c">${esc(m.catatan || "")}</textarea></label>`,
+      `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="sv">Simpan</button>`, () => {
+        $("#sv").onclick = async () => {
+          const f = $("#dlgForm"), patch = { hari: +f.h.value, jam: f.j.value || null, lapangan: f.l.value.trim() || null, catatan: f.c.value.trim() || null };
+          if (!hasGoals) { patch.home_team_id = f.a.value || null; patch.away_team_id = f.b.value || null; }
+          if (await run(sb.from("matches").update(patch).eq("id", m.id), "Laga diperbarui.")) { dlg.close(); renderMatch(m.id); }
+        };
+      });
+  }
+
+  /* ---------------- DSP (Daftar Susunan Pemain) ---------------- */
+  function printDsp(list) {
+    const ms = list.filter((m) => m.home_team_id && m.away_team_id);
+    if (!ms.length) return toast("Belum ada laga dengan dua tim yang pasti.", true);
+    const e = S.ev, kompetisi = `${e.kompetisi}${e.kota ? " " + e.kota : ""}`;
+    const page = (m, tid, oid) => {
+      const t = S.tm[tid], ps = roster(tid).filter((p) => p.status === "disetujui"), tgl = tglHari(m.hari);
+      return `<section class="dsp"><div class="hd"><div><div class="org">SFL · STUDENT FOOTBALL LEAGUE · ${CFG.season}</div><h1>DAFTAR SUSUNAN PEMAIN</h1></div>
+          <div class="code">${esc(m.kode)}<small>Laga ${m.no_laga || ""}</small></div></div>
+        <div class="info"><span><b>Kompetisi</b>${esc(kompetisi)} · ${esc(e.kategori)}</span><span><b>Babak</b>${esc(phase(m))}</span>
+          <span><b>Hari/tanggal</b>Hari ${m.hari}${tgl ? " · " + fmtDate(tgl) : ""}</span><span><b>Jam/lapangan</b>${jam(m.jam)}${m.lapangan ? " · Lapangan " + esc(m.lapangan) : ""}</span>
+          <span><b>Venue</b>${esc(e.venue || "-")}</span><span><b>Lawan</b>${esc(tName(oid))}</span></div>
+        <div class="tname">${esc(t?.nama)}</div>
+        <table><thead><tr><th class="c">No</th><th>Nama pemain</th><th>No. ID</th><th class="c">Main</th><th class="c">Cadangan</th><th class="c">Kapten</th><th class="c">Gol</th><th class="c">Kartu</th></tr></thead>
+        <tbody>${ps.map((p) => `<tr><td class="no">${p.no_punggung ?? ""}</td><td>${esc(p.nama)}</td><td>${esc(p.kode_id || "")}</td><td class="c"><span class="box"></span></td><td class="c"><span class="box"></span></td><td class="c"><span class="box"></span></td><td></td><td></td></tr>`).join("")
+          || `<tr><td colspan="8">Belum ada pemain terverifikasi.</td></tr>`}</tbody></table>
+        <div class="gk"><span>Penjaga gawang waktu normal: No. <span class="line"></span></span><span>Penjaga gawang Gladiator (bila ada): No. <span class="line"></span></span></div>
+        <div class="sign"><div>Pelatih kepala<br><b>${esc(t?.team?.head_coach || "")}</b></div><div>Wasit</div><div>Pengawas pertandingan</div></div>
+        <p class="rules">Diisi dan ditandatangani pelatih sebelum kick-off. Hanya pemain terverifikasi di daftar ini yang boleh bermain, termasuk di Gladiator (semua pemain terdaftar boleh dipilih).
+        Nomor punggung di jersey harus sama dengan daftar ini. Dicetak ${new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}.</p></section>`;
+    };
+    $("#print").innerHTML = ms.map((m) => page(m, m.home_team_id, m.away_team_id) + page(m, m.away_team_id, m.home_team_id)).join("");
+    setTimeout(() => window.print(), 150);
+  }
+
+  /* ---------------- router ---------------- */
+  // keep = pakai data yang sudah dimuat (setelah refresh); scroll = kembali ke atas
+  function route(keep, scroll = !keep) {
+    const h = location.hash, mm = h.match(/^#m\/(.+)$/), me = h.match(/^#e\/(.+)$/);
+    if (mm) renderMatch(mm[1], keep); else if (me) renderEvent(me[1], keep); else renderList();
+    if (scroll) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", () => S.user && route(false));
+  // kembali ke tab ini dari aplikasi lain → muat data terbaru (admin lain mungkin sudah input)
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.user && location.hash && !dlg.open) route(false, false); });
+  $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  async function boot() {
+    const { data: { session } } = await sb.auth.getSession();
+    S.user = session?.user || null;
+    if (!S.user) return renderLogin();
+    $("#logout").classList.remove("hide");
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (!isAdmin) { app.innerHTML = `<div class="card auth"><h2>Bukan akun admin</h2><p class="muted">Akun ${esc(S.user.email)} tidak punya akses admin.</p></div>`; return; }
+    route(false);
+  }
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !S.user) setTimeout(boot, 0); });
+  boot();
+})();
+</script>
+</body>
+</html>

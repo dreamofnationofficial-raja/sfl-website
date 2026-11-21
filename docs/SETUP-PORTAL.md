@@ -16,6 +16,9 @@ Selama langkah ini belum selesai, kedua halaman hanya menampilkan "Portal belum 
 2. Buka file `supabase/schema.sql` di repo ini, copy **semua** isinya, tempel, klik **Run**.
 3. Harus muncul "Success". Kalau error, screenshot dan kirim ke Claude.
 
+## 2b. Update database (setiap ada fitur baru)
+Jalankan ulang **seluruh** isi `supabase/schema.sql` di SQL Editor (aman diulang). Contoh: modul Pertandingan & Bagan (Nov 2026) menambah tabel `events`, `event_teams`, `matches`, `goals` dan fungsi `sfl_public`.
+
 ## 3. Atur login
 **Authentication → URL Configuration**
 - Site URL: `https://sfliga.com/portal/`

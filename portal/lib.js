@@ -27,6 +27,8 @@
     if (/row-level security/i.test(m)) return "Data ini sedang dikunci (sedang diverifikasi panitia) atau bukan milik akunmu.";
     if (/duplicate key.*teams_school_id_season_kategori/i.test(m)) return "Sekolahmu sudah mendaftarkan tim di kategori ini.";
     if (/players_team_nopunggung_uq/i.test(m)) return "Nomor punggung ini sudah dipakai pemain lain di tim yang sama.";
+    if (/events_uq/i.test(m)) return "Kompetisi ini (kota & kategori yang sama) sudah dibuat.";
+    if (/matches_event_id_kode_key/i.test(m)) return "Kode laga sudah dipakai di kompetisi ini.";
     if (/Payload too large|exceeded the maximum allowed size/i.test(m)) return "File terlalu besar (maks 5 MB).";
     if (/mime type/i.test(m)) return "Format file tidak didukung. Gunakan JPG, PNG, atau PDF.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Koneksi internet bermasalah. Coba lagi.";

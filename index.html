@@ -131,6 +131,40 @@ nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw
 .swipe{display:none;color:var(--mute);font-size:14px;margin:0 0 8px}
 @media(max-width:900px){.swipe{display:block}}
 .note{color:var(--mute);font-size:14px;margin-top:14px}
+/* live: hasil, klasemen, jadwal, top skor */
+.lv-meta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv-live{display:inline-flex;align-items:center;gap:6px;color:#ff6b5e;font-weight:800;font-size:13px;letter-spacing:.5px}
+.lv-live::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 0 4px rgba(255,77,61,.2);animation:lvb 1.2s infinite}
+@keyframes lvb{50%{opacity:.3}}
+.bk-head .lv-tabs{flex-basis:100%;margin:6px 0 0}
+.lv-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}
+.lv-tabs button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:700 15px Barlow,sans-serif;cursor:pointer}
+.lv-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.glb{display:inline-block;background:var(--gold);color:#1a1300;border-radius:5px;padding:1px 6px;font:800 11px Barlow,sans-serif;letter-spacing:.8px;vertical-align:1px}
+.m p.w{color:var(--ink);font-weight:800}.m p.w span{color:var(--gold2)}.m p.l{color:var(--mute)}
+.m .gx{display:block;font-size:12px;color:var(--gold2);padding:0 12px 8px}
+.m .code .lv-live{font-size:11px}
+.lbl{color:var(--mute);font-style:italic}
+.grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow-x:auto}
+.grp h4{margin:0 0 6px;font:800 22px "Barlow Condensed",sans-serif}
+.grp table{width:100%;border-collapse:collapse;font-size:15px}
+.grp th{color:var(--mute);font-weight:600;font-size:13px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.grp td{padding:9px 6px;border-bottom:1px solid var(--line)}.grp .n{text-align:center;white-space:nowrap}.grp tr.q td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.grp td small{display:block;color:var(--mute);font-size:12px}
+.fx{display:grid;gap:8px}
+.fx h4{margin:14px 0 2px;font:700 15px Barlow,sans-serif;color:var(--gold2)}
+.fxr{display:grid;grid-template-columns:58px minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fxr .tm{font:800 18px "Barlow Condensed",sans-serif}.fxr .tm small{display:block;font:600 12px Barlow,sans-serif;color:var(--mute)}
+.fxr .h{text-align:right}.fxr .sc{font:800 24px "Barlow Condensed",sans-serif;text-align:center;min-width:64px}
+.fxr .sc small{display:block;font:600 11px Barlow,sans-serif;color:var(--mute)}
+.fxr .gs{grid-column:2/-1;font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:10px}
+.fxr .gs div:last-child{text-align:right}
+.fxr b.win{color:var(--gold2)}
+.ts{width:100%;border-collapse:collapse;font-size:16px;max-width:720px}
+.ts th{color:var(--mute);font-weight:600;font-size:13px;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.ts td{padding:12px 8px;border-bottom:1px solid var(--line)}.ts td.g{font:800 24px "Barlow Condensed",sans-serif;color:var(--gold2);text-align:right}
+@media(max-width:600px){.fxr{grid-template-columns:48px minmax(0,1fr) auto minmax(0,1fr);gap:6px;padding:10px 8px}.fxr .tm{font-size:16px}.fxr div.h,.fxr div.a{font-size:14px;overflow-wrap:anywhere}.fxr .sc{min-width:48px;font-size:22px}}
 /* honours */
 .honours{background:var(--bg2)}
 .photo{position:relative;border-radius:16px;overflow:hidden;margin-top:28px;border:1px solid var(--line)}
@@ -363,6 +397,8 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   <div><h4>Kontak</h4><span id="footWa"></span><a href="#" id="igLink">Instagram SFL</a></div>
 </div><p class="copy" id="copyLine"></p></footer>
 
+<script src="/portal/config.js"></script>
+<script src="/portal/match-lib.js"></script>
 <script>
 {
   /* =====================================================================
@@ -482,6 +518,9 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
     const cityEl = $("cityTabs"); cityEl.style.display = bk.stage === "regional" ? "" : "none";
     tabBtns(cityEl, SFL.cities, "city"); tabBtns($("catTabs"), SFL.categories, "cat");
     const tree = $("tree"), head = $("bkHead"), note = $("bkNote");
+    tree.style.cssText = ""; document.querySelector("#bagan .swipe").style.display = "";
+    const lv = liveEvent();
+    if (lv) return renderLive(lv, tree, head, note);
     if (bk.stage === "regional") {
       const c = bk.city, k = c.slice(0, 3).toUpperCase();
       head.innerHTML = `<h3>${C.regional.name} ${c} · ${bk.cat}</h3><span>Contoh 8 sekolah · sistem gugur · 2 tiket ke ${C.grand.name}</span>`;
@@ -511,6 +550,105 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
       note.textContent = "Juara dan runner-up dari kota yang sama tidak bertemu di perempat final. Nama sekolah tampil setelah tiap Regional Series selesai.";
     }
   }
+
+  /* ---------- hasil live dari panel admin (Supabase) ---------- */
+  let LIVE = null;
+  const SM = window.SFLM, PCFG = window.SFL_PORTAL || {};
+  const lvView = {};
+  function liveEvent() {
+    if (!LIVE || !SM) return null;
+    const name = C[bk.stage].name;
+    return LIVE.events.find(e => e.kompetisi === name && e.kategori === bk.cat && (bk.stage !== "regional" || e.kota === bk.city)) || null;
+  }
+  const escH = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hm = (t) => t ? String(t).slice(0, 5) : "";
+  const tgl = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" }) : "";
+  function renderLive(ev, tree, head, note) {
+    const teams = LIVE.teams.filter(t => t.event_id === ev.id).map(t => ({ ...t, nama: t.nama }));
+    const tn = Object.fromEntries(teams.map(t => [t.team_id, t.nama]));
+    const ms = LIVE.matches.filter(m => m.event_id === ev.id);
+    const goals = LIVE.goals.filter(g => ms.some(m => m.id === g.match_id));
+    const ko = ms.filter(m => m.fase === "gugur"), K = ev.ukuran_gugur;
+    const anyLive = ms.some(m => m.status === "berlangsung");
+    const nm = (m, s) => tn[m[s + "_team_id"]] ? escH(tn[m[s + "_team_id"]]) : `<span class="lbl">${escH(m[s + "_label"] || "TBA")}</span>`;
+    const dayDate = (h) => h === 2 ? ev.tgl_hari2 : ev.tgl_hari1;
+    const upd = ev.diperbarui ? new Date(ev.diperbarui).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+    head.innerHTML = `<h3>${escH(ev.kompetisi)}${ev.kota ? " " + escH(ev.kota) : ""} · ${escH(ev.kategori)}</h3>
+      <span class="lv-meta">${anyLive ? `<span class="lv-live">LIVE</span>` : ""}${escH([ev.venue, [tgl(ev.tgl_hari1), tgl(ev.tgl_hari2)].filter(Boolean).join(" & ")].filter(Boolean).join(" · "))}${upd ? ` · diperbarui ${upd}` : ""}</span>`;
+    const views = [];
+    if (ko.length) views.push(["bagan", "Bagan"]);
+    if (ev.jumlah_grup) views.push(["klasemen", "Klasemen"]);
+    views.push(["jadwal", "Jadwal & hasil"], ["skor", "Top skor"]);
+    const koReady = ko.some(m => m.home_team_id || m.away_team_id);
+    let v = lvView[ev.id] || (koReady || !ev.jumlah_grup ? views[0][0] : ev.jumlah_grup ? "klasemen" : "jadwal");
+    if (!views.some(x => x[0] === v)) v = views[0][0];
+    const tabsHtml = `<div class="lv-tabs" role="tablist">${views.map(([k, t]) => `<button type="button" role="tab" data-lv="${k}" aria-selected="${k === v}">${t}</button>`).join("")}</div>`;
+    let body = "";
+    tree.className = "";
+    const gl = (m) => SM.isGladiator(m) ? `<span class="gx"><span class="glb">GLADIATOR</span> ${escH(SM.gladText(m).replace(/^Gladiator /, ""))}${m.glad_nama ? " · " + escH(m.glad_nama) : ""}</span>` : "";
+    if (v === "bagan") {
+      const R = SM.rondeCount(K), w = (m) => SM.winner(m);
+      const card = (m) => { const W = w(m), sc = (s) => m.status === "terjadwal" ? "–" : m["skor_" + s];
+        const cls = (s) => W ? (W === m[s + "_team_id"] ? "w" : "l") : "";
+        return `<div class="m"><span class="code">${escH(m.kode)}${m.jam ? ` · ${tgl(dayDate(m.hari))} ${hm(m.jam)}` : ""}${m.status === "berlangsung" ? ` · <span class="lv-live">LIVE</span>` : ""}</span>
+          <p class="${cls("home")}">${nm(m, "home")}<span>${sc("home")}</span></p><p class="${cls("away")}">${nm(m, "away")}<span>${sc("away")}</span></p>${gl(m)}</div>`; };
+      const rounds = Array.from({ length: R }, (_, i) => ko.filter(m => m.ronde === i + 1).sort((a, b) => a.posisi - b.posisi));
+      let html = "";
+      rounds.forEach((rm, i) => {
+        const title = SM.babakNama(K, i + 1);
+        if (rm.length === 1) html += solo(title, card(rm[0]));
+        else { const pairs = []; for (let j = 0; j < rm.length; j += 2) pairs.push([card(rm[j]), rm[j + 1] ? card(rm[j + 1]) : ""]); html += round(title, pairs, i > 0); }
+      });
+      const fin = rounds[R - 1] && rounds[R - 1][0], champ = fin && w(fin), ru = champ && (champ === fin.home_team_id ? fin.away_team_id : fin.home_team_id);
+      if (bk.stage === "grand") html += solo("Juara", `<div class="result champ"><img src="${plateSrc}" alt="Piala ${C.grand.name}"><b>${champ ? escH(tn[champ]) : C.grand.name}</b><b>${escH(ev.kategori)}</b><span>SFL ${Y}</span></div>`);
+      else if (bk.stage === "regional") html += solo("Lolos", `<div class="result"><h5>Tiket ${C.grand.name}</h5><p><b>Juara ${escH(ev.kota)}</b><span>${champ ? escH(tn[champ]) : "TBA"}</span></p><p><b>Runner-up ${escH(ev.kota)}</b><span>${ru ? escH(tn[ru]) : "TBA"}</span></p></div>`);
+      else html += solo("Juara", `<div class="result"><h5>Juara</h5><p><b>${champ ? escH(tn[champ]) : "TBA"}</b></p></div>`);
+      const cols = R + 1;
+      tree.className = "tree";
+      tree.style.cssText = `grid-template-columns:repeat(${cols},minmax(190px,1fr));min-width:${cols * 236}px;min-height:${Math.max(300, (rounds[0] || []).length * 150)}px`;
+      tree.innerHTML = html;
+      note.innerHTML = `Skor = waktu normal. <span class="glb">GLADIATOR</span> = laga imbang yang diputuskan lewat Gladiator (3v3 golden goal).`;
+    } else if (v === "klasemen") {
+      const st = SM.standings(ev, teams, ms);
+      body = `<div class="grps">${st.groups.map(g => `<div class="grp"><h4>Grup ${g.grup}</h4><table><thead><tr><th>#</th><th>Tim</th><th class="n">Main</th><th class="n">M-S-K</th><th class="n">SG</th><th class="n">Poin</th></tr></thead>
+        <tbody>${g.rows.map(x => `<tr class="${K && x.rank <= st.q ? "q" : ""}"><td>${x.rank}</td><td><b>${escH(x.nama)}</b>${x.ket && g.complete ? `<small>${escH(x.ket)}</small>` : ""}</td><td class="n">${x.main}</td><td class="n">${x.m}-${x.s}-${x.k}</td><td class="n">${x.sg > 0 ? "+" : ""}${x.sg}</td><td class="n"><b>${x.poin}</b></td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+      note.textContent = "Urutan: poin (menang 3, seri 1, kalah 0) → head-to-head → selisih gol → jumlah gol → Gladiator." + (K ? ` Lolos ke babak gugur: ${SM.formatInfo(teams.length, ev.jumlah_grup, K).lolos.toLowerCase()}.` : "");
+    } else if (v === "jadwal") {
+      const days = [...new Set(ms.map(m => m.hari))].sort();
+      const gol = (m, tid) => goals.filter(g => g.match_id === m.id && g.team_id === tid).map(g => `${escH(g.nama || (g.no ? "#" + g.no : "Gol"))}${g.menit != null ? " " + g.menit + "'" : ""}${g.jenis === "penalti" ? " (p)" : g.jenis === "bunuh_diri" ? " (bd)" : ""}`).join(", ");
+      body = `<div class="fx">${days.map(d => `<h4>Hari ${d}${dayDate(d) ? " · " + tgl(dayDate(d)) : ""}</h4>` + ms.filter(m => m.hari === d).sort((a, b) => hm(a.jam).localeCompare(hm(b.jam)) || String(a.lapangan).localeCompare(String(b.lapangan))).map(m => {
+        const W = SM.winner(m), pen = m.fase === "penentu";
+        const stTxt = m.status === "berlangsung" ? `<span class="lv-live">LIVE</span>` : m.status === "selesai" ? "Selesai" : escH(m.kode);
+        const ph = m.fase === "grup" ? "Grup " + m.grup : pen ? "Gladiator penentu" : SM.babakNama(K, m.ronde);
+        const gs = !pen && m.status !== "terjadwal" ? `<div class="gs"><div>${gol(m, m.home_team_id)}</div><div>${gol(m, m.away_team_id)}</div></div>` : "";
+        return `<div class="fxr"><div class="tm">${hm(m.jam) || "--:--"}<small>${m.lapangan ? "Lap. " + escH(m.lapangan) : ""}</small></div>
+          <div class="h">${W === m.home_team_id ? `<b class="win">${nm(m, "home")}</b>` : nm(m, "home")}</div>
+          <div class="sc">${pen || m.status === "terjadwal" ? "vs" : `${m.skor_home}–${m.skor_away}`}<small>${stTxt} · ${escH(ph)}</small></div>
+          <div class="a">${W === m.away_team_id ? `<b class="win">${nm(m, "away")}</b>` : nm(m, "away")}</div>${gs}
+          ${SM.isGladiator(m) ? `<div class="gs" style="justify-content:center"><span><span class="glb">GLADIATOR</span> ${escH(tn[m.glad_pemenang])} · ${escH(SM.gladText(m).replace(/^Gladiator /, ""))}${m.glad_nama ? " · " + escH(m.glad_nama) : ""}</span></div>` : ""}</div>`; }).join("")).join("") || `<p class="note">Jadwal segera diumumkan.</p>`}</div>`;
+      note.textContent = "Skor = waktu normal. (p) penalti, (bd) bunuh diri.";
+    } else {
+      const top = SM.topScorers(goals); let rk = 0, pv = null;
+      body = top.length ? `<div style="overflow-x:auto"><table class="ts"><thead><tr><th>#</th><th>Pemain</th><th>Sekolah</th><th style="text-align:right">Gol</th></tr></thead><tbody>${top.slice(0, 20).map((x, i) => { if (x.gol !== pv) { rk = i + 1; pv = x.gol; }
+        return `<tr><td>${rk}</td><td><b>${escH(x.nama)}</b> <span style="color:var(--mute)">#${x.no}</span></td><td>${escH(tn[x.team_id])}</td><td class="g">${x.gol}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Belum ada gol.</p>`;
+      note.textContent = "Tidak termasuk gol bunuh diri dan gol Gladiator.";
+    }
+    if (v !== "bagan") { tree.innerHTML = body; document.querySelector("#bagan .swipe").style.display = "none"; }
+    head.insertAdjacentHTML("beforeend", tabsHtml);
+    head.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { lvView[ev.id] = b.dataset.lv; renderBk(); });
+  }
+  async function loadLive() {
+    if (!PCFG.supabaseUrl || !PCFG.supabaseAnonKey || !SM || document.hidden) return;
+    try {
+      const r = await fetch(`${PCFG.supabaseUrl}/rest/v1/rpc/sfl_public`, { method: "POST",
+        headers: { apikey: PCFG.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_season: Y }) });
+      if (!r.ok) return;
+      const d = await r.json(), sig = JSON.stringify([d.events, d.matches, d.goals]);
+      if (d && d.events && sig !== loadLive.sig) { loadLive.sig = sig; LIVE = d; renderBk(); }
+    } catch (e) { /* offline: tampilkan contoh bagan */ }
+  }
+  loadLive(); setInterval(loadLive, 45000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
   renderBk(); showComp("grand");
 
   /* divisions, archive, partner, footer */
