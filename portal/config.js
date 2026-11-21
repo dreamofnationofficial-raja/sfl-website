@@ -4,8 +4,8 @@
 window.SFL_PORTAL = {
   // Dari Supabase → Project Settings → API. "anon public key" aman ditaruh di sini.
   // JANGAN PERNAH menaruh "service_role key" di file ini.
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://kedbogobcdmlnovffxhi.supabase.co",
+  supabaseAnonKey: "sb_publishable_Ec-_IoAdGQuc4M0nq3erxA_L2opEfuh",
 
   season: 2027,
   kompetisi: "Regional Series",
