@@ -90,7 +90,15 @@ nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw
 .emblem:hover::before,.emblem:focus-within::before,.emblem.open::before{opacity:1}
 @keyframes t3dsheen{0%,55%{background-position:160% 0}100%{background-position:-60% 0}}
 @keyframes t3dfloat{50%{transform:translate(-50%,-52%)}}
-.orbit:hover,.orbit[aria-pressed=true]{background:var(--gold);color:#1a1300}
+/* Tombol kompetisi: emas mengkilap */
+.orbit{overflow:hidden;isolation:isolate;border:2px solid #fff1a8;color:#2a1a00;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 0 rgba(255,246,200,.7);
+  background:linear-gradient(180deg,#fff6c4 0%,#ffd84a 30%,#e0a100 52%,#b97a00 56%,#f5c542 78%,#fff0a0 100%);
+  box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(245,183,0,.45),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(120,70,0,.5)}
+.orbit::after{content:"";position:absolute;inset:-2px;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:orbshine 2.8s ease-in-out infinite;pointer-events:none}
+.orbit:nth-child(2)::after{animation-delay:.35s}.orbit:nth-child(3)::after{animation-delay:.7s}.orbit:nth-child(4)::after{animation-delay:1.05s}
+@keyframes orbshine{0%,45%{background-position:150% 0}100%{background-position:-60% 0}}
+.orbit:hover{filter:brightness(1.12) saturate(1.1);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 28px rgba(255,200,40,.75),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(120,70,0,.5)}
+.orbit[aria-pressed=true]{border-color:#ffffff;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 0 30px rgba(255,210,60,.9),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(120,70,0,.5)}
 .hero-copy{margin-top:18px}
 .hero .kicker{letter-spacing:.5px}
 .hero h1{font-size:clamp(40px,6.6vw,86px);text-transform:uppercase;text-shadow:0 6px 30px rgba(0,0,0,.6)}
@@ -221,7 +229,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
 .copy{max-width:1240px;margin:26px auto 0;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
 @media(max-width:900px){.hero .wrap,.join .wrap{grid-template-columns:minmax(0,1fr)}.bracket{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.why{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap{grid-template-columns:minmax(0,1fr)}.links{display:none}.menu-btn{display:flex}}
 @media(max-width:600px){nav{flex-wrap:nowrap;gap:8px}nav .btn{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}.brand span{display:none}.orbit{min-height:44px;padding:0 12px;font-size:14px}.ring text{font-size:24px}.two{grid-template-columns:minmax(0,1fr)}.bracket{grid-template-columns:minmax(0,1fr)}.tabs{width:100%;flex-wrap:nowrap}.tabs button{flex:1;min-width:0;padding:0 6px;font-size:15px}#cityTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters{display:grid;gap:10px}.countdown div{min-width:0;flex:1}}
-@media(prefers-reduced-motion:reduce){.hero::after,.ring,.sparks i,.pill,.pill+.chev,.plate::after,.t3d,.t3d .shine{animation:none}.plate,.orbit{transition:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.hero::after,.ring,.sparks i,.pill,.pill+.chev,.plate::after,.t3d,.t3d .shine,.orbit::after{animation:none}.plate,.orbit{transition:none}html{scroll-behavior:auto}}
 /* ===== federation additions ===== */
 .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
 /* pyramid */
