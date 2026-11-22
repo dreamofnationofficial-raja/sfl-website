@@ -63,7 +63,8 @@ nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw
 .pill+.chev{display:block;margin:4px auto 0;width:18px;height:18px;border-right:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(45deg);animation:bob 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(245,183,0,.06),0 10px 30px rgba(0,0,0,.4)}}
 @keyframes bob{50%{transform:translateY(5px) rotate(45deg)}}
-.emblem{position:relative;width:min(560px,86vw);aspect-ratio:1;margin:8px auto 0;perspective:1200px}
+.emblem{position:relative;width:min(560px,86vw);aspect-ratio:1;margin:8px auto 0;perspective:1200px;transition:margin-bottom .5s}
+.emblem.stack{margin-bottom:128px}
 .ring{position:absolute;inset:0;animation:spin 40s linear infinite}
 .ring svg{width:100%;height:100%;overflow:visible}
 .ring text{font:800 21px "Barlow Condensed",Barlow,sans-serif;letter-spacing:5px;fill:#ffd55c}
@@ -523,9 +524,14 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   $("orbits").innerHTML = ORBIT.map((k, i) => `<button class="orbit" type="button" data-k="${k}" data-pos="${i}">${C[k].name}</button>`).join("");
   const em = $("emblem"), plate = $("plate"), orbits = [...document.querySelectorAll(".orbit")];
   const place = () => {
-    const r = Math.min(em.clientWidth * 0.5, window.innerWidth / 2 - 84);
-    orbits.forEach(o => { const a = (-90 + o.dataset.pos * 90) * Math.PI / 180;
-      o.style.transform = em.classList.contains("open") ? `translate(-50%,-50%) translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px)` : ""; });
+    const open = em.classList.contains("open"), E = em.clientWidth;
+    // layar sempit: tombol disusun 2x2 di bawah medali supaya tidak menutupi judul
+    const narrow = window.innerWidth < 760;
+    em.classList.toggle("stack", open && narrow);
+    const r = Math.min(E * 0.5, window.innerWidth / 2 - 84), dx = Math.min(E / 4 + 12, window.innerWidth / 4 - 2);
+    orbits.forEach(o => { const i = +o.dataset.pos, a = (-90 + i * 90) * Math.PI / 180;
+      const x = narrow ? (i % 2 ? dx : -dx) : Math.cos(a) * r, y = narrow ? E / 2 + 40 + (i > 1 ? 56 : 0) : Math.sin(a) * r;
+      o.style.transform = open ? `translate(-50%,-50%) translate(${x}px,${y}px)` : ""; });
   };
   const openEm = () => { plate.classList.remove("spin"); void plate.offsetWidth; plate.classList.add("spin"); em.classList.add("open"); place(); };
   plate.addEventListener("click", openEm); $("pillBtn").addEventListener("click", openEm);
