@@ -7,6 +7,8 @@ Website resmi SFL (Student Football League) di **sfliga.com**. Setiap push ke br
 - `portal/` — portal sekolah (sfliga.com/portal). `portal/config.js` = kunci Supabase (publishable, aman publik), batas umur, jumlah pemain, biaya, rekening, WA panitia. `portal/lib.js` & `portal/portal.css` dipakai bersama dengan admin.
 - `admin/` — panel admin (sfliga.com/admin): verifikasi, pembayaran, export CSV, cetak ID card.
 - `admin/pertandingan/` — modul Pertandingan & Bagan: kompetisi per kota/kategori, jadwal otomatis, input skor via nomor punggung, Gladiator, klasemen, bagan, top skor, cetak DSP. Panduan admin: `docs/PANDUAN-PERTANDINGAN.md`.
+- `admin/waiting/` — daftar tunggu (waiting list) dari formulir halaman utama; data di tabel `waiting_list` (publik hanya bisa mengirim, admin yang membaca).
+- Sekolah peserta SFL (alumni) di halaman utama: isi `SFL.peserta` di `index.html` (nama, logo opsional); bagian tersembunyi selama kosong.
 - `portal/match-lib.js` — logika klasemen (poin → head-to-head → SG → gol → Gladiator), undian grup, jadwal, bagan. Dipakai admin & `index.html`.
 - Website membaca hasil live lewat RPC `sfl_public` (hanya kompetisi yang dicentang tampil; nama pemain disingkat). Tanpa data live, bagan contoh tetap tampil.
 - `supabase/schema.sql` — database + RLS + storage. Perubahan skema: edit file ini (harus idempotent), lalu minta pemilik menjalankannya di Supabase → SQL Editor. Claude tidak punya akses langsung ke Supabase.

@@ -191,7 +191,8 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:600
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .err{color:#ff9b9b;font-size:14px;min-height:1em;margin:0}
 .done{display:none;background:#0d2a1d;border:1px solid #2d7a52;border-radius:12px;padding:18px}.done.show{display:block}
-.done h3{font-size:26px;margin-bottom:6px}.done p{margin:6px 0;color:#cfe9da}
+.done h3{font-size:26px;margin-bottom:6px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}.done p{margin:6px 0;color:#cfe9da}
 .steps{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:12px}.steps li{display:flex;gap:12px;color:var(--soft)}.steps b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:15px}
 /* partners + faq + footer */
 .partners .wrap{display:grid;gap:22px}
@@ -249,6 +250,15 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
 .arch .photo{margin:0}
 .arch-list{display:grid;gap:14px;align-content:start}
 .arch-list div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.alumni{margin-top:34px}
+.alumni-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.alumni-head h3{font:800 clamp(24px,3vw,32px)/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0}
+.alumni-head span{color:var(--gold);font-weight:700;font-size:15px}
+.alumni-grid{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.alumni-grid li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.alumni-grid .mono{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#173f9a;border:2px solid var(--gold);font:800 17px "Barlow Condensed",sans-serif;color:#fff}
+.alumni-grid img{flex:none;width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff;padding:3px}
+.alumni-grid b{font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
 .arch-list b{font:800 26px "Barlow Condensed",sans-serif;text-transform:uppercase;display:block}.arch-list span{color:var(--soft);font-size:15px}
 /* round robin */
 .rr{width:100%;border-collapse:collapse;min-width:520px;font-size:15px}
@@ -344,6 +354,10 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
       <figcaption><b>Champions · Season 2</b><span>Asrama BRIMOB Kedaung · November 2026</span></figcaption></figure>
     <div class="arch-list" id="archList"></div>
   </div>
+  <div class="alumni" id="alumni" hidden>
+    <div class="alumni-head"><h3>Sekolah yang pernah bertanding di SFL</h3><span id="alumniCount"></span></div>
+    <ul class="alumni-grid" id="alumniGrid"></ul>
+  </div>
 </div></section>
 
 <section class="band join" id="daftar"><div class="wrap">
@@ -351,7 +365,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
     <p class="kicker" id="joinKicker"></p>
     <h2>Amankan tempat sekolahmu</h2>
     <p class="lead">Season 2 selesai dengan 30 tim dan masih ada sekolah di daftar tunggu. Isi data singkat ini supaya sekolahmu jadi yang pertama dihubungi saat pendaftaran Regional Series dibuka.</p>
-    <ol class="steps"><li><b>1</b>Isi formulir singkat ini.</li><li><b>2</b>Kirim lewat WhatsApp ke panitia.</li><li><b>3</b>Panitia menghubungi sekolahmu saat pendaftaran dibuka.</li></ol>
+    <ol class="steps"><li><b>1</b>Isi formulir singkat ini.</li><li><b>2</b>Data langsung tercatat di panitia SFL.</li><li><b>3</b>Panitia menghubungi sekolahmu lewat WhatsApp saat pendaftaran dibuka.</li></ol>
   </div>
   <div>
     <form id="wl" novalidate>
@@ -367,10 +381,11 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
       </div>
       <label>Nomor WhatsApp<input id="wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx" required></label>
       <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="parent" style="width:22px;min-height:22px"> Orang tua di sekolah kami tertarik ikut Parent Cup</label>
+      <label class="hp" aria-hidden="true">Jangan diisi<input id="hp" name="hp" tabindex="-1" autocomplete="off"></label>
       <p class="err" id="err" role="alert"></p>
-      <button class="btn gold" type="submit">Kirim ke Panitia via WhatsApp</button>
+      <button class="btn gold" type="submit" id="wlBtn">Masuk daftar tunggu</button>
     </form>
-    <div class="done" id="done" aria-live="polite"><h3>Data siap dikirim</h3><p id="doneText"></p><p><a class="btn gold" id="waLink" href="#" target="_blank" rel="noopener">Buka WhatsApp</a> <button class="btn ghost" id="copyBtn" type="button">Salin pesan</button></p></div>
+    <div class="done" id="done" aria-live="polite"><h3 id="doneTitle">Data siap dikirim</h3><p id="doneText"></p><p><a class="btn gold" id="waLink" href="#" target="_blank" rel="noopener">Buka WhatsApp</a> <button class="btn ghost" id="copyBtn" type="button">Salin pesan</button></p></div>
   </div>
 </div></section>
 
@@ -434,6 +449,9 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
       { name: "SFL Senior", status: "Segera", desc: "Divisi untuk usia remaja dan dewasa." },
       { name: "SFL Legends", status: "Segera", desc: "Divisi veteran untuk para senior." }
     ],
+    // Sekolah yang pernah ikut SFL (gabungan Season 1 & 2). Cukup tulis nama; logo opsional:
+    // "SD Harapan Bangsa"  atau  { nama: "SD Harapan Bangsa", logo: "https://…/logo.png" }
+    peserta: [],
     archive: [
       { name: "Season 2", meta: "14–15 November 2026 · Asrama BRIMOB Kedaung · 30 tim, plus daftar tunggu" },
       { name: "Season 1", meta: "24 tim · 3 kategori umur" }
@@ -668,25 +686,63 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   if (CONFIG.waNumber) $("footWa").innerHTML = `<a href="https://wa.me/${CONFIG.waNumber}" target="_blank" rel="noopener">WhatsApp: +${CONFIG.waNumber}</a>`;
   const ig = $("igLink"); if (CONFIG.instagramUrl) ig.href = CONFIG.instagramUrl; else ig.remove();
 
+  /* sekolah peserta (alumni SFL) */
+  (() => {
+    const list = (SFL.peserta || []).map(x => typeof x === "string" ? { nama: x } : x).filter(x => x && x.nama)
+      .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+    if (!list.length) return;
+    const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const ini = (n) => { const w = n.replace(/^(SDN?|SDIT|SDS|SD|MI|SMP|SSB)\s+/i, "").split(/[\s-]+/).filter(x => /^[A-Za-z]/.test(x));
+      return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || n).slice(0, 2)).toUpperCase(); };
+    $("alumniGrid").innerHTML = list.map(x => `<li>${x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy">` : `<span class="mono" aria-hidden="true">${esc(ini(x.nama))}</span>`}<b>${esc(x.nama)}</b></li>`).join("");
+    $("alumniCount").textContent = `${list.length} sekolah · ${SFL.archive.length} musim`;
+    $("alumni").hidden = false;
+  })();
+
   /* waiting list form */
   $("city").innerHTML = SFL.cities.map(c => `<option>${c}</option>`).join("") + `<option>Belum tahu</option>`;
   const form = $("wl"), err = $("err"), fields = ["school", "manager", "wa", "city"];
   try { const d = JSON.parse(localStorage.getItem("sfl-wl") || "{}"); fields.forEach(f => { if (d[f]) form[f].value = d[f]; }); } catch (e) {}
   form.addEventListener("input", () => { try { const d = {}; fields.forEach(f => d[f] = form[f].value); localStorage.setItem("sfl-wl", JSON.stringify(d)); } catch (e) {} });
   let message = "";
-  form.addEventListener("submit", (e) => {
+  const PC = window.SFL_PORTAL || {};
+  const showDone = (title, text, wa) => {
+    $("doneTitle").textContent = title; $("doneText").textContent = text;
+    const link = $("waLink");
+    if (wa && CONFIG.waNumber) { link.href = `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(message)}`; link.style.display = ""; }
+    else link.style.display = "none";
+    $("copyBtn").style.display = wa ? "" : "none";
+    form.style.display = "none"; $("done").classList.add("show");
+  };
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const cats = [...form.querySelectorAll("input[name=cat]:checked")].map(x => x.value);
     const v = Object.fromEntries(fields.map(f => [f, form[f].value.trim()]));
     if (!v.school || !v.manager || !v.wa) { err.textContent = "Lengkapi nama sekolah, nama manajer, dan nomor WhatsApp."; return; }
+    if (v.school.length < 3) { err.textContent = "Nama sekolah terlalu pendek."; return; }
     if (!cats.length) { err.textContent = "Pilih minimal satu kategori."; return; }
     if (!/^[0-9+ -]{9,16}$/.test(v.wa)) { err.textContent = "Nomor WhatsApp sepertinya belum benar."; return; }
     err.textContent = "";
     message = `Halo panitia SFL, kami ingin masuk waiting list SFL ${Y}.\nSekolah: ${v.school}\nKategori: ${cats.join(", ")}\n${C.regional.name}: ${v.city}\nManajer: ${v.manager}\nWhatsApp: ${v.wa}${$("parent").checked ? `\nOrang tua tertarik ikut ${C.parent.name}` : ""}`;
-    const link = $("waLink");
-    if (CONFIG.waNumber) { link.href = `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(message)}`; link.style.display = ""; $("doneText").textContent = "Tekan tombol di bawah untuk mengirim data ke panitia lewat WhatsApp."; }
-    else { link.style.display = "none"; $("doneText").textContent = "Nomor WhatsApp panitia belum dipasang. Salin pesan ini dan kirim ke panitia SFL."; }
-    form.style.display = "none"; $("done").classList.add("show");
+    if (form.hp.value) { showDone("Terima kasih!", "Data sudah kami terima.", false); return; }   // jebakan bot
+    const btn = $("wlBtn"); btn.disabled = true; btn.textContent = "Mengirim…";
+    let ok = false;
+    if (PC.supabaseUrl && PC.supabaseAnonKey) {
+      try {
+        const r = await fetch(`${PC.supabaseUrl}/rest/v1/waiting_list`, { method: "POST",
+          headers: { apikey: PC.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ season: Y, nama_sekolah: v.school.slice(0, 120), kategori: cats, kota: v.city, manajer: v.manager.slice(0, 80), wa: v.wa, parent_cup: $("parent").checked }) });
+        ok = r.ok;
+      } catch (x) { ok = false; }
+    }
+    btn.disabled = false; btn.textContent = "Masuk daftar tunggu";
+    if (ok) {
+      try { localStorage.removeItem("sfl-wl"); } catch (x) {}
+      showDone("Sekolahmu masuk daftar tunggu", `Terima kasih, ${v.school} sudah tercatat. Panitia SFL akan menghubungi ${v.manager} lewat WhatsApp ${v.wa} saat pendaftaran ${C.regional.name} dibuka.`, false);
+    } else {
+      showDone("Data siap dikirim", CONFIG.waNumber ? "Koneksi ke server sedang bermasalah. Tekan tombol di bawah untuk mengirim data lewat WhatsApp."
+        : "Koneksi ke server sedang bermasalah. Salin pesan ini dan kirim ke panitia SFL, atau coba lagi beberapa saat.", true);
+    }
   });
   $("copyBtn").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(message); e.target.textContent = "Tersalin ✓"; } catch (x) { e.target.textContent = "Salin manual dari pesan di atas"; }

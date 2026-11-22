@@ -243,6 +243,31 @@ drop policy if exists dokumen_delete on storage.objects;
 create policy dokumen_delete on storage.objects for delete to authenticated
   using (bucket_id = 'dokumen' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
+-- ---------- WAITING LIST (formulir di halaman utama sfliga.com) ----------
+-- Pengunjung tanpa akun boleh MENGIRIM data, tapi tidak bisa membaca daftar. Hanya admin yang melihat.
+create table if not exists public.waiting_list (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  season      int  not null default 2027,
+  nama_sekolah text not null check (char_length(nama_sekolah) between 3 and 120),
+  kategori    text[] not null default '{}' check (kategori <@ array['U-8','U-10','U-12']::text[] and cardinality(kategori) between 1 and 3),
+  kota        text not null check (char_length(kota) <= 40),
+  manajer     text not null check (char_length(manajer) between 2 and 80),
+  wa          text not null check (wa ~ '^[0-9+ -]{9,16}$'),
+  parent_cup  boolean not null default false,
+  status      text not null default 'baru' check (status in ('baru','dihubungi','sudah_daftar','batal')),
+  catatan     text check (char_length(catatan) <= 500)
+);
+alter table public.waiting_list enable row level security;
+drop policy if exists wl_insert_public on public.waiting_list;
+create policy wl_insert_public on public.waiting_list for insert to anon, authenticated
+  with check (status = 'baru' and catatan is null);
+drop policy if exists wl_admin on public.waiting_list;
+create policy wl_admin on public.waiting_list for all to authenticated using (public.is_admin()) with check (public.is_admin());
+revoke all on public.waiting_list from anon;
+grant insert on public.waiting_list to anon;
+grant select, insert, update, delete on public.waiting_list to authenticated;
+
 -- ---------- LOGO SEKOLAH (publik: dipakai di website, bagan & konten Instagram) ----------
 -- Bukan data pribadi. Hanya PNG/JPG/WEBP (tanpa SVG), maks 2 MB. Folder = id akun sekolah.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
