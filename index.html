@@ -78,7 +78,13 @@ nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw
 .emblem.open .orbit{opacity:1;pointer-events:auto}
 .orbit{z-index:4}
 /* Judul "SFL Grand Champions" sebagai lapisan terpisah yang menonjol di depan medali */
-.t3d{position:absolute;left:50%;top:50%;z-index:3;width:min(calc(min(560px,86vw) * 1.02),94vw);transform:translate(-50%,-55%);pointer-events:none;animation:t3dfloat 6s ease-in-out infinite}
+.t3d{position:absolute;left:50%;top:50%;z-index:3;width:calc(min(560px,86vw) * .64);transform:translate(-50%,-55%);pointer-events:none;animation:t3dfloat 6s ease-in-out infinite}
+.t3d-in{position:relative;transition:transform .55s cubic-bezier(.2,.9,.25,1.25)}
+.t3d img{transition:filter .55s}
+/* Menonjol keluar saat disorot kursor atau diketuk */
+.emblem:hover .t3d-in,.emblem:focus-within .t3d-in{transform:scale(1.5)}
+.emblem.open .t3d-in{transform:scale(1.28)}
+.emblem:hover .t3d img,.emblem:focus-within .t3d img,.emblem.open .t3d img{filter:drop-shadow(0 30px 30px rgba(0,0,0,.75)) drop-shadow(0 0 40px rgba(245,183,0,.6))}
 .t3d img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.7)) drop-shadow(0 0 26px rgba(245,183,0,.4))}
 .t3d .shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%) 160% 0/260% 100% no-repeat;-webkit-mask:url(/img/hero/judul.webp) center/100% 100% no-repeat;mask:url(/img/hero/judul.webp) center/100% 100% no-repeat;mix-blend-mode:overlay;animation:t3dsheen 5.5s ease-in-out infinite}
 .emblem::before{content:"";position:absolute;inset:20%;z-index:2;border-radius:50%;background:radial-gradient(closest-side,rgba(7,20,46,.45),transparent);pointer-events:none}
@@ -304,7 +310,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
         <text><textPath href="#circ" textLength="1760" id="ringText"></textPath></text></svg></div>
       <div class="halo b" aria-hidden="true"></div><div class="halo" aria-hidden="true"></div>
       <button class="plate" id="plate" type="button" aria-label="Putar piala dan lihat kompetisi SFL"><img src="/img/hero/medali.webp" alt="Piala SFL Grand Champions Jabodetabek"></button>
-      <div class="t3d" aria-hidden="true"><img src="/img/hero/judul.webp" alt="" width="580" height="311"><span class="shine"></span></div>
+      <div class="t3d" aria-hidden="true"><div class="t3d-in"><img src="/img/hero/judul.webp" alt="" width="1000" height="550"><span class="shine"></span></div></div>
       <div id="orbits"></div>
     </div>
     <div class="city-card" id="compPeek" aria-live="polite"></div>
