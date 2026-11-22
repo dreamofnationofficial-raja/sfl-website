@@ -13,15 +13,15 @@ window.SFL_PORTAL = {
 
   // Batas umur: pemain harus lahir PADA atau SETELAH tanggal ini (konfirmasi ke regulasi SFL).
   kategori: {
-    "U-8":  { lahirMin: "2019-01-01" },
-    "U-10": { lahirMin: "2017-01-01" },
-    "U-12": { lahirMin: "2015-01-01" }
+    "U-8":  { lahirMin: "2018-01-01" },
+    "U-10": { lahirMin: "2016-01-01" },
+    "U-12": { lahirMin: "2014-01-01" }
   },
-  minPemain: 7,
+  minPemain: 14,
   maxPemain: 15,
 
   // Info pembayaran yang tampil ke sekolah. Kosongkan jika belum ada.
-  biayaPendaftaran: "",          // contoh: "Rp 1.500.000 per tim"
+  biayaPendaftaran: "Rp1.500.000 per tim",
   rekening: { bank: "", nomor: "", atasNama: "" },
   waPanitia: "",                 // contoh: "6281234567890"
 
