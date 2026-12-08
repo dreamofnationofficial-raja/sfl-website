@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SFL Student Football League</title>
-<meta name="description" content="SFL — federasi dan promotor sepak bola sekolah di Jabodetabek. Regional Series, Super Cup, Parent Cup, dan Grand Champions.">
+<meta name="description" content="SFL — federasi dan promotor sepak bola sekolah di Jabodetabek. Regional Series, GCS (Gladiator Community Shield), Parent Cup, dan Grand Champions.">
 <meta name="theme-color" content="#07142e">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SFL Student Football League">
@@ -326,7 +326,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
     <div class="hero-copy">
       <p class="kicker" id="heroKicker"></p>
       <h1 id="heroTitle">Siapa penguasa <em>Jabodetabek?</em></h1>
-      <p class="lead">Satu tahun penuh kompetisi sepak bola sekolah: Regional Series di empat kota, turnamen undangan di tengah musim, Parent Cup untuk orang tua, dan Grand Champions sebagai puncaknya.</p>
+      <p class="lead">Satu tahun penuh kompetisi sepak bola sekolah: Regional Series di empat kota, GCS (Gladiator Community Shield) di tengah musim, Parent Cup untuk orang tua, dan Grand Champions sebagai puncaknya.</p>
       <div class="cta"><a class="btn gold" href="#daftar">Daftarkan Sekolah</a><a class="btn ghost" href="#piramida">Lihat Kompetisi</a></div>
     </div>
   </div>
@@ -428,7 +428,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   <details><summary>Siapa yang bisa ikut SFL?</summary><p>Tim sekolah untuk kategori U-8, U-10, dan U-12 di divisi SFL Junior. Satu sekolah boleh mendaftarkan lebih dari satu kategori.</p></details>
   <details><summary>Berapa biaya dan syarat pemain?</summary><p>Biaya pendaftaran Rp1.500.000 per tim (satu kategori umur). Setiap tim mendaftarkan 14–15 pemain. Batas tahun lahir: U-8 lahir 2018 atau sesudahnya, U-10 lahir 2016 atau sesudahnya, U-12 lahir 2014 atau sesudahnya.</p></details>
   <details><summary>Bagaimana cara lolos ke Grand Champions?</summary><p>Juara dan runner-up setiap Regional Series lolos ke Grand Champions untuk memperebutkan gelar tertinggi musim itu.</p></details>
-  <details><summary>Bagaimana tim dipilih untuk turnamen undangan tengah musim?</summary><p>Lima tim per kategori diundang. Kriteria seleksinya diumumkan bersama jadwal musim berjalan.</p></details>
+  <details><summary>Bagaimana tim dipilih untuk GCS?</summary><p>Lima tim per kategori diundang ke GCS. Kriteria seleksinya diumumkan bersama jadwal musim berjalan.</p></details>
   <details><summary>Kapan jadwal musim ini?</summary><p>Jadwal kompetisi sekolah mengikuti kalender akademik dan diumumkan bersama pembukaan pendaftaran. Sekolah di waiting list dikabari lebih dulu.</p></details>
 </div></section>
 </main>
@@ -460,9 +460,9 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
       grand:    { name: "Grand Champions", tier: "Puncak musim", analog: "Setara Liga Champions",
                   desc: "Mempertemukan juara dan runner-up dari setiap Regional Series untuk memperebutkan gelar penguasa Jabodetabek.",
                   who: "8 sekolah per kategori (juara & runner-up 4 Regional Series)", when: "Akhir musim, mengikuti kalender sekolah" },
-      cup:      { name: "SFL Super Cup", tier: "Turnamen undangan", analog: "Setara piala domestik / super cup",
+      cup:      { name: "GCS — Gladiator Community Shield", tier: "Ajang komunitas", analog: "Setara Community Shield",
                   desc: "Turnamen undangan eksklusif di tengah musim untuk menjaga tensi persaingan.",
-                  who: "5 tim terpilih per kategori", when: "Tengah musim, mengikuti kalender sekolah", note: "Nama sementara" },
+                  who: "5 tim terpilih per kategori", when: "Tengah musim, mengikuti kalender sekolah" },
       regional: { name: "Regional Series", tier: "Kualifikasi wilayah", analog: "Setara liga domestik",
                   desc: "Seri kualifikasi di empat kota. Setiap wilayah menjadi panggung gengsi lokal untuk memperebutkan tiket ke panggung tertinggi.",
                   who: "Sekolah di wilayah masing-masing", when: "Awal musim, mengikuti kalender sekolah" },
@@ -520,7 +520,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   const champImg = document.querySelector(".photo img");
   if (champImg) $("heroBg").src = champImg.src;
   $("sparks").innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${6 + (i * 7) % 9}s;animation-delay:${-(i * 1.3) % 9}s;transform:scale(${.5 + (i % 4) * .3})"></i>`).join("");
-  const ORBIT = ["grand", "cup", "regional", "parent"];
+  const ORBIT = ["grand", "regional", "cup", "parent"];
   $("orbits").innerHTML = ORBIT.map((k, i) => `<button class="orbit" type="button" data-k="${k}" data-pos="${i}">${C[k].name}</button>`).join("");
   const em = $("emblem"), plate = $("plate"), orbits = [...document.querySelectorAll(".orbit")];
   const place = () => {
@@ -548,7 +548,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   $("stats").innerHTML = SFL.stats.map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("");
 
   /* pyramid */
-  const TIERS = [["grand", "t1"], ["cup", "t2"], ["regional", "t3"]];
+  const TIERS = [["grand", "t1"], ["regional", "t2"], ["cup", "t3"]];
   $("pyr").innerHTML = TIERS.map(([k, cls]) => `<button class="tier ${cls}" type="button" data-k="${k}" aria-pressed="false"><b>${C[k].name}</b><small>${C[k].tier}</small>${k === "regional" ? `<span class="cities">${SFL.cities.map(c => `<span>${c}</span>`).join("")}</span>` : ""}</button>`).join("")
     + `<button class="side" type="button" data-k="parent" aria-pressed="false"><b>${C.parent.name}</b><small>Pilar komunitas, berjalan sepanjang musim</small></button>`;
   const pyrBtns = [...document.querySelectorAll("#pyr button")];
