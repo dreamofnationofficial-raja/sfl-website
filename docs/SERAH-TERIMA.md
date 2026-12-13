@@ -63,3 +63,8 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - Foto Season 1 (30 Agustus 2025, Jonas Mini Soccer) diambil dari folder Drive "Foto" milik panitia, disimpan di `img/arsip/s1/` (`NN.webp` besar, `NN-k.webp` thumbnail).
 - Tombol "SFL 2027" bercabang ke Regional Series & Grand Champions. Fotonya masih kosong (tampil maskot + "foto menyusul"), isi `photos` di `kids` setelah event.
 - Semua judul/headline memakai Bagel Fat One; label kecil tetap Archivo Black.
+
+## Bagian terinspirasi Gothia Cup (13 Des 2026)
+- **SFL dalam angka** (`SFL.stats`): 54 tim, 114 pertandingan (S1 3×15 + S2 3×23, tanpa perebutan juara 3), 756 pemain (54 × rata-rata 14, angka pemilik), jumlah sekolah otomatis dari `SFL.peserta`, 2 season. Angka menghitung naik saat terlihat.
+- **Pengumuman** (`SFL.news`, 3 teratas tampil), **Kenapa ikut SFL** (`SFL.why`, foto dari arsip), **Untuk orang tua & sekolah** (`#info`: 4 langkah + fakta; kelas CSS `.flow` karena `.steps` dipakai formulir).
+- Menunggu bahan: video highlight, logo partner/sponsor, testimoni, info tim medis.
