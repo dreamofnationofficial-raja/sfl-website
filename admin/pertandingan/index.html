@@ -8,19 +8,19 @@
 <title>Pertandingan · Admin SFL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/portal/portal.css">
 <style>
 .evs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .ev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:inherit;display:grid;gap:6px}
-.ev:hover{border-color:var(--blue2)}.ev b{font:800 24px/1.05 "Barlow Condensed",sans-serif}
+.ev:hover{border-color:var(--blue2)}.ev b{font:800 24px/1.05 "Archivo Black",Archivo,sans-serif}
 .subtabs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
-.subtabs button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 15px Barlow,sans-serif;color:var(--soft);cursor:pointer}
+.subtabs button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 15px Archivo,sans-serif;color:var(--soft);cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ml{display:grid;gap:8px;margin-top:12px}
 .mr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit}
 .mr:hover{border-color:var(--blue2)}
-.mr .t{font:800 20px/1 "Barlow Condensed",sans-serif}.mr .t small{display:block;font:600 12px Barlow,sans-serif;color:var(--mute);margin-top:3px}
+.mr .t{font:800 20px/1 "Archivo Black",Archivo,sans-serif}.mr .t small{display:block;font:600 12px Archivo,sans-serif;color:var(--mute);margin-top:3px}
 .mr .tm{display:grid;gap:2px;font-weight:600;font-size:15px}.mr .tm span{display:flex;justify-content:space-between;gap:8px}
 .mr .tm i{font-style:normal;font-weight:800;min-width:18px;text-align:right}.mr .tm .w{color:var(--ok)}
 .mr .meta{font-size:12px;color:var(--mute)}
@@ -28,14 +28,14 @@
 .live{display:inline-flex;align-items:center;gap:5px;color:#c0362c;font-weight:800;font-size:12px}
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#e0392d;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
-.gl{background:#1a1300;color:var(--gold2);border-radius:6px;padding:2px 7px;font:800 11px Barlow,sans-serif;letter-spacing:.6px}
+.gl{background:#1a1300;color:var(--gold2);border-radius:6px;padding:2px 7px;font:800 11px Archivo,sans-serif;letter-spacing:.6px}
 .board{background:linear-gradient(135deg,#173f9a,#07142e);color:#fff;border-radius:16px;padding:16px;margin-top:12px}
 .board .sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center;margin-top:8px}
-.board .nm{font:800 20px/1.1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
-.board .sc{font:800 64px/1 "Barlow Condensed",sans-serif;letter-spacing:2px}
+.board .nm{font:800 20px/1.1 "Archivo Black",Archivo,sans-serif;overflow-wrap:anywhere}
+.board .sc{font:800 64px/1 "Archivo Black",Archivo,sans-serif;letter-spacing:2px}
 .board .info{font-size:13px;color:#b9c6e0;text-align:center}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
-.seg button{min-height:44px;border-radius:10px;border:2px solid #2f4c86;background:transparent;color:#dbe5ff;font:700 15px Barlow,sans-serif;cursor:pointer}
+.seg button{min-height:44px;border-radius:10px;border:2px solid #2f4c86;background:transparent;color:#dbe5ff;font:700 15px Archivo,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1300}
 .addg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .addg .btn{min-height:56px;font-size:16px}
@@ -44,14 +44,14 @@
 .gls li .x{flex:none;width:34px;height:34px;font-size:17px}
 .side-a{border-left:4px solid var(--blue2)!important}.side-b{border-left:4px solid var(--gold)!important}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
-.chips button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#f7f9fd;font:800 18px "Barlow Condensed",sans-serif;cursor:pointer;line-height:1.05;padding:4px}
-.chips button small{display:block;font:600 11px Barlow,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#f7f9fd;font:800 18px "Archivo Black",Archivo,sans-serif;cursor:pointer;line-height:1.05;padding:4px}
+.chips button small{display:block;font:600 11px Archivo,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff}.chips button[aria-pressed=true] small{color:#b9c6e0}
-.bigno{font:800 40px "Barlow Condensed",sans-serif;text-align:center;min-height:64px}
+.bigno{font:800 40px "Archivo Black",Archivo,sans-serif;text-align:center;min-height:64px}
 .who-prev{min-height:24px;font-weight:700}
 #jn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}#jn button{min-width:0;padding:0 6px;font-size:14px;line-height:1.1}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pick button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:#fff;font:700 15px Barlow,sans-serif;cursor:pointer;padding:6px}
+.pick button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:#fff;font:700 15px Archivo,sans-serif;cursor:pointer;padding:6px}
 .pick button[aria-pressed=true]{border-color:var(--gold);background:#fff7d6}
 .st td.n,.st th.n{text-align:center}.st tr.q td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
 .st td.ket{font-size:12px;color:var(--mute)}
@@ -65,19 +65,19 @@
 .sticky-act{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
 /* DSP — Daftar Susunan Pemain (A4) */
 #print{display:none}
-.dsp{font-family:Barlow,sans-serif;color:#000;page-break-after:always;break-after:page;padding:2mm}
+.dsp{font-family:Archivo,sans-serif;color:#000;page-break-after:always;break-after:page;padding:2mm}
 .dsp:last-child{page-break-after:auto;break-after:auto}
 .dsp .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.8mm solid #000;padding-bottom:2mm}
-.dsp h1{font:800 8mm/1 "Barlow Condensed",sans-serif;margin:0}.dsp .org{font:700 3.4mm Barlow,sans-serif}
-.dsp .code{font:800 7mm/1 "Barlow Condensed",sans-serif;border:.6mm solid #000;padding:1.5mm 3mm;text-align:center}
-.dsp .code small{display:block;font:600 2.6mm Barlow,sans-serif}
+.dsp h1{font:800 8mm/1 "Archivo Black",Archivo,sans-serif;margin:0}.dsp .org{font:700 3.4mm Archivo,sans-serif}
+.dsp .code{font:800 7mm/1 "Archivo Black",Archivo,sans-serif;border:.6mm solid #000;padding:1.5mm 3mm;text-align:center}
+.dsp .code small{display:block;font:600 2.6mm Archivo,sans-serif}
 .dsp .info{display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm;font-size:3.3mm;margin:3mm 0}
 .dsp .info b{display:inline-block;min-width:26mm;font-weight:600;color:#333}
-.dsp .tname{font:800 6.5mm "Barlow Condensed",sans-serif;margin:2mm 0;text-transform:uppercase}
+.dsp .tname{font:800 6.5mm "Archivo Black",Archivo,sans-serif;margin:2mm 0;text-transform:uppercase}
 .dsp table{width:100%;border-collapse:collapse;font-size:3.4mm}
 .dsp th,.dsp td{border:.3mm solid #000;padding:1.4mm 1.6mm;text-align:left;color:#000;white-space:normal}
 .dsp th{background:#e8e8e8;font-size:3mm;font-weight:700}
-.dsp td.c,.dsp th.c{text-align:center}.dsp td.no{font:800 4.6mm "Barlow Condensed",sans-serif;text-align:center;width:13mm}
+.dsp td.c,.dsp th.c{text-align:center}.dsp td.no{font:800 4.6mm "Archivo Black",Archivo,sans-serif;text-align:center;width:13mm}
 .dsp .box{display:inline-block;width:4mm;height:4mm;border:.3mm solid #000}
 .dsp .gk{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:3.3mm;margin-top:3mm}
 .dsp .line{border-bottom:.3mm solid #000;display:inline-block;min-width:22mm}
