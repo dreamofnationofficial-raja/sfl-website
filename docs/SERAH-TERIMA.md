@@ -57,3 +57,9 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 8. Nomor WA panitia & rekening → isi `waPanitia` dan `rekening` di `portal/config.js`.
 
 Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
+
+## Rekam jejak (galeri per season)
+- Di bagian "Rekam jejak", tiap season bisa diklik dan menampilkan foto momennya (panah, thumbnail, layar penuh). Data foto ada di `SFL.archive[].photos` di `index.html`.
+- Foto Season 1 (30 Agustus 2025, Jonas Mini Soccer) diambil dari folder Drive "Foto" milik panitia, disimpan di `img/arsip/s1/` (`NN.webp` besar, `NN-k.webp` thumbnail).
+- Tombol "SFL 2027" bercabang ke Regional Series & Grand Champions. Fotonya masih kosong (tampil maskot + "foto menyusul"), isi `photos` di `kids` setelah event.
+- Semua judul/headline memakai Bagel Fat One; label kecil tetap Archivo Black.
