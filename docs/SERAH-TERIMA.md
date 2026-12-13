@@ -5,6 +5,8 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 ## 1. Gambaran singkat
 - Website resmi **SFL (Student Football League)**: liga sepak bola antar-SD (U-8, U-10, U-12), **Jabodeta** (Bekasi tidak ikut). Domain **sfliga.com**.
 - Hosting **Netlify**, auto-deploy dari branch `main` repo `dreamofnationofficial-raja/sfl-website` (~1 menit). Tidak ada build step: HTML/CSS/JS statis.
+  - Repo GitHub **publik** (sejak 13 Des 2026). Saat repo privat, Netlify paket gratis memblokir commit dari Claude ("unrecognized Git contributor"), jadi update tidak tayang. Jangan jadikan privat lagi tanpa upgrade Netlify.
+  - Situs Netlify: `coruscating-gumdrop-aa7f01` (site id `b3cc8df8-763d-459e-9121-a59d8f20d025`). Setelah push, cek status deploy lewat konektor Netlify, lalu cek sfliga.com (host diizinkan di environment "SFL website").
 - Database & login: **Supabase** (project `sfl-portal`). Kunci di `portal/config.js` adalah *publishable key* (aman publik). Kunci `service_role` TIDAK ada di repo dan tidak boleh ditaruh di repo.
 - Pemilik bukan programmer: jelaskan hasil, bukan langkah teknis. Bahasa Indonesia santai-profesional.
 
