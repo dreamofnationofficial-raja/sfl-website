@@ -68,3 +68,4 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **SFL dalam angka** (`SFL.stats`): 54 tim, 114 pertandingan (S1 3×15 + S2 3×23, tanpa perebutan juara 3), 756 pemain (54 × rata-rata 14, angka pemilik), jumlah sekolah otomatis dari `SFL.peserta`, 2 season. Angka menghitung naik saat terlihat.
 - **Pengumuman** (`SFL.news`, 3 teratas tampil), **Kenapa ikut SFL** (`SFL.why`, foto dari arsip), **Untuk orang tua & sekolah** (`#info`: 4 langkah + fakta; kelas CSS `.flow` karena `.steps` dipakai formulir).
 - Menunggu bahan: video highlight, logo partner/sponsor, testimoni, info tim medis.
+- Foto Season 2 dari Drive panitia → `img/arsip/s2/` (4 foto + foto juara tertanam). Logo partner Season 1 & 2 (dipotong dari gambar sponsor, latar dibuat transparan) → `img/partner/`, data `SFL.partners`, tampil di bagian Partner ("Sudah bersama SFL").
