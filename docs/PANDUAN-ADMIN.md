@@ -1,0 +1,120 @@
+# Panduan Panel Admin SFL
+
+Untuk panitia SFL. Semua dikerjakan di **sfliga.com/admin**, bisa dari laptop atau HP. Login sekali, lalu pilih salah satu dari tiga tab di bagian atas.
+
+Alur satu musim: **Daftar Tunggu** (sekolah tertarik) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar) → **Pertandingan** (hari H).
+
+Semua langkah di panduan ini sudah diuji dari awal sampai akhir dengan data percobaan (13 Desember 2026).
+
+---
+
+## 1. Tab Daftar Tunggu
+
+Berisi sekolah yang mengisi formulir **"Amankan tempat sekolahmu"** di halaman utama sfliga.com, sebelum pendaftaran resmi dibuka.
+
+- **Cari**: ketik nama sekolah, pelatih, atau nomor WA.
+- **Filter** menurut kota dan status.
+- **Status tiap sekolah**: Baru → Sudah dihubungi → Sudah daftar di portal (atau Tidak jadi). Pilih dari kotak di baris sekolah, dan perubahan langsung tersimpan.
+- **Catatan internal**: tulis di kotak catatan (misalnya "sudah ditelepon, tunggu rapat komite"). Tersimpan otomatis begitu pindah dari kotak, dan sekolah tidak bisa melihatnya.
+- **Export CSV**: unduh semua data untuk dibuka di Excel / Google Sheets.
+
+---
+
+## 2. Tab Pendaftaran
+
+Sekolah mendaftar lewat **sfliga.com/portal**: membuat akun, mengisi tim per kategori, pemain (nomor punggung, foto, akta, rapor), surat sekolah, lalu mengunggah bukti bayar. Panitia memeriksanya di tab ini.
+
+### Halaman daftar tim
+- Angka di atas: jumlah sekolah, tim, yang menunggu verifikasi, bukti bayar yang perlu dicek, dan tim yang **siap main** (disetujui + lunas).
+- Filter kota / kategori / status / pembayaran, lalu cari nama sekolah.
+- Tanda **⚠ umur** di kolom Pemain berarti ada pemain di luar batas lahir kategori itu.
+- Klik **Periksa** untuk membuka satu tim.
+
+### Memeriksa satu tim
+1. Cek data penanggung jawab dan head coach (nomor WA bisa langsung diklik).
+2. Cek dokumen: surat sekolah, bukti bayar, lalu foto / akta / rapor tiap pemain. Klik gambar untuk memperbesar.
+3. Per pemain:
+   - **Setujui**.
+   - **Tolak**: wajib tulis alasan, dan alasan ini dilihat sekolah.
+   - **Batalkan** / **Setujui ulang** kalau salah klik.
+4. **Setujui tim**: semua pemain yang masih "menunggu" ikut disetujui. Kalau ada pemain di luar batas umur, muncul peringatan dulu.
+5. **Minta perbaikan**: tulis apa yang harus diperbaiki. Data tim terbuka lagi untuk sekolah. Kabari sekolah lewat WA.
+6. **Pembayaran**: setelah cek bukti transfer, klik **Tandai lunas**. Bisa juga **Tolak bukti** kalau tidak sesuai.
+7. Saat pemain disetujui, **nomor ID card terbuat otomatis**, contoh `SFL27-U12-0007`.
+
+### Cetak ID card
+- **Cetak ID card tim ini** (di halaman tim) atau **Cetak ID card (filter ini)** (di daftar, untuk banyak tim sekaligus).
+- Ukuran kartu ATM, urut per sekolah lalu nomor punggung, berisi foto, nama, sekolah, kategori, nomor ID, tanggal lahir, dan nomor punggung.
+- Hanya pemain yang sudah **disetujui** yang dicetak.
+
+### Export CSV pemain
+Mengunduh data pemain sesuai filter, untuk arsip atau kebutuhan panitia.
+
+---
+
+## 3. Tab Pertandingan
+
+Satu **kompetisi** = satu kota + satu kategori. Contoh: Regional Series Jakarta U-10.
+
+### A. Membuat kompetisi
+1. Klik **+ Buat kompetisi**.
+2. Pilih kompetisi, kota, dan kategori. Isi venue, lama kompetisi (1 atau 2 hari), dan tanggal.
+3. Klik **Buat**. Kalau kompetisi dengan kota & kategori yang sama sudah ada, muncul pesan merah di kotak itu.
+
+### B. Tim & format (tab "Tim & format")
+1. **Pilih semua yang siap main**: otomatis mencentang tim yang disetujui + lunas.
+2. Format: **Pakai format saran**, atau pilih sendiri jumlah grup dan babak gugur. Contoh 8 tim: 2 grup isi 4, lalu semifinal & final, total 15 laga.
+3. **Undi grup otomatis**. Hasil undian masih bisa diubah manual per tim.
+4. Atur jam mulai, menit per laga, dan jumlah lapangan. Di bawahnya muncul **perkiraan jam selesai** tiap hari.
+5. Centang **Tampilkan … di sfliga.com** kalau hasilnya boleh dilihat publik. Bisa dimatikan kapan saja dan langsung hilang dari website.
+6. Klik **Simpan & buat jadwal**. Semua laga, jam, dan lapangan terbuat otomatis.
+
+### C. Mengisi skor di hari H (tab "Jadwal & skor")
+1. Klik laga.
+2. Tekan **Berlangsung** saat kick-off. Di website, laga itu ditandai LIVE.
+3. Setiap gol, tekan **+ Gol [nama tim]**, lalu ketik atau ketuk **nomor punggung** pencetak. Nama pemain muncul untuk dicek. Menit boleh diisi, boleh juga dikosongkan.
+   - **Penalti**: pilih jenis "Penalti", dan golnya tetap masuk top skor.
+   - **Bunuh diri lawan**: pilih jenis itu, lalu ketik nomor pemain lawan. Gol masuk ke tim yang diuntungkan, tapi tidak masuk top skor.
+   - Nomor yang tidak terdaftar tetap dicatat sebagai gol tim, tanpa nama.
+   - Salah input? Tekan **×** di gol itu.
+4. Skor terhitung otomatis dari daftar gol.
+5. Tekan **Selesai** saat peluit akhir.
+
+### D. Gladiator (babak gugur yang imbang)
+- Laga gugur yang imbang **tidak bisa** ditandai selesai sebelum hasil Gladiator dicatat. Aplikasi akan mengingatkan.
+- Di kotak GLADIATOR:
+  1. Pilih pemenang.
+  2. Pilih cara: **Gol Gladiator** (isi waktu, misalnya `1:42`, dan fase 3v3/2v2/1v1 terisi otomatis dari waktunya; nomor pencetak boleh diisi) atau **Penalti sudden death** (isi skor penalti, tidak boleh imbang dan harus sesuai pemenang).
+  3. Tekan **Simpan hasil Gladiator**, lalu **Selesai**.
+- Gol Gladiator tidak masuk skor waktu normal maupun top skor.
+
+### E. Klasemen & bagan
+- **Klasemen** terhitung otomatis dengan urutan: poin (menang 3, seri 1) → head-to-head → selisih gol → jumlah gol → Gladiator. Kolom "Ket." menunjukkan penentu yang dipakai.
+- Setelah semua laga grup selesai, tekan **Isi bagan dari klasemen**. Semifinal langsung terisi.
+- Pemenang tiap laga gugur **otomatis maju** ke laga berikutnya saat ditandai Selesai.
+- Tab **Bagan** dan **Top skor** bisa dilihat kapan saja.
+
+### F. Cetak DSP
+- **Cetak DSP** di halaman laga (satu laga) atau di jadwal (satu hari penuh).
+- Satu lembar per tim per laga: nomor punggung, nama, nomor ID, kolom main/cadangan/kapten/gol/kartu, dan tanda tangan pelatih, wasit, serta pengawas.
+
+### G. Menghapus kompetisi
+Tab **Tim & format** → **Hapus kompetisi**. Ada dua konfirmasi, termasuk mengetik `HAPUS`. Jadwal, skor, dan gol ikut terhapus, tapi data sekolah dan pemain tidak.
+
+---
+
+## 4. Yang tampil di sfliga.com
+
+Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & kategori:
+- **Bagan**, **Klasemen**, **Jadwal & hasil** (dengan pencetak gol), **Top skor**.
+- Nama pemain **disingkat** (misalnya "Andi P."), untuk perlindungan data anak. Dokumen pemain tidak pernah tampil.
+- Website memperbarui hasil sendiri sekitar setiap 45 detik.
+- Hanya kompetisi yang dicentang "Tampilkan di sfliga.com" yang muncul.
+
+---
+
+## 5. Tips hari H
+- Satu panitia per lapangan cukup memegang HP yang login ke panel admin.
+- Isi gol langsung saat terjadi, supaya website live tetap akurat.
+- Sinyal lemah? Tunggu sampai muncul pesan "Gol tercatat" / "Laga selesai" sebelum menekan tombol berikutnya.
+- Kalau ada pesan merah, baca isinya. Pesan itu selalu menjelaskan apa yang kurang.
