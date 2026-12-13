@@ -59,37 +59,41 @@ nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw
 /* hero: championship emblem */
 .hero{position:relative;overflow:hidden;min-height:min(100vh,940px);display:grid;place-items:center;text-align:center;padding:clamp(28px,4vw,48px) max(5vw,18px) clamp(40px,6vw,72px);isolation:isolate}
 .hero-bg{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:50% 40%;filter:saturate(.85) brightness(.42) blur(2px);transform:scale(1.06)}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(40% 44% at 50% 40%,rgba(120,190,255,.55),rgba(42,99,163,.3) 55%,transparent 75%),radial-gradient(80% 60% at 50% 100%,rgba(42,99,163,.8),transparent 70%),linear-gradient(180deg,rgba(11,37,71,.6),rgba(11,37,71,.3) 40%,#0b2547 100%)}
-.hero::after{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.09) 0 3deg,transparent 3deg 14deg);-webkit-mask:radial-gradient(circle at 50% 40%,#000 10%,transparent 48%);mask:radial-gradient(circle at 50% 40%,#000 10%,transparent 48%);animation:spin 80s linear infinite}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(30% 38% at 38% 42%,rgba(95,184,255,.5),transparent 70%),radial-gradient(30% 38% at 62% 44%,rgba(190,240,40,.3),transparent 70%),radial-gradient(80% 60% at 50% 100%,rgba(42,99,163,.85),transparent 70%),linear-gradient(180deg,rgba(11,37,71,.7),rgba(11,37,71,.45) 40%,#0b2547 100%)}
+.hero::after{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(110,190,255,.16) 0 9deg,transparent 9deg 30deg,rgba(212,255,26,.1) 30deg 39deg,transparent 39deg 60deg);-webkit-mask:radial-gradient(circle at 50% 42%,#000 12%,transparent 46%);mask:radial-gradient(circle at 50% 42%,#000 12%,transparent 46%);filter:blur(6px);animation:spin 120s linear infinite}
 .sparks{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.sparks i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold2);box-shadow:0 0 10px var(--gold);opacity:0;animation:rise linear infinite}
-@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-95vh);opacity:0}}
+.sparks i{position:absolute;bottom:-20px;width:var(--s,10px);height:var(--s,10px);border-radius:50%;border:1.5px solid rgba(170,220,255,.65);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9) 0 14%,rgba(140,200,255,.18) 38%,transparent 70%);opacity:0;animation:rise linear infinite}
+.sparks i.sp{border:0;background:radial-gradient(circle,rgba(212,255,26,.9),rgba(160,220,0,.25) 60%,transparent 72%)}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}12%{opacity:.85}50%{transform:translate(14px,-48vh)}100%{transform:translate(-8px,-95vh);opacity:0}}
 .pill{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--gold);color:#14240a;font:800 18px "Archivo Black",Barlow,sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 0 0 6px rgba(212,255,26,.2),0 10px 30px rgba(0,0,0,.4);animation:pulse 2.4s ease-in-out infinite}
 .pill+.chev{display:block;margin:4px auto 0;width:18px;height:18px;border-right:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(45deg);animation:bob 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(212,255,26,.06),0 10px 30px rgba(0,0,0,.4)}}
 @keyframes bob{50%{transform:translateY(5px) rotate(45deg)}}
-.emblem{position:relative;width:min(560px,86vw);aspect-ratio:1;margin:8px auto 0;perspective:1200px;transition:margin-bottom .5s}
-.emblem.stack{margin-bottom:128px}
-.ring{position:absolute;inset:0;animation:spin 40s linear infinite}
+.emblem{position:relative;width:min(600px,90vw);aspect-ratio:1;margin:14px auto 0;transition:margin-bottom .5s}
+.emblem.open{margin-top:34px;margin-bottom:34px}
+.emblem.stack{margin-top:14px;margin-bottom:128px}
+.ring{position:absolute;inset:0}
 .ring svg{width:100%;height:100%;overflow:visible}
-.ring text{font:400 19px "Archivo Black",Barlow,sans-serif;letter-spacing:4px;fill:var(--gold)}
-.halo{position:absolute;inset:9%;border-radius:50%;border:3px solid rgba(212,255,26,.75);background:radial-gradient(closest-side,rgba(42,99,163,.55),rgba(11,37,71,.15) 80%,transparent);box-shadow:0 0 40px rgba(212,255,26,.3),inset 0 0 40px rgba(106,166,236,.35)}
-.halo.b{inset:5%;border:1px solid rgba(212,255,26,.35);background:none;box-shadow:none}
-.plate{position:absolute;inset:6% 2% 11%;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border-radius:40%;-webkit-tap-highlight-color:transparent}
+.ring text{font:400 19px "Archivo Black",Barlow,sans-serif;letter-spacing:2px;fill:#0b2547}
+.ring .rt{transform-box:view-box;transform-origin:300px 300px;animation:spin 50s linear infinite}
+.ring .disc-lines{animation:none}
+
+
+.plate{position:absolute;left:-3%;right:-3%;top:8%;bottom:10%;z-index:3;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
 .plate .mk{position:relative;display:block;aspect-ratio:1;animation:mkbob 3.2s ease-in-out infinite;transform-origin:50% 100%}
-.plate .mk.a{width:46%;margin-right:-6%;z-index:2}.plate .mk.b{width:54%;animation-delay:-1.6s}
-.plate .mk img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
+.plate .mk.a{width:46%;margin-right:-7%;z-index:2}.plate .mk.b{width:54%;animation-delay:-1.6s}
+.plate .mk img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 14px rgba(5,20,45,.5))}
 .plate:hover .mk{animation-duration:1.6s}
 .plate .mk.hop{animation:mkhop .62s cubic-bezier(.3,.7,.4,1) 2}
 .plate .mk.b.hop{animation-delay:.12s}
-.plate::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:-1}
+.plate::after{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(5,20,45,.55),transparent);z-index:-1}
 @keyframes mkbob{50%{transform:translateY(-3.5%) rotate(-1.5deg)}}
 @keyframes mkhop{0%{transform:scale(1.06,.9)}35%{transform:translateY(-24%) scale(.95,1.07) rotate(-5deg)}70%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
 .burst{position:absolute;left:50%;top:60%;width:12px;height:12px;border-radius:3px;pointer-events:none;z-index:5;animation:burst 1s ease-out forwards}
 @keyframes burst{from{transform:translate(-50%,-50%) rotate(0);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(540deg);opacity:0}}
 .orbit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--gold);background:rgba(11,37,71,.92);color:var(--ink);font:700 16px Barlow,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .7s cubic-bezier(.2,.9,.25,1.25),opacity .4s,background .2s}
 .emblem.open .orbit{opacity:1;pointer-events:auto}
-.orbit{z-index:4}
+.orbit{z-index:6}
 /* Tombol kompetisi: lime mengkilap (Grand Champions tetap emas) */
 .orbit{overflow:hidden;isolation:isolate;border:2px solid #f4ffc2;color:#14240a;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 0 rgba(255,255,255,.5);
   background:linear-gradient(180deg,#f6ffc9 0%,#e3ff5c 30%,#b9e000 52%,#9cc200 56%,#d4ff1a 78%,#f1ffb0 100%);
@@ -151,6 +155,7 @@ nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw
 .result h5{margin:0 0 8px;font:800 20px "Archivo Black",sans-serif;text-transform:uppercase;color:var(--gold2)}
 .result p{margin:6px 0;display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .result p b{color:var(--ink)}.result .btn{width:100%;margin-top:10px;min-height:44px}
+.gcmark{display:grid;place-items:center;width:84px;height:84px;margin:4px auto 12px;border-radius:50%;font-size:44px;line-height:1;color:#2a1a00;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b700 55%,#b97a00);box-shadow:0 0 0 5px rgba(245,183,0,.2),0 10px 24px rgba(0,0,0,.4)}
 .result.champ{text-align:center;border-color:var(--gc);background:linear-gradient(160deg,#1d4f8f,#12345f)}.result.champ b{color:var(--gc2)}
 .result.champ{text-align:center}.result.champ img{width:72%;margin:0 auto 8px}.result.champ b{font:800 22px "Archivo Black",sans-serif;display:block}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -232,8 +237,8 @@ footer .wrap{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px}
 footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--soft);text-decoration:none;display:block;padding:3px 0}footer a:hover{color:var(--ink)}
 .copy{max-width:1240px;margin:26px auto 0;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
 @media(max-width:900px){.hero .wrap,.join .wrap{grid-template-columns:minmax(0,1fr)}.bracket{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.why{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap{grid-template-columns:minmax(0,1fr)}.links{display:none}.menu-btn{display:flex}}
-@media(max-width:600px){nav{flex-wrap:nowrap;gap:8px}nav .btn{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}.brand span{display:none}.orbit{min-height:44px;padding:0 12px;font-size:14px}.ring text{font-size:24px}.two{grid-template-columns:minmax(0,1fr)}.bracket{grid-template-columns:minmax(0,1fr)}.tabs{width:100%;flex-wrap:nowrap}.tabs button{flex:1;min-width:0;padding:0 6px;font-size:15px}#cityTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters{display:grid;gap:10px}.countdown div{min-width:0;flex:1}}
-@media(prefers-reduced-motion:reduce){.hero::after,.ring,.sparks i,.pill,.pill+.chev,.plate .mk,.orbit::after{animation:none}.orbit{transition:none}html{scroll-behavior:auto}}
+@media(max-width:600px){nav{flex-wrap:nowrap;gap:8px}nav .btn{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}.brand span{display:none}.orbit{min-height:44px;padding:0 12px;font-size:14px}.two{grid-template-columns:minmax(0,1fr)}.bracket{grid-template-columns:minmax(0,1fr)}.tabs{width:100%;flex-wrap:nowrap}.tabs button{flex:1;min-width:0;padding:0 6px;font-size:15px}#cityTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters{display:grid;gap:10px}.countdown div{min-width:0;flex:1}}
+@media(prefers-reduced-motion:reduce){.hero::after,.ring .rt,.sparks i,.pill,.pill+.chev,.plate .mk,.orbit::after{animation:none}.orbit{transition:none}html{scroll-behavior:auto}}
 /* ===== federation additions ===== */
 .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
 /* pyramid */
@@ -261,11 +266,12 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
 .cal div{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px 16px}
 .cal div::before{counter-increment:step;content:counter(step);position:absolute;top:-14px;left:16px;width:28px;height:28px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700;font-size:14px}
 .cal div.top::before{background:var(--gc);color:#2a1a00;width:34px;height:34px;top:-17px;font-size:16px}
-.cal div.top{background:radial-gradient(120% 90% at 85% 10%,rgba(255,213,92,.35),transparent 60%),linear-gradient(150deg,#1d4f8f,#12345f);border:2px solid var(--gc);box-shadow:0 0 0 5px rgba(245,183,0,.14),0 18px 40px rgba(0,0,0,.35);padding:22px 20px 20px;display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:0 12px}
-.cal div.top>*{grid-column:1}.cal div.top img{grid-column:2;grid-row:1/span 4;width:92px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.cal div.top{position:relative;background:radial-gradient(120% 90% at 85% 10%,rgba(255,213,92,.32),transparent 60%),linear-gradient(150deg,#1d4f8f,#12345f);border:2px solid var(--gc);box-shadow:0 0 0 5px rgba(245,183,0,.14),0 18px 40px rgba(0,0,0,.35);padding:22px 20px 20px;display:flex;flex-direction:column;justify-content:center}
+.cal div.top::after{content:"★";position:absolute;right:16px;bottom:6px;font-size:112px;line-height:1;color:rgba(255,213,92,.13);pointer-events:none}
+.cal div.top>*{position:relative;z-index:1}
 .cal div.top b{font:400 clamp(26px,2.6vw,34px)/1.05 var(--fd);color:var(--gc2);text-transform:none}
 .cal div.top em{color:var(--gc2)}
-.cal div.top .badge{justify-self:start;font:400 12px var(--fl);letter-spacing:1px;background:var(--gc);color:#2a1a00;border-radius:999px;padding:3px 10px;margin-bottom:4px}
+.cal div.top .badge{align-self:flex-start;font:400 12px var(--fl);letter-spacing:1px;background:var(--gc);color:#2a1a00;border-radius:999px;padding:3px 10px;margin-bottom:4px}
 .cal b{display:block;font:800 22px "Archivo Black",sans-serif;text-transform:uppercase;margin-top:4px}.cal span{color:var(--soft);font-size:15px}
 .cal-side{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border:2px dashed #3d5a96;border-radius:14px;padding:14px 16px}.cal-side b{font:800 22px "Archivo Black",sans-serif;text-transform:uppercase}.cal-side span{color:var(--soft);font-size:15px}.cal-side em{font-style:normal;color:var(--gold2);font-size:14px}
 .cal em{display:block;font-style:normal;color:var(--gold2);font-size:14px;margin-top:8px}
@@ -324,9 +330,30 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   <div>
     <button class="pill" id="pillBtn" type="button" aria-controls="emblem">KLIK MASKOTNYA</button><span class="chev" aria-hidden="true"></span>
     <div class="emblem" id="emblem">
-      <div class="ring" aria-hidden="true"><svg viewBox="0 0 600 600"><defs><path id="circ" d="M300,300 m-282,0 a282,282 0 1,1 564,0 a282,282 0 1,1 -564,0"/></defs>
-        <text><textPath href="#circ" textLength="1760" id="ringText"></textPath></text></svg></div>
-      <div class="halo b" aria-hidden="true"></div><div class="halo" aria-hidden="true"></div>
+      <div class="ring" aria-hidden="true"><svg viewBox="0 0 600 600">
+        <defs>
+          <path id="circ" d="M300,300 m-268,0 a268,268 0 1,1 536,0 a268,268 0 1,1 -536,0"/>
+          <linearGradient id="bandG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5fb8ff"/><stop offset=".5" stop-color="#a8f0d0"/><stop offset="1" stop-color="#d4ff1a"/></linearGradient>
+          <radialGradient id="discG" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#3f8ad6"/><stop offset=".7" stop-color="#1f5596"/><stop offset="1" stop-color="#143c72"/></radialGradient>
+          <linearGradient id="tintG" x1="0" x2="1"><stop offset="0" stop-color="#5fb8ff" stop-opacity=".35"/><stop offset=".5" stop-color="#5fb8ff" stop-opacity="0"/><stop offset=".5" stop-color="#d4ff1a" stop-opacity="0"/><stop offset="1" stop-color="#d4ff1a" stop-opacity=".22"/></linearGradient>
+          <clipPath id="discC"><circle cx="300" cy="300" r="246"/></clipPath>
+        </defs>
+        <circle cx="300" cy="300" r="246" fill="url(#discG)"/>
+        <g clip-path="url(#discC)">
+          <rect x="0" y="0" width="600" height="600" fill="url(#tintG)"/>
+          <g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3">
+            <rect x="74" y="150" width="452" height="300" rx="4"/><line x1="300" y1="150" x2="300" y2="450"/><circle cx="300" cy="300" r="56"/>
+            <rect x="74" y="215" width="78" height="170"/><rect x="448" y="215" width="78" height="170"/>
+            <rect x="74" y="258" width="32" height="84"/><rect x="494" y="258" width="32" height="84"/>
+            <path d="M152,268 a40,40 0 0,1 0,64"/><path d="M448,268 a40,40 0 0,0 0,64"/>
+          </g>
+          <circle cx="300" cy="300" r="5" fill="#fff" fill-opacity=".35"/>
+        </g>
+        <circle cx="300" cy="300" r="268" fill="none" stroke="url(#bandG)" stroke-width="38"/>
+        <circle cx="300" cy="300" r="249" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>
+        <circle cx="300" cy="300" r="287" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+        <g class="rt"><text dy="7"><textPath href="#circ" textLength="1660" lengthAdjust="spacing" id="ringText"></textPath></text></g>
+      </svg></div>
       <button class="plate" id="plate" type="button" aria-label="Ketuk maskot SFL, Seagel dan Tuzuu, untuk melihat kompetisi SFL"><span class="mk a"><img id="mkA" src="/img/maskot/tetes-bola.webp" alt="" width="385" height="438"></span><span class="mk b"><img id="mkB" src="/img/maskot/monster-sapa.webp" alt="" width="437" height="439"></span></button>
       <div id="orbits"></div>
     </div>
@@ -512,7 +539,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
 
   const $ = (id) => document.getElementById(id);
   const C = SFL.competitions, Y = SFL.year;
-  const plateSrc = "/img/hero/perisai.webp";   // piala perisai Grand Champions (dari desain Awards)
+  const gcMark = `<span class="gcmark" aria-hidden="true">★</span>`;   // lencana Grand Champions (tanpa gambar piala)
 
   /* mobile menu */
   const mb = $("menuBtn"), mm = $("mobileMenu");
@@ -522,13 +549,14 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
   /* hero */
-  $("ringText").textContent = `★ SFL ${Y} ★ ${C.regional.name} ★ ${C.cup.name} ★ ${C.parent.name} ★ ${C.grand.name} `.toUpperCase();
+  $("ringText").textContent = `★ SFL ${Y} ★ ${C.regional.name} ★ GCS ★ ${C.parent.name} ★ ${C.grand.name} ★ Student Football League Junior `.toUpperCase();
   $("heroKicker").textContent = `SFL ${Y} · ${C.grand.name}`;
   $("pyrKicker").textContent = `Musim ${Y}`;
   $("joinKicker").textContent = `Waiting list SFL ${Y}`;
   const champImg = document.querySelector(".photo img");
   if (champImg) $("heroBg").src = champImg.src;
-  $("sparks").innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${6 + (i * 7) % 9}s;animation-delay:${-(i * 1.3) % 9}s;transform:scale(${.5 + (i % 4) * .3})"></i>`).join("");
+  // gelembung air (Seagel) + bintik lime (Tuzuu) yang naik pelan
+  $("sparks").innerHTML = Array.from({ length: 24 }, (_, i) => `<i class="${i % 3 === 2 ? "sp" : ""}" style="left:${(i * 37) % 100}%;--s:${i % 3 === 2 ? 7 + (i % 4) * 2 : 8 + (i * 5) % 16}px;animation-duration:${9 + (i * 7) % 9}s;animation-delay:${-(i * 1.7) % 12}s"></i>`).join("");
   const ORBIT = ["grand", "regional", "cup", "parent"];
   $("orbits").innerHTML = ORBIT.map((k, i) => `<button class="orbit" type="button" data-k="${k}" data-pos="${i}">${k === "cup" ? "GCS" : C[k].name}</button>`).join("");
   const em = $("emblem"), plate = $("plate"), orbits = [...document.querySelectorAll(".orbit")];
@@ -557,7 +585,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
     mks.forEach(m => { m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop"); });
     play([["tetes-tendang", "monster-lari"], ["tetes-sapa", "monster-bola"], ["tetes-tendang", "monster-lari"], ["tetes-sapa", "monster-sapa"], ["tetes-bola", "monster-sapa"]], 260);
     setTimeout(() => { busy = false; mks.forEach(m => m.classList.remove("hop")); }, 1400);
-    const cols = ["#d4ff1a", "#f272c4", "#f9cf7c", "#6aa6ec", "#ffffff"];
+    const cols = ["#d4ff1a", "#5fb8ff", "#a8f0d0", "#9fd400", "#ffffff"];
     for (let i = 0; i < 26; i++) { const b = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 170;
       b.className = "burst"; b.style.background = cols[i % cols.length]; b.style.setProperty("--x", Math.cos(a) * d + "px"); b.style.setProperty("--y", Math.sin(a) * d - 60 + "px");
       em.appendChild(b); setTimeout(() => b.remove(), 1100); }
@@ -597,7 +625,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   // urutan musim: Parent Cup → GCS → Regional Series → Grand Champions (akhir tahun, paling menonjol)
   const CAL = ["parent", "cup", "regional", "grand"];
   $("cal").innerHTML = CAL.map(k => k === "grand"
-    ? `<div class="top"><span class="badge">PUNCAK MUSIM</span><b>${C[k].name}</b><span>${C[k].who}</span><em>${C[k].when}</em><img src="${plateSrc}" alt="" loading="lazy"></div>`
+    ? `<div class="top"><span class="badge">PUNCAK MUSIM</span><b>${C[k].name}</b><span>${C[k].who}</span><em>${C[k].when}</em></div>`
     : `<div><span>${C[k].tier}</span><b>${C[k].name}</b><span>${C[k].who}</span><em>${C[k].when}</em></div>`).join("");
 
   /* brackets */
@@ -641,7 +669,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
       tree.innerHTML = round("Perempat final", [[g(1, `Juara ${ct[0]}`, `Runner-up ${ct[1]}`), g(2, `Juara ${ct[2]}`, `Runner-up ${ct[3]}`)], [g(3, `Juara ${ct[1]}`, `Runner-up ${ct[0]}`), g(4, `Juara ${ct[3]}`, `Runner-up ${ct[2]}`)]], false)
         + round("Semifinal", [[match("GC · Semifinal 1", "Pemenang PF1", "Pemenang PF2"), match("GC · Semifinal 2", "Pemenang PF3", "Pemenang PF4")]], true)
         + solo("Final", match("GC · Final", "Pemenang SF1", "Pemenang SF2"))
-        + solo("Juara", `<div class="result champ"><img src="${plateSrc}" alt="Piala ${C.grand.name}"><b>${C.grand.name}</b><b>${bk.cat}</b><span>SFL ${Y}</span></div>`);
+        + solo("Juara", `<div class="result champ">${gcMark}<b>${C.grand.name}</b><b>${bk.cat}</b><span>SFL ${Y}</span></div>`);
       note.textContent = "Juara dan runner-up dari kota yang sama tidak bertemu di perempat final. Nama sekolah tampil setelah tiap Regional Series selesai.";
     }
   }
@@ -695,7 +723,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
         else { const pairs = []; for (let j = 0; j < rm.length; j += 2) pairs.push([card(rm[j]), rm[j + 1] ? card(rm[j + 1]) : ""]); html += round(title, pairs, i > 0); }
       });
       const fin = rounds[R - 1] && rounds[R - 1][0], champ = fin && w(fin), ru = champ && (champ === fin.home_team_id ? fin.away_team_id : fin.home_team_id);
-      if (bk.stage === "grand") html += solo("Juara", `<div class="result champ"><img src="${plateSrc}" alt="Piala ${C.grand.name}"><b>${champ ? escH(tn[champ]) : C.grand.name}</b><b>${escH(ev.kategori)}</b><span>SFL ${Y}</span></div>`);
+      if (bk.stage === "grand") html += solo("Juara", `<div class="result champ">${gcMark}<b>${champ ? escH(tn[champ]) : C.grand.name}</b><b>${escH(ev.kategori)}</b><span>SFL ${Y}</span></div>`);
       else if (bk.stage === "regional") html += solo("Lolos", `<div class="result"><h5>Tiket ${C.grand.name}</h5><p><b>Juara ${escH(ev.kota)}</b><span>${champ ? escH(tn[champ]) : "TBA"}</span></p><p><b>Runner-up ${escH(ev.kota)}</b><span>${ru ? escH(tn[ru]) : "TBA"}</span></p></div>`);
       else html += solo("Juara", `<div class="result"><h5>Juara</h5><p><b>${champ ? escH(tn[champ]) : "TBA"}</b></p></div>`);
       const cols = R + 1;

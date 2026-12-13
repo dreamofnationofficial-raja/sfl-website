@@ -14,7 +14,7 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 | Bagian | File |
 |---|---|
 | Halaman utama | `index.html` (satu file, gambar base64 tertanam → edit pakai skrip/replace kecil, jangan tulis ulang utuh). Isi diatur di blok `CONFIG` dan `SFL` ("EDIT DI SINI"). |
-| Header/hero | Maskot Seagel & Tuzuu `img/maskot/*.webp` (pose berganti, diketuk = lompat + konfeti, JS `celebrate()`), tombol `.orbit` + `place()`. Piala perisai `img/hero/perisai.webp` (kalender & bagan). |
+| Header/hero | Maskot Seagel & Tuzuu `img/maskot/*.webp` (pose berganti, diketuk = lompat + konfeti, JS `celebrate()`), tombol `.orbit` + `place()`. Bingkai SVG pita biru→lime + lapangan; Grand Champions pakai lencana bintang `.gcmark` (piala perisai di poster = piala Regional, jangan dipakai untuk GC). |
 | Logo sekolah alumni | `img/sekolah/*.webp`, daftar di `SFL.peserta` |
 | Portal sekolah | `portal/` (daftar, data pemain, upload logo & dokumen). `portal/config.js` = batas umur, jumlah pemain, biaya, rekening, WA. |
 | Admin | `admin/` (verifikasi, pembayaran, CSV, ID card), `admin/pertandingan/` (jadwal, skor, klasemen, bagan, top skor, DSP), `admin/waiting/` (daftar tunggu) |
