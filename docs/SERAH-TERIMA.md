@@ -74,3 +74,9 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **Preview link** (WA/IG/Facebook): `img/og-sfl.jpg` 1200×630 (maskot + SFL 2027), meta `og:image` & `twitter:card` di `index.html`. WhatsApp menyimpan cache preview; link yang pernah dibagikan bisa butuh waktu untuk berganti.
 - **Kebijakan Privasi** di `/kebijakan-privasi/` (draf berdasarkan data yang benar-benar dikumpulkan portal; perlu ditinjau penanggung jawab SFL). Ditautkan dari footer, formulir daftar tunggu, dan persetujuan di portal.
 - **Foto juara Season 2** tidak lagi base64 di `index.html` → `img/arsip/s2/00.webp`. Ukuran `index.html` turun dari ±660 KB ke ±125 KB.
+
+## Prioritas menengah (13 Des 2026)
+- **Video highlight Season 2**: bagian `#highlight` (setelah "Kenapa ikut SFL"). File `video/highlight-season2.mp4` (960px, ±8 MB, faststart) + sampul `video/highlight-season2.webp`. `preload="none"`: video baru diunduh saat tombol putar diklik.
+- **Halaman 404** (`404.html`): maskot + "Bolanya keluar lapangan!", tombol ke beranda & portal. Netlify otomatis memakainya.
+- **Warna portal & admin** (`portal/portal.css`) disamakan dengan website: header biru SFL #0b2547, aksen lime #d4ff1a (hanya di atas warna gelap atau sebagai latar tombol), latar form tetap terang agar mudah dibaca. ID card cetak belum diubah (fitur QR masih ditahan).
+- Belum: Syarat & Ketentuan (menunggu aturan refund/pembatalan dari pemilik), statistik pengunjung (perlu akun dari pemilik).

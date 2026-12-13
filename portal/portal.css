@@ -1,7 +1,8 @@
 /* SFL Portal — dipakai bersama oleh /portal dan /admin */
-:root{--navy:#07142e;--navy2:#0b1d42;--blue:#1e4fc2;--blue2:#4c7dff;--gold:#f5b700;--gold2:#ffd55c;
+:root{--navy:#0b2547;--navy2:#10305a;--blue:#1d5ad6;--blue2:#4c7dff;--gold:#d4ff1a;--gold2:#e4ff6b;--grad:linear-gradient(90deg,#f272c4,#f6a0a0 50%,#f9cf7c);
   --bg:#f2f5fb;--card:#fff;--line:#dbe3f1;--ink:#0d1b38;--soft:#4a5b7e;--mute:#7586a8;
   --ok:#1f8a4c;--okbg:#e5f6ec;--warn:#9a6700;--warnbg:#fff4d6;--bad:#c0362c;--badbg:#fde8e6;--info:#1e4fc2;--infobg:#e7eeff}
+
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -17,7 +18,7 @@ a{color:var(--blue)}
 .top .brand div span{display:block;font-size:12px;color:#b9c6e0;line-height:1.1}
 .top .who{font-size:14px;color:#dbe5ff;text-align:right;line-height:1.2}
 .nav{display:flex;gap:4px;margin-right:6px}.nav a{color:#b9c6e0;text-decoration:none;font-weight:700;font-size:14px;padding:8px 10px;border-radius:8px}
-.nav a[aria-current=page]{background:#173f9a;color:#fff}
+.nav a[aria-current=page]{background:#153a6b;color:var(--gold)}
 .logo{width:38px;height:38px;border-radius:9px;background:var(--blue);display:grid;place-items:center;font:800 15px "Archivo Black",Archivo,sans-serif;color:#fff;border:2px solid var(--gold)}
 main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);margin-top:16px}
@@ -25,10 +26,10 @@ main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 .muted{color:var(--soft)}.small{font-size:14px}.tiny{font-size:13px;color:var(--mute)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid transparent;font:700 15px Archivo,sans-serif;cursor:pointer;text-decoration:none;background:var(--blue);color:#fff;transition:filter .15s}
 .btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn.gold{background:var(--gold);color:#1a1300}.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#14240a}.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .btn.red{background:var(--bad)}.btn.green{background:var(--ok)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
-.top .btn.ghost{color:#fff;border-color:#2f4c86}
-button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top .btn.ghost{color:#fff;border-color:#2a5289}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
 label{display:grid;gap:5px;font-weight:600;font-size:15px}
 input,select,textarea{font:16px Archivo,sans-serif;color:var(--ink);background:#fff;border:1px solid #c7d3ea;border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
 textarea{min-height:80px}
@@ -50,7 +51,7 @@ input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none}
 .tabs button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;font:700 15px Archivo,sans-serif;color:var(--soft);cursor:pointer}
 .tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .auth{max-width:480px;margin:4vh auto 0}
-.hero-mini{background:linear-gradient(135deg,#173f9a,#07142e);color:#fff;border-radius:16px;padding:22px;margin-top:4px}
+.hero-mini{background:radial-gradient(70% 90% at 100% 0%,rgba(212,255,26,.16),transparent 60%),linear-gradient(135deg,#153a6b,#0b2547);color:#fff;border-radius:16px;padding:22px;margin-top:4px}
 .hero-mini p{color:#dbe5ff;margin:6px 0 0}
 .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 .team{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
