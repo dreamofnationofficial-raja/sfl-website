@@ -21,7 +21,7 @@ window.SFL_PORTAL = {
   maxPemain: 15,
 
   // Info pembayaran yang tampil ke sekolah. Kosongkan jika belum ada.
-  biayaPendaftaran: "Rp1.500.000 per tim",
+  biayaPendaftaran: "Rp1.500.000 per tim (per kategori umur)",
   rekening: { bank: "", nomor: "", atasNama: "" },
   waPanitia: "",                 // contoh: "6281234567890"
 
