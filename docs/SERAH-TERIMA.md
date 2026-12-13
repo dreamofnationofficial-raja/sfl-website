@@ -36,7 +36,7 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 - Modul Pertandingan & Bagan: fase grup + gugur, jumlah tim fleksibel (min 8), kompetisi 1 atau 2 hari, input skor via nomor punggung, Gladiator & adu penalti sudden death (gol Gladiator tidak dihitung top skor), klasemen & bagan live di sfliga.com, cetak DSP (per laga).
 - Daftar tunggu dari halaman utama → tabel `waiting_list` + halaman admin.
 - Bagian "Sekolah yang pernah bertanding di SFL" (13 sekolah).
-- Config: IG `@sfleaguee`, biaya Rp1.500.000 per tim, 14–15 pemain per tim, batas lahir U-8 2018, U-10 2016, U-12 2014.
+- Config: IG `@sfleaguee`, biaya Rp1.500.000 per tim, 14–15 pemain per tim, batas lahir (poster, dikonfirmasi 13 Des 2026) U-8 2019–2020, U-10 2017–2018, U-12 2015–2016 (`lahirMin`–`lahirMax`). Maskot: Seagel = tetesan air, Tuzuu = monster hijau (dikonfirmasi).
 - Header maskot (13 Des 2026): Seagel & Tuzuu menggantikan medali, animasi pose + konfeti saat diketuk; 4 tombol kompetisi (di HP 2×2).
 - Gaya sosmed SFL Junior: biru, lime, gradasi pink-peach, font Bagel Fat One + Archivo Black. Emas khusus Grand Champions.
 - "Perjalanan satu musim": Parent Cup → GCS → Regional Series → Grand Champions (paling menonjol). Bagan hanya Regional Series & Grand Champions; GCS bukan jalur ke Grand Champions.
@@ -51,7 +51,6 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 6. Uji formulir daftar tunggu (isi "SD Tes…", cek menu Tunggu).
 7. Logo: file asli SD Al Jannah, logo SD Islam Ruhama tanpa kotak hijau, konfirmasi nama "Al Wildan 4 Jakarta".
 8. Nomor WA panitia & rekening → isi `waPanitia` dan `rekening` di `portal/config.js`.
-9. **Batas umur bentrok**: poster U-8 2019–2020, U-10 2017–2018, U-12 2015–2016; `portal/config.js` & FAQ masih 2018/2016/2014 (lahir sesudah). Belum diubah, tunggu konfirmasi.
-10. Belum dikonfirmasi: biaya per tim = per kategori?; batas lahir = lahir pada/sesudah 1 Januari tahun itu.
+9. Belum dikonfirmasi: biaya per tim = per kategori?
 
 Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.

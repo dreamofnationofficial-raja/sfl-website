@@ -112,7 +112,9 @@
   function ageIssue(tgl, kategori) {
     const k = CFG.kategori[kategori];
     if (!tgl || !k) return null;
-    return tgl < k.lahirMin ? `Lahir sebelum ${fmtDate(k.lahirMin)}, melebihi batas umur ${kategori}` : null;
+    if (k.lahirMin && tgl < k.lahirMin) return `Lahir sebelum ${fmtDate(k.lahirMin)}, melebihi batas umur ${kategori}`;
+    if (k.lahirMax && tgl > k.lahirMax) return `Lahir setelah ${fmtDate(k.lahirMax)}, di bawah batas umur ${kategori}`;
+    return null;
   }
   const fmtDate = (d) => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
   const umur = (d) => { if (!d) return ""; const b = new Date(d + "T00:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };

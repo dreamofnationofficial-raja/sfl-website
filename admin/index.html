@@ -169,7 +169,7 @@
     };
     $$("[data-ok]").forEach((b) => b.onclick = () => {
       const p = ps.find((x) => x.id === b.dataset.ok);
-      if (ageIssue(p.tgl_lahir, t.kategori) && !confirm(`${p.nama} melebihi batas umur ${t.kategori}. Tetap setujui?`)) return;
+      if (ageIssue(p.tgl_lahir, t.kategori) && !confirm(`${p.nama} tidak sesuai batas umur ${t.kategori}. Tetap setujui?`)) return;
       upd("players", { id: p.id }, { status: "disetujui", catatan_admin: null }, `${p.nama} disetujui.`);
     });
     $$("[data-no]").forEach((b) => b.onclick = () => {

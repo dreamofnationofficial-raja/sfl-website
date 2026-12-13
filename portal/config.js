@@ -11,11 +11,11 @@ window.SFL_PORTAL = {
   kompetisi: "Regional Series",
   kota: ["Jakarta", "Bogor", "Depok", "Tangerang"],
 
-  // Batas umur: pemain harus lahir PADA atau SETELAH tanggal ini (konfirmasi ke regulasi SFL).
+  // Batas umur (sesuai poster SFL 2027): pemain harus lahir di antara lahirMin dan lahirMax.
   kategori: {
-    "U-8":  { lahirMin: "2018-01-01" },
-    "U-10": { lahirMin: "2016-01-01" },
-    "U-12": { lahirMin: "2014-01-01" }
+    "U-8":  { lahirMin: "2019-01-01", lahirMax: "2020-12-31" },
+    "U-10": { lahirMin: "2017-01-01", lahirMax: "2018-12-31" },
+    "U-12": { lahirMin: "2015-01-01", lahirMax: "2016-12-31" }
   },
   minPemain: 14,
   maxPemain: 15,

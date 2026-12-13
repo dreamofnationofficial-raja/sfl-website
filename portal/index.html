@@ -252,7 +252,7 @@
 
       <div class="card"><div class="spread"><h2>2. Pemain (${ps.length}/${CFG.maxPemain})</h2>
         ${locked ? "" : `<button class="btn gold" type="button" id="addPlayer" ${ps.length >= CFG.maxPemain ? "disabled" : ""}>+ Tambah pemain</button>`}</div>
-        <p class="tiny" style="margin:4px 0 0">Nomor punggung berlaku untuk satu musim dan dipakai mencatat pencetak gol. Minimal ${CFG.minPemain}, maksimal ${CFG.maxPemain} pemain. Batas lahir ${esc(t.kategori)}: pada/setelah ${fmtDate(CFG.kategori[t.kategori].lahirMin)}.</p>
+        <p class="tiny" style="margin:4px 0 0">Nomor punggung berlaku untuk satu musim dan dipakai mencatat pencetak gol. Minimal ${CFG.minPemain}, maksimal ${CFG.maxPemain} pemain. Batas lahir ${esc(t.kategori)}: ${CFG.kategori[t.kategori].lahirMax ? `${fmtDate(CFG.kategori[t.kategori].lahirMin)} – ${fmtDate(CFG.kategori[t.kategori].lahirMax)}` : `pada/setelah ${fmtDate(CFG.kategori[t.kategori].lahirMin)}`}.</p>
         ${ages ? `<p class="note warn">${ages} pemain melebihi batas umur kategori ini. Periksa tanggal lahirnya, atau pindahkan ke kategori yang sesuai.</p>` : ""}
         ${ps.length ? `<div class="tbl"><table class="ptable"><thead><tr><th>#</th><th>Foto</th><th>Pemain</th><th>Dokumen</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
           : `<p class="muted">Belum ada pemain.</p>`}</div>
