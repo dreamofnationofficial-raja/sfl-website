@@ -40,7 +40,7 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 - Header maskot (13 Des 2026): Seagel & Tuzuu menggantikan medali, animasi pose + konfeti saat diketuk; 4 tombol kompetisi (di HP 2×2).
 - Gaya sosmed SFL Junior: biru, lime, gradasi pink-peach, font Bagel Fat One + Archivo Black. Emas khusus Grand Champions.
 - "Perjalanan satu musim": Parent Cup → GCS → Regional Series → Grand Champions (paling menonjol). Bagan hanya Regional Series & Grand Champions; GCS bukan jalur ke Grand Champions.
-- Info poster Regional Series Jakarta: 31 Jan 2027, ACS East Campus, 7v7, 10 tim/kategori, grup 2×10, semifinal 2×12.
+- Info poster Regional Series Jakarta: 31 Jan 2027, lokasi masih dicari (bukan ACS East Campus lagi), 7v7, 10 tim/kategori, grup 2×10, semifinal 2×12.
 
 ## 5. Masih ditahan (tunggu keputusan pemilik)
 1. **ID card + QR (disetujui idenya, DITAHAN sampai pemilik meeting dengan para penanggung jawab SFL)**. Rencana:
