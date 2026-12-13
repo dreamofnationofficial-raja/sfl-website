@@ -43,7 +43,11 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 - Info poster Regional Series Jakarta: 31 Jan 2027, ACS East Campus, 7v7, 10 tim/kategori, grup 2×10, semifinal 2×12.
 
 ## 5. Masih ditahan (tunggu keputusan pemilik)
-1. **DSP**: per turnamen, per laga (sekarang), atau per laga khusus final.
+1. **ID card + QR (disetujui idenya, DITAHAN sampai pemilik meeting dengan para penanggung jawab SFL)**. Rencana:
+   - Setiap ID card diberi QR berisi token acak (bukan `kode_id` berurutan). Panitia scan pakai kamera HP di halaman admin (wajib login panitia; orang luar hanya melihat "Khusus panitia"). Layar menampilkan foto dari database + status VALID/TIDAK VALID; kehadiran tercatat, scan ganda diberi peringatan. Cadangan: ketik nomor ID manual.
+   - Peserta per tim **fleksibel**: pemain, pelatih, asisten pelatih (opsional). ID card hanya dicetak untuk orang yang datanya diisi & disetujui (asisten pelatih kosong → tidak dicetak; berlaku sama untuk peran lain).
+   - Butuh perubahan skema (tabel official per tim + token QR + check-in) → pemilik menjalankan SQL di Supabase.
+   - Menurut pemilik, dengan QR ini **DSP tidak perlu dibuat rumit**. Keputusan final format DSP menunggu fitur QR.
 2. Admin uji modul Pertandingan pakai kompetisi percobaan, lalu dihapus.
 3. **Sebelum pendaftaran dibuka**: jalankan `supabase/hapus-data-percobaan.sql` (langkah 2 masih dikomentari) + kosongkan file di bucket `dokumen` dan `logo` lewat UI Supabase.
 4. Format grup final (8/12/16 tim).
