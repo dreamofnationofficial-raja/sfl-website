@@ -35,7 +35,7 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 - Admin verifikasi & pembayaran (tombol Setujui/Lunas menampilkan status + bisa dibatalkan).
 - Modul Pertandingan & Bagan: fase grup + gugur, jumlah tim fleksibel (min 8), kompetisi 1 atau 2 hari, input skor via nomor punggung, Gladiator & adu penalti sudden death (gol Gladiator tidak dihitung top skor), klasemen & bagan live di sfliga.com, cetak DSP (per laga).
 - Daftar tunggu dari halaman utama → tabel `waiting_list` + halaman admin.
-- Bagian "Sekolah yang pernah bertanding di SFL" (13 sekolah).
+- Bagian "Sekolah yang pernah bertanding di SFL" (19 sekolah: Season 2 + 6 sekolah Season 1; logo Season 1 dipotong dari poster drawing, resolusi rendah, ganti jika ada file asli).
 - Config: IG `@sfleaguee`, biaya Rp1.500.000 per tim per kategori (2 tim = 2×, dikonfirmasi), 14–15 pemain per tim, batas lahir (poster, dikonfirmasi 13 Des 2026) U-8 2019–2020, U-10 2017–2018, U-12 2015–2016 (`lahirMin`–`lahirMax`). Maskot: Seagel = tetesan air, Tuzuu = monster hijau (dikonfirmasi).
 - Header maskot (13 Des 2026): Seagel & Tuzuu menggantikan medali, animasi pose + konfeti saat diketuk; 4 tombol kompetisi (di HP 2×2).
 - Gaya sosmed SFL Junior: biru, lime, gradasi pink-peach, font Bagel Fat One + Archivo Black. Emas khusus Grand Champions.
