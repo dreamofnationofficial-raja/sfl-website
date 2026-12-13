@@ -4,7 +4,8 @@ Website resmi SFL (Student Football League) di **sfliga.com**. Setiap push ke br
 
 ## Struktur
 - `index.html` — halaman utama, satu file. Isi diatur dari blok `CONFIG` dan `SFL` di `<script>` ("EDIT DI SINI"). Gambar (logo, piala hero `#plate`, foto juara) tertanam base64 → edit pakai skrip Python, jangan baca/tulis ulang file utuh.
-- Header (hero): medali `img/hero/medali.webp` + judul terpisah `img/hero/judul.webp` (menonjol saat disorot/diketuk), gabungan untuk bagan `img/hero/piala.webp`. Desain diatur bareng pemilik di kanvas "SFL · Header medali & judul".
+- Header (hero): maskot SFL Seagel & Tuzuu (`img/maskot/*.webp`, pose berganti seperti GIF, diketuk = melompat + konfeti; fungsi JS `celebrate()`), tombol kompetisi `.orbit` + fungsi `place()`. Piala perisai Grand Champions `img/hero/perisai.webp` dipakai di kalender & bagan.
+- Gaya mengikuti desain sosmed SFL Junior: biru SFL, lime `--gold`, gradasi pink-peach `--grad`, emas `--gc` khusus Grand Champions; font judul Bagel Fat One, label Archivo Black, isi Barlow. Wilayah: **Jabodeta** (tanpa Bekasi).
 - `portal/` — portal sekolah (sfliga.com/portal). `portal/config.js` = kunci Supabase (publishable, aman publik), batas umur, jumlah pemain, biaya, rekening, WA panitia. `portal/lib.js` & `portal/portal.css` dipakai bersama dengan admin.
 - `admin/` — panel admin (sfliga.com/admin): verifikasi, pembayaran, export CSV, cetak ID card.
 - `admin/pertandingan/` — modul Pertandingan & Bagan: kompetisi per kota/kategori, jadwal otomatis, input skor via nomor punggung, Gladiator, klasemen, bagan, top skor, cetak DSP. Panduan admin: `docs/PANDUAN-PERTANDINGAN.md`.

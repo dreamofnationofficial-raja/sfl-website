@@ -156,7 +156,7 @@
     app.innerHTML = `<div class="spread"><h1>Pertandingan SFL ${CFG.season}</h1><button class="btn gold" id="newEv" type="button">+ Buat kompetisi</button></div>
       <p class="muted small" style="margin:6px 0 0">Satu kompetisi = satu kota & satu kategori (mis. Regional Series Jakarta U-10). Pilih untuk input jadwal & skor.</p>
       <div class="evs">${data.map((e) => { const ms = e.matches || [], done = ms.filter((m) => m.status === "selesai").length, live = ms.some((m) => m.status === "berlangsung");
-        return `<a class="ev" href="#e/${e.id}"><span class="tiny">${esc(e.kompetisi)}${e.tgl_hari1 ? " · " + fmtDate(e.tgl_hari1) : ""}</span><b>${esc(e.kota || "Jabodetabek")} · ${esc(e.kategori)}</b>
+        return `<a class="ev" href="#e/${e.id}"><span class="tiny">${esc(e.kompetisi)}${e.tgl_hari1 ? " · " + fmtDate(e.tgl_hari1) : ""}</span><b>${esc(e.kota || "Jabodeta")} · ${esc(e.kategori)}</b>
           <span class="small">${e.event_teams?.[0]?.count || 0} tim · ${done}/${ms.length} laga selesai</span>
           <span class="row">${live ? `<span class="live">LIVE</span>` : ""}${e.publik ? `<span class="badge ok">Tampil di website</span>` : `<span class="badge">Belum tampil</span>`}</span></a>`; }).join("")
         || `<div class="card" style="grid-column:1/-1"><p class="muted">Belum ada kompetisi. Klik <b>Buat kompetisi</b> untuk mulai.</p></div>`}</div>`;

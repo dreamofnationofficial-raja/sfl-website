@@ -3,7 +3,7 @@
 Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 
 ## 1. Gambaran singkat
-- Website resmi **SFL (Student Football League)**: liga sepak bola antar-SD (U-8, U-10, U-12), Jabodetabek. Domain **sfliga.com**.
+- Website resmi **SFL (Student Football League)**: liga sepak bola antar-SD (U-8, U-10, U-12), **Jabodeta** (Bekasi tidak ikut). Domain **sfliga.com**.
 - Hosting **Netlify**, auto-deploy dari branch `main` repo `dreamofnationofficial-raja/sfl-website` (~1 menit). Tidak ada build step: HTML/CSS/JS statis.
 - Database & login: **Supabase** (project `sfl-portal`). Kunci di `portal/config.js` adalah *publishable key* (aman publik). Kunci `service_role` TIDAK ada di repo dan tidak boleh ditaruh di repo.
 - Pemilik bukan programmer: jelaskan hasil, bukan langkah teknis. Bahasa Indonesia santai-profesional.
@@ -12,7 +12,7 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 | Bagian | File |
 |---|---|
 | Halaman utama | `index.html` (satu file, gambar base64 tertanam → edit pakai skrip/replace kecil, jangan tulis ulang utuh). Isi diatur di blok `CONFIG` dan `SFL` ("EDIT DI SINI"). |
-| Header/hero | `img/hero/medali.webp`, `img/hero/judul.webp` (lapisan judul yang menonjol saat disorot/diketuk), `img/hero/piala.webp` (dipakai di bagan). CSS `.t3d`, `.orbit`, fungsi JS `place()`. |
+| Header/hero | Maskot Seagel & Tuzuu `img/maskot/*.webp` (pose berganti, diketuk = lompat + konfeti, JS `celebrate()`), tombol `.orbit` + `place()`. Piala perisai `img/hero/perisai.webp` (kalender & bagan). |
 | Logo sekolah alumni | `img/sekolah/*.webp`, daftar di `SFL.peserta` |
 | Portal sekolah | `portal/` (daftar, data pemain, upload logo & dokumen). `portal/config.js` = batas umur, jumlah pemain, biaya, rekening, WA. |
 | Admin | `admin/` (verifikasi, pembayaran, CSV, ID card), `admin/pertandingan/` (jadwal, skor, klasemen, bagan, top skor, DSP), `admin/waiting/` (daftar tunggu) |
@@ -35,7 +35,10 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 - Daftar tunggu dari halaman utama → tabel `waiting_list` + halaman admin.
 - Bagian "Sekolah yang pernah bertanding di SFL" (13 sekolah).
 - Config: IG `@sfleaguee`, biaya Rp1.500.000 per tim, 14–15 pemain per tim, batas lahir U-8 2018, U-10 2016, U-12 2014.
-- Header baru: medali bersih, judul terpisah yang menonjol saat disorot, 4 tombol kompetisi emas mengkilap (di HP tersusun 2×2 di bawah medali).
+- Header maskot (13 Des 2026): Seagel & Tuzuu menggantikan medali, animasi pose + konfeti saat diketuk; 4 tombol kompetisi (di HP 2×2).
+- Gaya sosmed SFL Junior: biru, lime, gradasi pink-peach, font Bagel Fat One + Archivo Black. Emas khusus Grand Champions.
+- "Perjalanan satu musim": Parent Cup → GCS → Regional Series → Grand Champions (paling menonjol). Bagan hanya Regional Series & Grand Champions; GCS bukan jalur ke Grand Champions.
+- Info poster Regional Series Jakarta: 31 Jan 2027, ACS East Campus, 7v7, 10 tim/kategori, grup 2×10, semifinal 2×12.
 
 ## 5. Masih ditahan (tunggu keputusan pemilik)
 1. **DSP**: per turnamen, per laga (sekarang), atau per laga khusus final.
@@ -46,6 +49,7 @@ Baca file ini dulu, lalu `CLAUDE.md` (aturan kerja). Status per 8 Des 2026.
 6. Uji formulir daftar tunggu (isi "SD Tes…", cek menu Tunggu).
 7. Logo: file asli SD Al Jannah, logo SD Islam Ruhama tanpa kotak hijau, konfirmasi nama "Al Wildan 4 Jakarta".
 8. Nomor WA panitia & rekening → isi `waPanitia` dan `rekening` di `portal/config.js`.
-9. Belum dikonfirmasi: biaya per tim = per kategori?; batas lahir = lahir pada/sesudah 1 Januari tahun itu.
+9. **Batas umur bentrok**: poster U-8 2019–2020, U-10 2017–2018, U-12 2015–2016; `portal/config.js` & FAQ masih 2018/2016/2014 (lahir sesudah). Belum diubah, tunggu konfirmasi.
+10. Belum dikonfirmasi: biaya per tim = per kategori?; batas lahir = lahir pada/sesudah 1 Januari tahun itu.
 
 Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
