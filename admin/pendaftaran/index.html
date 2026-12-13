@@ -186,7 +186,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     $("#approve") && ($("#approve").onclick = async () => {
       const pending = ps.filter((p) => p.status === "menunggu");
       const ages = pending.filter((p) => ageIssue(p.tgl_lahir, t.kategori));
-      if (!confirm(`Setujui tim ini?${pending.length ? `\n${pending.length} pemain berstatus menunggu akan ikut disetujui.` : ""}${ages.length ? `\n⚠ ${ages.length} di antaranya melebihi batas umur!` : ""}`)) return;
+      if (!confirm(`Setujui tim ini?${pending.length ? `\n${pending.length} pemain berstatus menunggu akan ikut disetujui.` : ""}${ages.length ? `\n⚠ ${ages.length} di antaranya tidak sesuai batas umur!` : ""}`)) return;
       if (pending.length) {
         const { error } = await sb.from("players").update({ status: "disetujui", catatan_admin: null }).eq("team_id", t.id).eq("status", "menunggu");
         if (error) return toast(errMsg(error), true);
@@ -227,6 +227,8 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     toast("Menyiapkan ID card…");
     const url = await signedMany(players.map((p) => p.foto_path));
     const team = (p) => S.teams.find((t) => t.id === p.team_id) || {};
+    // urut per sekolah, lalu nomor punggung (memudahkan membagikan kartu)
+    players = [...players].sort((a, b) => (team(a).schools?.nama || "").localeCompare(team(b).schools?.nama || "") || (a.no_punggung ?? 999) - (b.no_punggung ?? 999));
     $("#print").innerHTML = `<div class="idgrid">${players.map((p) => { const t = team(p);
       return `<div class="idc"><div class="side"><img src="${url(p.foto_path) || ""}" alt=""><b>SFL ${CFG.season}</b><span>${esc(t.kompetisi)}<br>${esc(t.kota)}</span></div>
         <div class="main"><span class="lg">STUDENT FOOTBALL LEAGUE · JUNIOR</span><span class="kd">${esc(t.kategori)}</span>

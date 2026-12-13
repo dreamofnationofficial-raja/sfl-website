@@ -401,10 +401,10 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
     $("#fG").onchange = () => { keepDraft(); tabSetup(); };
     $("#fK").onchange = sum;
     sum();
-    $("#selOk").onclick = () => { if (locked) return; $$("[data-team]").forEach((c) => (c.checked = okTeam(cands.find((t) => t.id === c.dataset.team)))); sum(); };
+    $("#selOk").onclick = () => { if (locked) return; $$("[data-team]").forEach((c) => (c.checked = okTeam(cands.find((t) => t.id === c.dataset.team)))); sum(); est(); };
     $("#sug").onclick = () => { const s = M.suggestFormat(picked().length); $("#fG").value = s.grup; $("#fK").value = s.gugur; keepDraft(); tabSetup(); };
     $("#draw") && ($("#draw").onclick = () => {
-      const res = M.drawGroups(picked(), G()); Object.entries(res).forEach(([id, g]) => { const s = $(`[data-g="${id}"]`); if (s) s.value = g; }); sum(); toast("Grup diundi. Bisa diubah manual sebelum disimpan.");
+      const res = M.drawGroups(picked(), G()); Object.entries(res).forEach(([id, g]) => { const s = $(`[data-g="${id}"]`); if (s) s.value = g; }); sum(); est(); toast("Grup diundi. Bisa diubah manual sebelum disimpan.");
     });
 
     const info = () => ({ venue: $("#sV").value.trim() || null, tgl_hari1: $("#sD1").value || null,
@@ -514,6 +514,9 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
     $("#rf").onclick = () => renderMatch(id);
     $$("[data-st]").forEach((b) => (b.onclick = async () => {
       const v = b.dataset.st; if (v === m.status) return;
+      // pakai data laga terbaru (skor & Gladiator) — halaman bisa belum diperbarui kalau tombol ditekan cepat
+      const { data: cur } = await sb.from("matches").select("*").eq("id", m.id).single(); if (cur) Object.assign(m, cur);
+      const tie = m.skor_home === m.skor_away;
       if (v === "selesai" && (m.fase === "penentu" || m.fase === "gugur") && (m.fase === "penentu" || tie) && !m.glad_pemenang) {
         toast(m.fase === "penentu" ? "Catat pemenang Gladiator dulu." : "Skor imbang: catat hasil Gladiator dulu.", true); $("#glad")?.scrollIntoView({ behavior: "smooth" }); return; }
       if (v === "terjadwal" && m.status === "selesai" && !confirm("Batalkan status selesai? Jika babak gugur, tim yang sudah maju akan ditarik kembali.")) return;
@@ -604,9 +607,10 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
         if ((+h > +a ? m.home_team_id : m.away_team_id) !== win) return toast("Pemenang tidak sesuai skor penalti.", true);
         patch = { glad_pemenang: win, glad_fase: "penalti", glad_detik: null, glad_no: null, pen_home: +h, pen_away: +a };
       }
-      if (await run(sb.from("matches").update(patch).eq("id", m.id), "Hasil Gladiator tersimpan. Tandai laga Selesai bila sudah final.")) renderMatch(m.id);
+      // catat langsung di data laga yang sedang dibuka, supaya tombol "Selesai" tidak memakai data lama sebelum halaman diperbarui
+      if (await run(sb.from("matches").update(patch).eq("id", m.id), "Hasil Gladiator tersimpan. Tandai laga Selesai bila sudah final.")) { Object.assign(m, patch); renderMatch(m.id); }
     };
-    $("#gDel") && ($("#gDel").onclick = async () => { if (confirm("Hapus hasil Gladiator?") && await run(sb.from("matches").update({ glad_pemenang: null }).eq("id", m.id), "Dihapus.")) renderMatch(m.id); });
+    $("#gDel") && ($("#gDel").onclick = async () => { if (confirm("Hapus hasil Gladiator?") && await run(sb.from("matches").update({ glad_pemenang: null }).eq("id", m.id), "Dihapus.")) { m.glad_pemenang = null; renderMatch(m.id); } });
   }
 
   function editMatch(m, hasGoals) {
