@@ -69,3 +69,8 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **Pengumuman** (`SFL.news`, 3 teratas tampil), **Kenapa ikut SFL** (`SFL.why`, foto dari arsip), **Untuk orang tua & sekolah** (`#info`: 4 langkah + fakta; kelas CSS `.flow` karena `.steps` dipakai formulir).
 - Menunggu bahan: video highlight, logo partner/sponsor, testimoni, info tim medis.
 - Foto Season 2 dari Drive panitia → `img/arsip/s2/` (4 foto + foto juara tertanam). Logo partner Season 1 & 2 (dipotong dari gambar sponsor, latar dibuat transparan) → `img/partner/`, data `SFL.partners`, tampil di bagian Partner ("Sudah bersama SFL").
+
+## Upgrade profesional (13 Des 2026)
+- **Preview link** (WA/IG/Facebook): `img/og-sfl.jpg` 1200×630 (maskot + SFL 2027), meta `og:image` & `twitter:card` di `index.html`. WhatsApp menyimpan cache preview; link yang pernah dibagikan bisa butuh waktu untuk berganti.
+- **Kebijakan Privasi** di `/kebijakan-privasi/` (draf berdasarkan data yang benar-benar dikumpulkan portal; perlu ditinjau penanggung jawab SFL). Ditautkan dari footer, formulir daftar tunggu, dan persetujuan di portal.
+- **Foto juara Season 2** tidak lagi base64 di `index.html` → `img/arsip/s2/00.webp`. Ukuran `index.html` turun dari ±660 KB ke ±125 KB.

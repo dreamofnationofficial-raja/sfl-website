@@ -100,7 +100,7 @@
           <small>PNG/JPG, maks 2 MB. Sebaiknya PNG latar transparan, bentuk persegi. Dipakai di website, bagan & konten Instagram SFL. Bisa diupload nanti.</small></div>
         <label>Email (untuk login)<input name="email" type="email" autocomplete="email" required></label>
         <label>Password (min. 8 karakter)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
-        <label class="check"><input type="checkbox" name="setuju" required><span class="small">Saya mewakili sekolah dan setuju data pemain hanya dipakai panitia SFL untuk verifikasi & ID card pertandingan, serta dihapus setelah musim berakhir.</span></label>
+        <label class="check"><input type="checkbox" name="setuju" required><span class="small">Saya mewakili sekolah dan setuju data pemain hanya dipakai panitia SFL untuk verifikasi & ID card pertandingan, serta dihapus setelah musim berakhir. <a href="/kebijakan-privasi/" target="_blank" rel="noopener">Baca Kebijakan Privasi</a></span></label>
         <button class="btn gold" type="submit">Buat akun sekolah</button></form>`;
       $("#fDaftar").onsubmit = async (e) => {
         e.preventDefault(); const f = e.target, btn = f.querySelector("[type=submit]");
