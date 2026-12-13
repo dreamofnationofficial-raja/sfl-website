@@ -11,7 +11,10 @@
   let toastTimer;
   function toast(msg, bad = false) {
     let t = $("#toast");
-    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); }
+    // Saat kotak dialog terbuka, pesan harus ikut di dalamnya; kalau tidak, tertutup latar gelap dialog dan tak terlihat.
+    const host = document.querySelector("dialog[open]") || document.body;
+    if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg; t.classList.toggle("bad", bad); t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), bad ? 6000 : 3200);
   }

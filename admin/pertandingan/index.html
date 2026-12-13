@@ -179,11 +179,14 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
         f.kompetisi.onchange = sync; sync();
         f.nh.onchange = () => ($("#h2L").style.display = f.nh.value === "1" ? "none" : ""); f.nh.onchange();
         $("#mk").onclick = async () => {
+          const btn = $("#mk"); if (btn.disabled) return;
           const k = KOMP.find((x) => x.nama === f.kompetisi.value);
           const row = { season: CFG.season, kompetisi: f.kompetisi.value, kota: k.kota ? f.kota.value : null, kategori: f.kategori.value,
             venue: f.venue.value.trim() || null, tgl_hari1: f.h1.value || null, tgl_hari2: f.nh.value === "1" ? null : f.h2.value || null,
             jumlah_grup: k.kota ? 2 : 0, ukuran_gugur: k.kota ? 4 : 8, pengaturan: { ...d, hari: +f.nh.value } };
+          btn.disabled = true; btn.textContent = "Menyimpan…";
           const res = await run(sb.from("events").insert(row).select().single(), "Kompetisi dibuat. Pilih tim pesertanya.");
+          btn.disabled = false; btn.textContent = "Buat";
           if (res) { dlg.close(); S.tab = "setup"; location.hash = "#e/" + res.id; }
         };
       });
