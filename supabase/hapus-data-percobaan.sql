@@ -22,6 +22,7 @@ from public.events e;
 -- delete from auth.users u                                     -- akun sekolah → sekolah, tim, pemain ikut terhapus
 --   where exists (select 1 from public.schools s where s.id = u.id)
 --     and not exists (select 1 from public.admins a where a.user_id = u.id);
+-- delete from auth.users where email like 'claude-tes-%@sfliga.com';  -- akun uji Claude (termasuk admin uji)
 -- alter sequence public.player_kode_seq restart with 1;        -- nomor ID card mulai lagi dari 0001
 -- commit;
 
