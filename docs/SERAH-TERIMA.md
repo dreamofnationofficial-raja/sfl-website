@@ -80,3 +80,8 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **Halaman 404** (`404.html`): maskot + "Bolanya keluar lapangan!", tombol ke beranda & portal. Netlify otomatis memakainya.
 - **Warna portal & admin** (`portal/portal.css`) disamakan dengan website: header biru SFL #0b2547, aksen lime #d4ff1a (hanya di atas warna gelap atau sebagai latar tombol), latar form tetap terang agar mudah dibaca. ID card cetak belum diubah (fitur QR masih ditahan).
 - Belum: Syarat & Ketentuan (menunggu aturan refund/pembatalan dari pemilik), statistik pengunjung (perlu akun dari pemilik).
+
+## Panel Admin jadi satu (13 Des 2026)
+- Permintaan pemilik: admin cukup **satu panel**, isinya tiga menu. sfliga.com/admin sekarang: satu login, satu header, tab **Pendaftaran · Pertandingan · Daftar Tunggu** (berganti tanpa pindah halaman, isi tab tidak hilang saat pindah tab).
+- Teknis: `admin/index.html` = bingkai (login + cek `is_admin` + tab, array `MENU`). Modul lama dipindah/ditetapkan di `admin/pendaftaran/`, `admin/pertandingan/`, `admin/waiting/`, dimuat lewat iframe; di dalam panel header modul disembunyikan (`.embed .top`). Alamat lama (mis. /admin/pertandingan/) otomatis diarahkan ke /admin/#pertandingan.
+- Pemilik akan mengirim permintaan lanjutan untuk panel ini.

@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#07142e">
-<title>Admin · SFL Portal</title>
+<meta name="theme-color" content="#0b2547">
+<title>Panel Admin · SFL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/portal/portal.css">
 <style>
-/* ID card ukuran kartu ATM (85,6 × 54 mm) */
-#print{display:none}
-.idc{width:85.6mm;height:54mm;border-radius:3mm;overflow:hidden;display:grid;grid-template-columns:24mm 1fr;background:#fff;border:.3mm solid #c7d3ea;break-inside:avoid;position:relative;font-family:Archivo,sans-serif;color:#0d1b38}
-.idc .side{background:linear-gradient(180deg,#1e4fc2,#07142e);padding:3mm 2.5mm;display:flex;flex-direction:column;align-items:center;gap:2mm;color:#fff}
-.idc .side img{width:19mm;height:25mm;object-fit:cover;border-radius:1.5mm;border:.6mm solid #f5b700;background:#dbe3f1}
-.idc .side b{font:800 4.2mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.3mm}
-.idc .side span{font-size:2.4mm;color:#dbe5ff;text-align:center;line-height:1.1}
-.idc .main{padding:3mm 3.5mm;display:flex;flex-direction:column;gap:1mm}
-.idc .lg{font:800 3mm/1.1 "Archivo Black",Archivo,sans-serif;color:#1e4fc2;letter-spacing:.2mm;padding-right:12mm}
-.idc .nm{font:800 5.2mm/1.05 "Archivo Black",Archivo,sans-serif;text-transform:uppercase;margin-top:1mm}
-.idc .sc{font-size:2.9mm;font-weight:600}
-.idc dl{display:grid;grid-template-columns:auto 1fr;gap:.4mm 2mm;margin:auto 0 0;font-size:2.6mm}
-.idc dt{color:#7586a8}.idc dd{margin:0;font-weight:700}
-.idc .kd{position:absolute;right:3mm;top:3mm;font:800 2.8mm "Archivo Black",Archivo,sans-serif;background:#f5b700;color:#1a1300;border-radius:1mm;padding:.5mm 1.5mm}
-.idgrid{display:grid;grid-template-columns:repeat(2,85.6mm);gap:6mm;justify-content:center;padding:8mm 0}
-@media print{@page{size:A4;margin:8mm} body>*:not(#print){display:none!important} #print{display:block!important} .idgrid{padding:0;gap:5mm}}
+/* Panel Admin: satu login, tiga menu. Tiap menu = modul di /admin/<nama>/, dimuat di dalam panel. */
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:20}
+.tabs .in{max-width:1180px;margin:0 auto;display:flex;gap:6px;padding:8px max(4vw,16px) 0;overflow-x:auto}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font:400 15px "Archivo Black",Archivo,sans-serif;color:var(--soft);padding:12px 16px 13px;border-bottom:4px solid transparent;border-radius:10px 10px 0 0}
+.tabs button:hover{color:var(--ink);background:#f3f6fc}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue);background:#eef3ff}
+.tabs button span{font:600 12px Archivo,sans-serif;color:var(--mute);display:block;letter-spacing:0}
+.tabs .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--navy);color:var(--gold);font:400 15px "Archivo Black",sans-serif}
+.tabs .t{text-align:left;line-height:1.15}
+#views{flex:1;position:relative;min-height:0}
+#views iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#views iframe[hidden]{display:none}
+#app{flex:1}
+@media(max-width:560px){.tabs .in{gap:0;padding:6px 8px 0}.tabs button{flex:1 1 0;justify-content:center;padding:10px 4px 11px;font-size:13px}.tabs button span,.tabs .ic{display:none}.tabs .t{text-align:center}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
@@ -34,22 +34,27 @@
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="/admin/"><span class="logo">SFL</span><div><b>Panel Admin</b><span>Verifikasi pendaftaran</span></div></a>
-  <nav class="nav" aria-label="Menu admin"><a href="/admin/" aria-current="page">Pendaftaran</a><a href="/admin/pertandingan/">Pertandingan</a><a href="/admin/waiting/">Tunggu</a></nav>
+  <a class="brand" href="/admin/"><span class="logo">SFL</span><div><b>Panel Admin</b><span>Student Football League</span></div></a>
   <div class="who" id="who"></div>
   <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
 </div></header>
+<nav class="tabs hide" id="tabs" aria-label="Menu admin"><div class="in" role="tablist"></div></nav>
+<div id="views" class="hide"></div>
 <main id="app"><div class="loading">Memuat…</div></main>
-<div id="print"></div>
 
 <script>
 (() => {
-  const { CFG, $, $$, esc, sb, configured, toast, errMsg, signedMany, isPdf, ageIssue, fmtDate, umur, logoUrl,
-          TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, notConfigured } = window.SFLX;
+  const { $, esc, sb, configured, toast, errMsg, notConfigured } = window.SFLX;
   const app = $("#app");
   if (!configured()) { notConfigured(app); return; }
-  const S = { user: null, teams: [], players: [], f: { kota: "", kategori: "", status: "", bayar: "", q: "" } };
-  const F = JSON.parse(sessionStorage.getItem("sfl-admin-f") || "null"); if (F) S.f = F;
+
+  // Menu panel. Tambah menu baru cukup di sini (modul di /admin/<path>/).
+  const MENU = [
+    { id: "pendaftaran", path: "/admin/pendaftaran/", ic: "1", nama: "Pendaftaran", ket: "Verifikasi, bayar, ID card" },
+    { id: "pertandingan", path: "/admin/pertandingan/", ic: "2", nama: "Pertandingan", ket: "Jadwal, skor & bagan" },
+    { id: "tunggu", path: "/admin/waiting/", ic: "3", nama: "Daftar Tunggu", ket: "Sekolah yang tertarik" }
+  ];
+  const frames = {};
 
   function renderLogin() {
     $("#logout").classList.add("hide");
@@ -61,196 +66,40 @@
       if (error) toast(errMsg(error), true); };
   }
 
-  async function load() {
-    const [t, p] = await Promise.all([
-      sb.from("teams").select("*, schools(*)").order("submitted_at", { ascending: true, nullsFirst: false }),
-      sb.from("players").select("*").order("created_at")
-    ]);
-    if (t.error || p.error) throw (t.error || p.error);
-    S.teams = t.data; S.players = p.data;
-  }
-  const playersOf = (id) => S.players.filter((p) => p.team_id === id);
-
-  /* ---------------- DAFTAR TIM ---------------- */
-  function renderList() {
-    const f = S.f; sessionStorage.setItem("sfl-admin-f", JSON.stringify(f));
-    const T = S.teams;
-    const k = (fn) => T.filter(fn).length;
-    const list = T.filter((t) => (!f.kota || t.kota === f.kota) && (!f.kategori || t.kategori === f.kategori)
-      && (!f.status || t.status === f.status) && (!f.bayar || t.status_bayar === f.bayar)
-      && (!f.q || (t.schools?.nama || "").toLowerCase().includes(f.q.toLowerCase())));
-    const opt = (arr, v) => arr.map(([val, lab]) => `<option value="${esc(val)}" ${v === val ? "selected" : ""}>${esc(lab)}</option>`).join("");
-    app.innerHTML = `<div class="spread"><h1>Pendaftaran SFL ${CFG.season}</h1>
-        <div class="row"><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button><button class="btn gold sm" id="printAll" type="button">Cetak ID card (filter ini)</button></div></div>
-      <div class="kpis">
-        <div class="kpi"><b>${new Set(T.map((t) => t.school_id)).size}</b><span>Sekolah</span></div>
-        <div class="kpi"><b>${T.length}</b><span>Tim · ${S.players.length} pemain</span></div>
-        <div class="kpi"><b>${k((t) => t.status === "diajukan")}</b><span>Menunggu verifikasi</span></div>
-        <div class="kpi"><b>${k((t) => t.status_bayar === "menunggu_cek")}</b><span>Bukti bayar dicek</span></div>
-        <div class="kpi"><b>${k((t) => t.status === "disetujui" && t.status_bayar === "lunas")}</b><span>Siap main (disetujui + lunas)</span></div>
-      </div>
-      <div class="filters">
-        <input id="q" type="search" placeholder="Cari nama sekolah" value="${esc(f.q)}" aria-label="Cari sekolah">
-        <select data-f="kota" aria-label="Kota"><option value="">Semua kota</option>${opt(CFG.kota.map((x) => [x, x]), f.kota)}</select>
-        <select data-f="kategori" aria-label="Kategori"><option value="">Semua kategori</option>${opt(Object.keys(CFG.kategori).map((x) => [x, x]), f.kategori)}</select>
-        <select data-f="status" aria-label="Status"><option value="">Semua status</option>${opt(Object.entries(TEAM_STATUS).map(([a, b]) => [a, b[0]]), f.status)}</select>
-        <select data-f="bayar" aria-label="Pembayaran"><option value="">Semua pembayaran</option>${opt(Object.entries(PAY_STATUS).map(([a, b]) => [a, b[0]]), f.bayar)}</select>
-      </div>
-      <div class="card" style="padding:0"><div class="tbl" style="margin:0"><table>
-        <thead><tr><th>Sekolah</th><th>Kategori</th><th>Kota</th><th>Pemain</th><th>Status</th><th>Bayar</th><th>Diajukan</th><th></th></tr></thead>
-        <tbody>${list.map((t) => {
-          const ps = playersOf(t.id), bad = ps.filter((p) => ageIssue(p.tgl_lahir, t.kategori)).length;
-          return `<tr><td><b>${esc(t.schools?.nama)}</b><br><span class="tiny">${esc(t.schools?.pic_nama)} · ${esc(t.schools?.pic_wa)}</span></td>
-            <td>${esc(t.kategori)}</td><td>${esc(t.kota)}</td>
-            <td>${ps.length}${bad ? ` <span class="badge bad">⚠ ${bad} umur</span>` : ""}</td>
-            <td>${badge(TEAM_STATUS, t.status)}</td><td>${badge(PAY_STATUS, t.status_bayar)}</td>
-            <td class="tiny">${t.submitted_at ? fmtDate(t.submitted_at.slice(0, 10)) : "-"}</td>
-            <td><a class="btn sm" href="#tim/${t.id}">Periksa</a></td></tr>`; }).join("") || `<tr><td colspan="8" class="muted">Tidak ada tim untuk filter ini.</td></tr>`}</tbody></table></div></div>
-      <p class="tiny">${list.length} tim ditampilkan.</p>`;
-    $("#q").oninput = (e) => { S.f.q = e.target.value; clearTimeout(S.qt); S.qt = setTimeout(() => { renderList(); const q = $("#q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); };
-    $$("[data-f]").forEach((s) => s.onchange = () => { S.f[s.dataset.f] = s.value; renderList(); });
-    $("#csv").onclick = () => exportCsv(list);
-    $("#printAll").onclick = () => printCards(list.flatMap((t) => playersOf(t.id).filter((p) => p.status === "disetujui")));
+  function show(id) {
+    const m = MENU.find((x) => x.id === id) || MENU[0];
+    if (!frames[m.id]) {
+      const f = document.createElement("iframe");
+      f.title = m.nama; f.src = m.path; frames[m.id] = f; $("#views").appendChild(f);
+    }
+    for (const k in frames) frames[k].hidden = k !== m.id;
+    document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.id === m.id));
+    document.title = m.nama + " · Panel Admin SFL";
+    if (location.hash !== "#" + m.id) history.replaceState(null, "", "#" + m.id);
   }
 
-  /* ---------------- PERIKSA TIM ---------------- */
-  async function renderTeam(id) {
-    const t = S.teams.find((x) => x.id === id); if (!t) return (location.hash = "");
-    const ps = playersOf(t.id), sc = t.schools || {};
-    const url = await signedMany([t.surat_path, t.bukti_bayar_path, ...ps.flatMap((p) => [p.foto_path, p.akta_path, p.raport_path])]);
-    const fig = (path, label) => !path ? `<figure><div class="pdf" style="color:var(--bad)">Belum ada</div><figcaption>${label}</figcaption></figure>`
-      : isPdf(path) ? `<figure><a class="pdf" href="${url(path)}" target="_blank" rel="noopener">📄 Buka PDF</a><figcaption>${label}</figcaption></figure>`
-      : `<figure><a href="${url(path)}" target="_blank" rel="noopener"><img src="${url(path)}" alt="${label}"></a><figcaption>${label}<a href="${url(path)}" target="_blank" rel="noopener">Buka</a></figcaption></figure>`;
-    const wa = (n) => n ? `https://wa.me/${String(n).replace(/\D/g, "").replace(/^0/, "62")}` : null;
-    app.innerHTML = `<a class="btn ghost sm" href="#">← Semua tim</a>
-      <div class="card"><div class="spread"><div class="row">${sc.logo_path ? `<img src="${logoUrl(sc.logo_path)}" alt="Logo ${esc(sc.nama)}" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff">` : `<span class="badge warn">Belum ada logo</span>`}<div><h1>${esc(sc.nama)} · ${esc(t.kategori)}</h1>
-        <p class="muted" style="margin:2px 0 0">${esc(t.kompetisi)} ${esc(t.kota)} · didaftarkan ${fmtDate(t.created_at.slice(0, 10))}${t.submitted_at ? ` · diajukan ${fmtDate(t.submitted_at.slice(0, 10))}` : ""}</p></div></div>
-        <div class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</div></div>
-        <div class="grid g3" style="margin-top:14px">
-          <div><span class="tiny">Penanggung jawab</span><br><b>${esc(sc.pic_nama)}</b><br>${wa(sc.pic_wa) ? `<a href="${wa(sc.pic_wa)}" target="_blank" rel="noopener">${esc(sc.pic_wa)}</a>` : "-"}<br><span class="tiny">${esc(sc.email)}</span></div>
-          <div><span class="tiny">Head coach</span><br><b>${esc(t.head_coach || "-")}</b><br>${wa(t.head_coach_wa) ? `<a href="${wa(t.head_coach_wa)}" target="_blank" rel="noopener">${esc(t.head_coach_wa)}</a>` : ""}</div>
-          <div><span class="tiny">Persetujuan orang tua</span><br><b>${t.persetujuan_ortu ? "✓ Dinyatakan sekolah" : "✗ Belum"}</b></div>
-        </div>
-        ${t.catatan_admin ? `<p class="note warn"><b>Catatan terakhir ke sekolah:</b> ${esc(t.catatan_admin)}</p>` : ""}
-        <div class="row" style="margin-top:14px">
-          ${t.status === "disetujui" ? `<span class="done-ok">✓ Tim sudah disetujui</span>` : `<button class="btn green" id="approve" type="button">Setujui tim</button>`}
-          <button class="btn ${t.status === "disetujui" ? "ghost sm" : "red"}" id="revise" type="button">Minta perbaikan</button>
-          ${t.status !== "draft" ? `<button class="btn ghost sm" id="toDraft" type="button">Buka kunci (kembali ke draft)</button>` : ""}
-          <button class="btn ghost sm" id="printTeam" type="button">Cetak ID card tim ini</button></div></div>
-
-      <div class="grid g2">
-        <div class="card"><h3>Surat keterangan sekolah</h3><div class="preview" style="grid-template-columns:minmax(0,1fr);max-width:220px;margin-top:8px">${fig(t.surat_path, "Surat")}</div></div>
-        <div class="card"><h3>Pembayaran</h3><p style="margin:4px 0">${badge(PAY_STATUS, t.status_bayar)}</p>
-          <div class="preview" style="grid-template-columns:minmax(0,1fr);max-width:220px">${fig(t.bukti_bayar_path, "Bukti transfer")}</div>
-          <div class="row" style="margin-top:10px">${t.status_bayar === "lunas"
-            ? `<span class="done-ok">✓ Sudah lunas</span><button class="btn ghost sm" id="payUndo" type="button">Batalkan lunas</button>`
-            : `<button class="btn green sm" id="paid" type="button" ${t.bukti_bayar_path ? "" : "disabled"}>Tandai lunas</button>
-               ${t.status_bayar === "ditolak" ? `<span class="done-bad">✗ Bukti ditolak</span>` : `<button class="btn red sm" id="payBad" type="button" ${t.bukti_bayar_path ? "" : "disabled"}>Tolak bukti</button>`}`}</div></div>
-      </div>
-
-      <div class="card"><h2>Pemain (${ps.length})</h2>
-        ${ps.map((p, i) => { const ai = ageIssue(p.tgl_lahir, t.kategori);
-          return `<div style="border-top:1px solid var(--line);padding:14px 0;margin-top:${i ? 0 : 10}px">
-            <div class="spread"><div><b>${i + 1}. ${esc(p.nama)}</b> ${p.no_punggung ? `<span class="tiny">#${p.no_punggung}</span>` : ""} ${badge(PLAYER_STATUS, p.status)} ${p.kode_id ? `<span class="badge info">${esc(p.kode_id)}</span>` : ""}
-              <br><span class="small">Lahir ${fmtDate(p.tgl_lahir)} (${umur(p.tgl_lahir)} th)${p.posisi ? ` · ${esc(p.posisi)}` : ""}</span>
-              ${ai ? `<br><span class="small" style="color:var(--bad);font-weight:700">⚠ ${esc(ai)}</span>` : ""}
-              ${p.catatan_admin ? `<br><span class="small" style="color:var(--bad)">Catatan: ${esc(p.catatan_admin)}</span>` : ""}</div>
-              <div class="row">${p.status === "disetujui"
-                ? `<span class="done-ok">✓ Sudah disetujui</span><button class="btn ghost sm" data-undo="${p.id}" type="button">Batalkan</button>`
-                : p.status === "ditolak"
-                ? `<span class="done-bad">✗ Ditolak</span><button class="btn ghost sm" data-ok="${p.id}" type="button">Setujui ulang</button>`
-                : `<button class="btn green sm" data-ok="${p.id}" type="button">Setujui</button><button class="btn red sm" data-no="${p.id}" type="button">Tolak</button>`}</div></div>
-            <div class="preview" style="margin-top:10px;max-width:520px">${fig(p.foto_path, "Foto")}${fig(p.akta_path, "Akta")}${fig(p.raport_path, "Rapor")}</div></div>`; }).join("") || `<p class="muted">Belum ada pemain.</p>`}</div>`;
-
-    const upd = async (table, match, patch, msg) => {
-      const { error } = await sb.from(table).update(patch).match(match);
-      if (error) return toast(errMsg(error), true);
-      toast(msg); await load(); renderTeam(t.id);
-    };
-    $$("[data-ok]").forEach((b) => b.onclick = () => {
-      const p = ps.find((x) => x.id === b.dataset.ok);
-      if (ageIssue(p.tgl_lahir, t.kategori) && !confirm(`${p.nama} tidak sesuai batas umur ${t.kategori}. Tetap setujui?`)) return;
-      upd("players", { id: p.id }, { status: "disetujui", catatan_admin: null }, `${p.nama} disetujui.`);
-    });
-    $$("[data-no]").forEach((b) => b.onclick = () => {
-      const p = ps.find((x) => x.id === b.dataset.no);
-      const note = prompt(`Alasan menolak ${p.nama} (akan dilihat sekolah):`, "Dokumen tidak terbaca / tidak sesuai");
-      if (note === null) return;
-      upd("players", { id: p.id }, { status: "ditolak", catatan_admin: note.trim() || null }, `${p.nama} ditolak.`);
-    });
-    $$("[data-undo]").forEach((b) => b.onclick = () => {
-      const p = ps.find((x) => x.id === b.dataset.undo);
-      if (confirm(`Batalkan persetujuan ${p.nama}? Status kembali ke "Menunggu".`)) upd("players", { id: p.id }, { status: "menunggu" }, `Persetujuan ${p.nama} dibatalkan.`);
-    });
-    $("#approve") && ($("#approve").onclick = async () => {
-      const pending = ps.filter((p) => p.status === "menunggu");
-      const ages = pending.filter((p) => ageIssue(p.tgl_lahir, t.kategori));
-      if (!confirm(`Setujui tim ini?${pending.length ? `\n${pending.length} pemain berstatus menunggu akan ikut disetujui.` : ""}${ages.length ? `\n⚠ ${ages.length} di antaranya melebihi batas umur!` : ""}`)) return;
-      if (pending.length) {
-        const { error } = await sb.from("players").update({ status: "disetujui", catatan_admin: null }).eq("team_id", t.id).eq("status", "menunggu");
-        if (error) return toast(errMsg(error), true);
-      }
-      upd("teams", { id: t.id }, { status: "disetujui", catatan_admin: null }, "Tim disetujui.");
-    });
-    $("#revise").onclick = () => {
-      const note = prompt("Apa yang harus diperbaiki sekolah? (catatan ini dilihat sekolah)", t.catatan_admin || "");
-      if (note === null) return;
-      if (!note.trim()) return toast("Tulis catatan perbaikannya.", true);
-      upd("teams", { id: t.id }, { status: "perlu_perbaikan", catatan_admin: note.trim() }, "Permintaan perbaikan dikirim. Kabari sekolah lewat WhatsApp.");
-    };
-    $("#toDraft") && ($("#toDraft").onclick = () => confirm("Buka kunci? Sekolah bisa mengubah data lagi.") && upd("teams", { id: t.id }, { status: "draft" }, "Kunci dibuka."));
-    $("#payUndo") && ($("#payUndo").onclick = () => confirm("Batalkan status lunas? Status kembali ke \"Bukti dicek panitia\".") && upd("teams", { id: t.id }, { status_bayar: "menunggu_cek" }, "Status lunas dibatalkan."));
-    $("#paid") && ($("#paid").onclick = () => upd("teams", { id: t.id }, { status_bayar: "lunas" }, "Ditandai lunas."));
-    $("#payBad") && ($("#payBad").onclick = () => {
-      const note = prompt("Alasan bukti ditolak (dilihat sekolah):", "Nominal / rekening tidak sesuai");
-      if (note === null) return;
-      upd("teams", { id: t.id }, { status_bayar: "ditolak", catatan_admin: note.trim() || t.catatan_admin }, "Bukti bayar ditolak.");
-    });
-    $("#printTeam").onclick = () => printCards(ps.filter((p) => p.status === "disetujui"));
+  function renderPanel() {
+    app.remove();
+    $("#tabs .in").innerHTML = MENU.map((m) => `<button type="button" role="tab" data-id="${m.id}"><i class="ic">${m.ic}</i><div class="t">${esc(m.nama)}<span>${esc(m.ket)}</span></div></button>`).join("");
+    $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-id]"); if (b) show(b.dataset.id); });
+    $("#tabs").classList.remove("hide"); $("#views").classList.remove("hide");
+    show(location.hash.slice(1));
   }
+  window.addEventListener("hashchange", () => { if (!$("#tabs").classList.contains("hide")) show(location.hash.slice(1)); });
+  $("#logout").onclick = async () => { await sb.auth.signOut(); location.replace("/admin/"); };
 
-  /* ---------------- EXPORT & ID CARD ---------------- */
-  function exportCsv(teams) {
-    const rows = [["Kode ID", "Nama pemain", "Tanggal lahir", "No punggung", "Posisi", "Status pemain", "Sekolah", "Kategori", "Kota", "Status tim", "Pembayaran", "Head coach", "PIC", "WA PIC"]];
-    teams.forEach((t) => playersOf(t.id).forEach((p) => rows.push([p.kode_id || "", p.nama, p.tgl_lahir, p.no_punggung || "", p.posisi || "",
-      PLAYER_STATUS[p.status][0], t.schools?.nama, t.kategori, t.kota, TEAM_STATUS[t.status][0], PAY_STATUS[t.status_bayar][0], t.head_coach || "", t.schools?.pic_nama, t.schools?.pic_wa])));
-    const csv = "﻿" + rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `sfl-${CFG.season}-pemain-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }
-
-  async function printCards(players) {
-    if (!players.length) return toast("Belum ada pemain berstatus disetujui untuk dicetak.", true);
-    toast("Menyiapkan ID card…");
-    const url = await signedMany(players.map((p) => p.foto_path));
-    const team = (p) => S.teams.find((t) => t.id === p.team_id) || {};
-    $("#print").innerHTML = `<div class="idgrid">${players.map((p) => { const t = team(p);
-      return `<div class="idc"><div class="side"><img src="${url(p.foto_path) || ""}" alt=""><b>SFL ${CFG.season}</b><span>${esc(t.kompetisi)}<br>${esc(t.kota)}</span></div>
-        <div class="main"><span class="lg">STUDENT FOOTBALL LEAGUE · JUNIOR</span><span class="kd">${esc(t.kategori)}</span>
-          <span class="nm">${esc(p.nama)}</span><span class="sc">${esc(t.schools?.nama)}</span>
-          <dl><dt>No. ID</dt><dd>${esc(p.kode_id || "-")}</dd><dt>Lahir</dt><dd>${fmtDate(p.tgl_lahir)}</dd>${p.no_punggung ? `<dt>No.</dt><dd>${p.no_punggung}</dd>` : ""}</dl></div></div>`; }).join("")}</div>`;
-    const imgs = $$("#print img");
-    await Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
-    window.print();
-  }
-
-  /* ---------------- ROUTER ---------------- */
-  function route() { const m = location.hash.match(/^#tim\/(.+)$/); m ? renderTeam(m[1]) : renderList(); window.scrollTo(0, 0); }
-  window.addEventListener("hashchange", () => S.user && route());
-  $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
-
+  let booted = false;
   async function boot() {
     const { data: { session } } = await sb.auth.getSession();
-    S.user = session?.user || null;
-    if (!S.user) return renderLogin();
-    $("#logout").classList.remove("hide"); $("#who").textContent = S.user.email;
+    const user = session?.user || null;
+    if (!user) return renderLogin();
+    if (booted) return; booted = true;
+    $("#logout").classList.remove("hide"); $("#who").textContent = user.email;
     const { data: isAdmin } = await sb.rpc("is_admin");
-    if (!isAdmin) { app.innerHTML = `<div class="card auth"><h2>Bukan akun admin</h2><p class="muted">Akun ${esc(S.user.email)} tidak punya akses admin. Minta admin utama menambahkanmu.</p></div>`; return; }
-    try { await load(); route(); } catch (e) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p></div>`; }
+    if (!isAdmin) { app.innerHTML = `<div class="card auth"><h2>Bukan akun admin</h2><p class="muted">Akun ${esc(user.email)} tidak punya akses admin. Minta admin utama menambahkanmu.</p></div>`; return; }
+    renderPanel();
   }
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !S.user) setTimeout(boot, 0); });
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN") setTimeout(boot, 0); if (ev === "SIGNED_OUT") location.replace("/admin/"); });
   boot();
 })();
 </script>

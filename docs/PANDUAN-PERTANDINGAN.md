@@ -1,6 +1,6 @@
 # Panduan Admin: Pertandingan & Bagan
 
-Buka **sfliga.com/admin/pertandingan** (login akun admin yang sama). Bisa dari HP.
+Buka **sfliga.com/admin**, login, lalu pilih tab **Pertandingan**. Bisa dari HP.
 
 ## Sebelum hari-H
 1. **+ Buat kompetisi** → pilih Regional Series, kota, kategori, venue, lama kompetisi (**1 atau 2 hari**, bisa diubah kapan saja), tanggal.
