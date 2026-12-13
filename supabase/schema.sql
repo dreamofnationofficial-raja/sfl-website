@@ -104,7 +104,8 @@ create trigger on_auth_user_created after insert on auth.users
 create or replace function public.teams_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if public.is_admin() then return new; end if;
+  -- admin, atau kunci induk (service_role: skrip pemeliharaan/pengujian di server) → tidak dibatasi
+  if public.is_admin() or auth.role() = 'service_role' then return new; end if;
   if tg_op = 'INSERT' then
     new.status := 'draft'; new.status_bayar := 'belum'; new.catatan_admin := null;
     new.submitted_at := null; new.bukti_bayar_path := null;
@@ -154,7 +155,7 @@ create or replace function public.players_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare k text;
 begin
-  if public.is_admin() then
+  if public.is_admin() or auth.role() = 'service_role' then
     -- nomor ID card dibuat otomatis saat pemain pertama kali disetujui, contoh: SFL27-U10-0007
     if new.status = 'disetujui' and new.kode_id is null then
       select 'SFL' || right(t.season::text, 2) || '-' || replace(t.kategori, '-', '') into k
