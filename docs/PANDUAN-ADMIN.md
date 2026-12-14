@@ -1,8 +1,8 @@
 # Panduan Panel Admin SFL
 
-Untuk panitia SFL. Semua dikerjakan di **sfliga.com/admin**, bisa dari laptop atau HP. Login sekali, lalu pilih salah satu dari tiga tab di bagian atas.
+Untuk panitia SFL. Semua dikerjakan di **sfliga.com/admin**, bisa dari laptop atau HP. Login sekali, lalu pilih salah satu dari empat tab di bagian atas.
 
-Alur satu musim: **Daftar Tunggu** (sekolah tertarik) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar) → **Pertandingan** (hari H).
+Alur satu musim: **Daftar Tunggu** (sekolah tertarik) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar, cetak ID card) → **Registrasi** (scan ID card di pintu masuk venue) → **Pertandingan** (hari H).
 
 Semua langkah di panduan ini sudah diuji dari awal sampai akhir dengan data percobaan (13 Desember 2026).
 
@@ -37,22 +37,43 @@ Sekolah mendaftar lewat **sfliga.com/portal**: membuat akun, mengisi tim per kat
    - **Setujui**.
    - **Tolak**: wajib tulis alasan, dan alasan ini dilihat sekolah.
    - **Batalkan** / **Setujui ulang** kalau salah klik.
-4. **Setujui tim**: semua pemain yang masih "menunggu" ikut disetujui. Kalau ada pemain di luar batas umur, muncul peringatan dulu.
-5. **Minta perbaikan**: tulis apa yang harus diperbaiki. Data tim terbuka lagi untuk sekolah. Kabari sekolah lewat WA.
-6. **Pembayaran**: setelah cek bukti transfer, klik **Tandai lunas**. Bisa juga **Tolak bukti** kalau tidak sesuai.
-7. Saat pemain disetujui, **nomor ID card terbuat otomatis**, contoh `SFL27-U12-0007`.
+4. **Official tim** (pelatih, asisten pelatih) ada di bawah daftar pemain. Sifatnya opsional: kalau sekolah tidak mengisi, tidak ada yang perlu dicetak. Setujui / tolak sama seperti pemain.
+5. **Setujui tim**: semua pemain dan official yang masih "menunggu" ikut disetujui. Kalau ada pemain di luar batas umur, muncul peringatan dulu.
+6. **Minta perbaikan**: tulis apa yang harus diperbaiki. Data tim terbuka lagi untuk sekolah. Kabari sekolah lewat WA.
+7. **Pembayaran**: setelah cek bukti transfer, klik **Tandai lunas**. Bisa juga **Tolak bukti** kalau tidak sesuai.
+8. Saat pemain disetujui, **nomor ID card terbuat otomatis**, contoh `SFL27-U12-0007` (official: `SFL27-OF-0003`).
+
+Pemain yang **diambil dari musim lalu** muncul seperti pemain biasa dengan status "menunggu". Tetap periksa ulang foto dan rapor, karena bisa saja sudah tidak terbaru.
 
 ### Cetak ID card
 - **Cetak ID card tim ini** (di halaman tim) atau **Cetak ID card (filter ini)** (di daftar, untuk banyak tim sekaligus).
-- Ukuran kartu ATM, urut per sekolah lalu nomor punggung, berisi foto, nama, sekolah, kategori, nomor ID, tanggal lahir, dan nomor punggung.
-- Hanya pemain yang sudah **disetujui** yang dicetak.
+- Ukuran kartu ATM, urut per sekolah: official dulu (kartu **hijau lime**), lalu pemain menurut nomor punggung (kartu **biru**).
+- Isi kartu: foto, nama, sekolah, kategori, nomor ID, tanggal lahir/nomor punggung (pemain) atau peran (official), dan **QR code** di pojok kanan bawah.
+- Hanya pemain/official yang sudah **disetujui** yang dicetak. Cetak di kertas tebal, sebaiknya dilaminasi.
+- QR hanya berisi kode acak. Kalau orang luar memindainya, yang muncul cuma tulisan "Khusus panitia SFL".
 
 ### Export CSV pemain
 Mengunduh data pemain sesuai filter, untuk arsip atau kebutuhan panitia.
 
 ---
 
-## 3. Tab Pertandingan
+## 3. Tab Registrasi (meja registrasi di venue)
+Dipakai di pintu masuk venue. Semua pemain dan official wajib scan ID card di sini sebelum masuk.
+1. Buka tab **Registrasi** di HP panitia, tekan **Mulai scan**, izinkan kamera.
+2. Arahkan kamera ke QR di ID card. Hasil langsung muncul dengan warna besar:
+   - **Hijau, VALID**: boleh masuk. Kehadiran tercatat otomatis beserta jamnya.
+   - **Oranye, SUDAH MASUK**: kartu ini sudah dipakai masuk hari ini (jamnya ditampilkan). Pastikan orangnya sama.
+   - **Merah, TIDAK VALID**: jangan izinkan masuk. Alasannya tertulis, misalnya belum diverifikasi, tim belum lunas, atau kartu musim lalu.
+   - **Merah, TIDAK DIKENAL**: QR bukan dari SFL.
+3. **Cocokkan wajah orangnya dengan foto di layar HP**, bukan foto di kartu. Foto di layar diambil langsung dari database, jadi tidak bisa dipalsukan.
+4. Kamera bermasalah atau QR rusak? Ketik **No. ID** di kolom bawah kamera (contoh `SFL27-U10-0007`), lalu **Cek**.
+5. **Kehadiran hari ini** menunjukkan per sekolah berapa yang sudah registrasi (misalnya 12/15). Klik nama sekolah untuk melihat siapa yang belum datang.
+
+Kalau ada panitia yang memindai QR pakai kamera HP biasa (bukan dari tab Registrasi), halaman cek tetap terbuka asalkan HP itu sudah login ke panel admin. Di sana ada tombol **Catat masuk sekarang**.
+
+---
+
+## 4. Tab Pertandingan
 
 Satu **kompetisi** = satu kota + satu kategori. Contoh: Regional Series Jakarta U-10.
 
@@ -103,7 +124,7 @@ Tab **Tim & format** → **Hapus kompetisi**. Ada dua konfirmasi, termasuk menge
 
 ---
 
-## 4. Yang tampil di sfliga.com
+## 5. Yang tampil di sfliga.com
 
 Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & kategori:
 - **Bagan**, **Klasemen**, **Jadwal & hasil** (dengan pencetak gol), **Top skor**.
@@ -113,7 +134,8 @@ Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & k
 
 ---
 
-## 5. Tips hari H
+## 6. Tips hari H
+- Meja registrasi: siapkan minimal 2 HP yang sudah login, dan charger/powerbank. Untuk sekolah yang datang bersamaan, satu HP per antrean.
 - Satu panitia per lapangan cukup memegang HP yang login ke panel admin.
 - Isi gol langsung saat terjadi, supaya website live tetap akurat.
 - Sinyal lemah? Tunggu sampai muncul pesan "Gol tercatat" / "Laga selesai" sebelum menekan tombol berikutnya.

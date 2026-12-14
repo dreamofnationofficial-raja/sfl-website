@@ -133,6 +133,18 @@
   const PLAYER_STATUS = { menunggu: ["Menunggu", ""], disetujui: ["Disetujui", "ok"], ditolak: ["Ditolak", "bad"] };
   const badge = (map, s) => { const [t, c] = map[s] || [s, ""]; return `<span class="badge ${c}">${esc(t)}</span>`; };
 
+  // Peran official tim. Batas jumlah per tim ada di config.js (officials).
+  const PERAN = { pelatih: "Pelatih", asisten_pelatih: "Asisten pelatih" };
+  // Isi QR di ID card: link verifikasi (hanya panitia yang login bisa melihat datanya).
+  const qrUrl = (token) => `https://sfliga.com/cek/#${token}`;
+  function qrSvg(text, cls = "") {
+    if (!window.qrcode) return "";
+    const q = window.qrcode(0, "M"); q.addData(text); q.make();
+    const n = q.getModuleCount(); let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    return `<svg class="${cls}" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-label="QR"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#0b2547"/></svg>`;
+  }
+
   function waLink(text) {
     return CFG.waPanitia ? `https://wa.me/${CFG.waPanitia}?text=${encodeURIComponent(text)}` : null;
   }
@@ -144,5 +156,5 @@
   }
 
   window.SFLX = { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signed, signedMany, fname, isPdf, checkFile,
-    ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured };
+    ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN, qrUrl, qrSvg };
 })();

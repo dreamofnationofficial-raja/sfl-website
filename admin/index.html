@@ -51,8 +51,9 @@ body{display:flex;flex-direction:column}
   // Menu panel. Tambah menu baru cukup di sini (modul di /admin/<path>/).
   const MENU = [
     { id: "pendaftaran", path: "/admin/pendaftaran/", ic: "1", nama: "Pendaftaran", ket: "Verifikasi, bayar, ID card" },
-    { id: "pertandingan", path: "/admin/pertandingan/", ic: "2", nama: "Pertandingan", ket: "Jadwal, skor & bagan" },
-    { id: "tunggu", path: "/admin/waiting/", ic: "3", nama: "Daftar Tunggu", ket: "Sekolah yang tertarik" }
+    { id: "registrasi", path: "/admin/registrasi/", ic: "2", nama: "Registrasi", ket: "Scan ID card di venue" },
+    { id: "pertandingan", path: "/admin/pertandingan/", ic: "3", nama: "Pertandingan", ket: "Jadwal, skor & bagan" },
+    { id: "tunggu", path: "/admin/waiting/", ic: "4", nama: "Daftar Tunggu", ket: "Sekolah yang tertarik" }
   ];
   const frames = {};
 
@@ -70,7 +71,7 @@ body{display:flex;flex-direction:column}
     const m = MENU.find((x) => x.id === id) || MENU[0];
     if (!frames[m.id]) {
       const f = document.createElement("iframe");
-      f.title = m.nama; f.src = m.path; frames[m.id] = f; $("#views").appendChild(f);
+      f.title = m.nama; f.allow = "camera"; f.src = m.path; frames[m.id] = f; $("#views").appendChild(f);
     }
     for (const k in frames) frames[k].hidden = k !== m.id;
     document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.id === m.id));

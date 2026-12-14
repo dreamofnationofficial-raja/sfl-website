@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b2547">
+<title>Cek ID card · SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<style>
+body{background:radial-gradient(60% 50% at 50% 0%,rgba(212,255,26,.18),transparent 70%),#0b2547;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:28px 16px 40px}
+.lock{text-align:center;color:#fff}
+.lock img{width:150px;height:auto}
+.lock h1{font:34px/1.05 "Bagel Fat One","Archivo Black",sans-serif;color:#d4ff1a;margin:10px 0 8px}
+.lock p{color:#dbe5ff;margin:0 0 16px}
+.res{border-radius:16px;padding:18px;color:#fff;text-align:center}
+.res.ok{background:linear-gradient(135deg,#0f8a43,#0a6a33)}.res.bad{background:linear-gradient(135deg,#c62828,#8e1b1b)}.res.dup{background:linear-gradient(135deg,#d08700,#a86b00)}
+.res img,.res .ph{width:140px;height:180px;object-fit:cover;border-radius:14px;border:4px solid #fff;background:#dbe3f1;display:block;margin:0 auto 12px}
+.res .st{font:30px/1 "Bagel Fat One","Archivo Black",sans-serif}
+.res .nm{font:22px/1.1 "Archivo Black",sans-serif;text-transform:uppercase;margin-top:8px;overflow-wrap:anywhere}
+.res p{margin:6px 0 0}.res ul{text-align:left;display:inline-block;margin:8px 0 0;font-weight:700}
+.res .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;margin:6px 3px 0}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+</head>
+<body>
+<main class="wrap" id="app"><div class="loading" style="color:#fff">Memeriksa…</div></main>
+<script>
+(() => {
+  const { CFG, $, esc, sb, configured, errMsg, signed, fmtDate, PERAN } = window.SFLX;
+  const app = $("#app");
+  const token = decodeURIComponent(location.hash.slice(1)).trim();
+  const locked = (extra = "") => {
+    app.innerHTML = `<div class="lock"><img src="/img/maskot/tetes-sapa.webp" alt="Maskot SFL" onerror="this.remove()">
+      <h1>Khusus panitia SFL</h1>
+      <p>Ini ID card resmi peserta Student Football League ${CFG.season}. Keabsahannya diperiksa panitia di meja registrasi venue.</p>
+      ${extra}<a class="btn gold" href="/">Ke sfliga.com</a></div>`;
+  };
+  if (!configured() || !token) return locked();
+
+  async function cek(catat) {
+    const { data: r, error } = await sb.rpc("sfl_scan", { p_kode: token, p_catat: catat, p_season: CFG.season });
+    if (error) throw error;
+    if (!r.found) { app.innerHTML = `<div class="res bad"><div class="st">✗ TIDAK DIKENAL</div><p>QR ini tidak terdaftar di SFL.</p></div>`; return; }
+    const dup = r.valid && r.sudah_masuk, cls = !r.valid ? "bad" : dup ? "dup" : "ok";
+    const jam = (t) => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+    const foto = r.foto_path ? await signed(r.foto_path) : null;
+    app.innerHTML = `<div class="res ${cls}">${foto ? `<img src="${foto}" alt="Foto ${esc(r.nama)}">` : `<div class="ph"></div>`}
+      <div class="st">${!r.valid ? "✗ TIDAK VALID" : dup ? "⚠ SUDAH MASUK" : r.masuk ? "✓ VALID · TERCATAT" : "✓ VALID"}</div>
+      <div class="nm">${esc(r.nama)}</div><p><b>${esc(r.sekolah)}</b> · ${esc(r.kategori)}</p>
+      <span class="tag">${r.jenis === "official" ? esc((PERAN[r.peran] || r.peran).toUpperCase()) : `PEMAIN${r.no_punggung ? ` #${r.no_punggung}` : ""}`}</span><span class="tag">${esc(r.kode_id || "-")}</span>
+      ${!r.valid ? `<br><ul>${r.alasan.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : dup ? `<p>Sudah registrasi pukul <b>${jam(r.sudah_masuk)}</b>.</p>` : r.masuk ? `<p>Tercatat masuk pukul <b>${jam(r.masuk)}</b>.</p>` : ""}
+      </div>
+      ${r.valid && !r.sudah_masuk && !r.masuk ? `<button class="btn gold" style="width:100%;margin-top:14px" id="catat" type="button">Catat masuk sekarang</button>` : ""}
+      <a class="btn ghost" style="width:100%;margin-top:10px;background:#fff" href="/admin/#registrasi">Buka tab Registrasi</a>`;
+    const b = $("#catat"); if (b) b.onclick = async () => { b.disabled = true; try { await cek(true); } catch (e) { alert(errMsg(e)); b.disabled = false; } };
+  }
+
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return locked(`<p class="small">Panitia: <a href="/admin/" style="color:#d4ff1a">masuk ke Panel Admin</a> dulu, lalu scan ulang.</p>`);
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (!isAdmin) return locked();
+    try { await cek(false); } catch (e) { app.innerHTML = `<p class="note bad">${esc(errMsg(e))}</p>`; }
+  })();
+})();
+</script>
+</body>
+</html>

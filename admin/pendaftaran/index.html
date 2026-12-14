@@ -13,25 +13,32 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/portal/portal.css">
 <style>
-/* ID card ukuran kartu ATM (85,6 × 54 mm) */
+/* ID card ukuran kartu ATM (85,6 × 54 mm) — QR di pojok kanan bawah untuk registrasi di venue */
 #print{display:none}
-.idc{width:85.6mm;height:54mm;border-radius:3mm;overflow:hidden;display:grid;grid-template-columns:24mm 1fr;background:#fff;border:.3mm solid #c7d3ea;break-inside:avoid;position:relative;font-family:Archivo,sans-serif;color:#0d1b38}
-.idc .side{background:linear-gradient(180deg,#1e4fc2,#07142e);padding:3mm 2.5mm;display:flex;flex-direction:column;align-items:center;gap:2mm;color:#fff}
-.idc .side img{width:19mm;height:25mm;object-fit:cover;border-radius:1.5mm;border:.6mm solid #f5b700;background:#dbe3f1}
-.idc .side b{font:800 4.2mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.3mm}
-.idc .side span{font-size:2.4mm;color:#dbe5ff;text-align:center;line-height:1.1}
-.idc .main{padding:3mm 3.5mm;display:flex;flex-direction:column;gap:1mm}
-.idc .lg{font:800 3mm/1.1 "Archivo Black",Archivo,sans-serif;color:#1e4fc2;letter-spacing:.2mm;padding-right:12mm}
-.idc .nm{font:800 5.2mm/1.05 "Archivo Black",Archivo,sans-serif;text-transform:uppercase;margin-top:1mm}
-.idc .sc{font-size:2.9mm;font-weight:600}
-.idc dl{display:grid;grid-template-columns:auto 1fr;gap:.4mm 2mm;margin:auto 0 0;font-size:2.6mm}
-.idc dt{color:#7586a8}.idc dd{margin:0;font-weight:700}
-.idc .kd{position:absolute;right:3mm;top:3mm;font:800 2.8mm "Archivo Black",Archivo,sans-serif;background:#f5b700;color:#1a1300;border-radius:1mm;padding:.5mm 1.5mm}
+.idc{width:85.6mm;height:54mm;border-radius:3mm;overflow:hidden;display:grid;grid-template-columns:24mm 1fr;background:#fff;border:.3mm solid #c7d3ea;break-inside:avoid;position:relative;font-family:Archivo,sans-serif;color:#0b2547;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.idc .side{background:linear-gradient(180deg,#1d5ad6,#0b2547);padding:3mm 2.5mm;display:flex;flex-direction:column;align-items:center;gap:1.6mm;color:#fff}
+.idc .side img{width:19mm;height:25mm;object-fit:cover;border-radius:1.5mm;border:.6mm solid #d4ff1a;background:#dbe3f1}
+.idc .side b{font:4.4mm/1 "Bagel Fat One","Archivo Black",sans-serif;letter-spacing:.2mm;color:#d4ff1a}
+.idc .side span{font-size:2.3mm;color:#dbe5ff;text-align:center;line-height:1.15}
+.idc .main{padding:3mm 3.5mm;display:flex;flex-direction:column;gap:.8mm;min-width:0}
+.idc .lg{font:2.6mm/1.1 "Archivo Black",Archivo,sans-serif;color:#1d5ad6;letter-spacing:.2mm;padding-right:13mm}
+.idc .nm{font:4.6mm/1.05 "Archivo Black",Archivo,sans-serif;text-transform:uppercase;margin-top:.8mm;padding-right:1mm;overflow-wrap:anywhere}
+.idc .sc{font-size:2.7mm;font-weight:700}
+.idc dl{display:grid;grid-template-columns:auto 1fr;gap:.3mm 1.6mm;margin:auto 19mm 0 0;font-size:2.4mm}
+.idc dt{color:#7586a8}.idc dd{margin:0;font-weight:800;white-space:nowrap}
+.idc .kd{position:absolute;right:3mm;top:3mm;font:2.8mm "Archivo Black",Archivo,sans-serif;background:#d4ff1a;color:#14240a;border-radius:1mm;padding:.5mm 1.5mm}
+.idc .qr{position:absolute;right:2.5mm;bottom:2.5mm;width:17mm;height:17mm}
+.idc .side .no{position:absolute;left:1.5mm;bottom:1.5mm;font:5mm/1 "Archivo Black",sans-serif;color:#d4ff1a}
+.idc.of .side{background:linear-gradient(180deg,#d4ff1a,#9fc400);color:#14240a}
+.idc.of .side b{color:#0b2547}.idc.of .side span{color:#24400a}
+.idc.of .side img{border-color:#0b2547}
+.idc.of .kd{background:#0b2547;color:#d4ff1a}
 .idgrid{display:grid;grid-template-columns:repeat(2,85.6mm);gap:6mm;justify-content:center;padding:8mm 0}
 @media print{@page{size:A4;margin:8mm} body>*:not(#print){display:none!important} #print{display:block!important} .idgrid{padding:0;gap:5mm}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
+<script src="/portal/vendor/qrcode.min.js"></script>
 <script src="/portal/lib.js"></script>
 </head>
 <body>
@@ -46,10 +53,10 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
 <script>
 (() => {
   const { CFG, $, $$, esc, sb, configured, toast, errMsg, signedMany, isPdf, ageIssue, fmtDate, umur, logoUrl,
-          TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, notConfigured } = window.SFLX;
+          TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, notConfigured, PERAN, qrUrl, qrSvg } = window.SFLX;
   const app = $("#app");
   if (!configured()) { notConfigured(app); return; }
-  const S = { user: null, teams: [], players: [], f: { kota: "", kategori: "", status: "", bayar: "", q: "" } };
+  const S = { user: null, teams: [], players: [], officials: [], f: { kota: "", kategori: "", status: "", bayar: "", q: "" } };
   const F = JSON.parse(sessionStorage.getItem("sfl-admin-f") || "null"); if (F) S.f = F;
 
   function renderLogin() {
@@ -63,14 +70,17 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
   }
 
   async function load() {
-    const [t, p] = await Promise.all([
-      sb.from("teams").select("*, schools(*)").order("submitted_at", { ascending: true, nullsFirst: false }),
-      sb.from("players").select("*").order("created_at")
+    // hanya musim berjalan (data musim lalu tetap tersimpan untuk dipakai ulang sekolah)
+    const [t, p, o] = await Promise.all([
+      sb.from("teams").select("*, schools(*)").eq("season", CFG.season).order("submitted_at", { ascending: true, nullsFirst: false }),
+      sb.from("players").select("*, teams!inner(season)").eq("teams.season", CFG.season).order("created_at"),
+      sb.from("officials").select("*, teams!inner(season)").eq("teams.season", CFG.season).order("created_at")
     ]);
     if (t.error || p.error) throw (t.error || p.error);
-    S.teams = t.data; S.players = p.data;
+    S.teams = t.data; S.players = p.data; S.officials = o.error ? [] : o.data;
   }
   const playersOf = (id) => S.players.filter((p) => p.team_id === id);
+  const officialsOf = (id) => S.officials.filter((o) => o.team_id === id);
 
   /* ---------------- DAFTAR TIM ---------------- */
   function renderList() {
@@ -85,7 +95,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
         <div class="row"><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button><button class="btn gold sm" id="printAll" type="button">Cetak ID card (filter ini)</button></div></div>
       <div class="kpis">
         <div class="kpi"><b>${new Set(T.map((t) => t.school_id)).size}</b><span>Sekolah</span></div>
-        <div class="kpi"><b>${T.length}</b><span>Tim · ${S.players.length} pemain</span></div>
+        <div class="kpi"><b>${T.length}</b><span>Tim · ${S.players.length} pemain · ${S.officials.length} official</span></div>
         <div class="kpi"><b>${k((t) => t.status === "diajukan")}</b><span>Menunggu verifikasi</span></div>
         <div class="kpi"><b>${k((t) => t.status_bayar === "menunggu_cek")}</b><span>Bukti bayar dicek</span></div>
         <div class="kpi"><b>${k((t) => t.status === "disetujui" && t.status_bayar === "lunas")}</b><span>Siap main (disetujui + lunas)</span></div>
@@ -111,14 +121,14 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     $("#q").oninput = (e) => { S.f.q = e.target.value; clearTimeout(S.qt); S.qt = setTimeout(() => { renderList(); const q = $("#q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); };
     $$("[data-f]").forEach((s) => s.onchange = () => { S.f[s.dataset.f] = s.value; renderList(); });
     $("#csv").onclick = () => exportCsv(list);
-    $("#printAll").onclick = () => printCards(list.flatMap((t) => playersOf(t.id).filter((p) => p.status === "disetujui")));
+    $("#printAll").onclick = () => printCards(list.flatMap((t) => playersOf(t.id).filter((p) => p.status === "disetujui")), list.flatMap((t) => officialsOf(t.id).filter((o) => o.status === "disetujui")));
   }
 
   /* ---------------- PERIKSA TIM ---------------- */
   async function renderTeam(id) {
     const t = S.teams.find((x) => x.id === id); if (!t) return (location.hash = "");
-    const ps = playersOf(t.id), sc = t.schools || {};
-    const url = await signedMany([t.surat_path, t.bukti_bayar_path, ...ps.flatMap((p) => [p.foto_path, p.akta_path, p.raport_path])]);
+    const ps = playersOf(t.id), ofs = officialsOf(t.id), sc = t.schools || {};
+    const url = await signedMany([t.surat_path, t.bukti_bayar_path, ...ps.flatMap((p) => [p.foto_path, p.akta_path, p.raport_path]), ...ofs.map((o) => o.foto_path)]);
     const fig = (path, label) => !path ? `<figure><div class="pdf" style="color:var(--bad)">Belum ada</div><figcaption>${label}</figcaption></figure>`
       : isPdf(path) ? `<figure><a class="pdf" href="${url(path)}" target="_blank" rel="noopener">📄 Buka PDF</a><figcaption>${label}</figcaption></figure>`
       : `<figure><a href="${url(path)}" target="_blank" rel="noopener"><img src="${url(path)}" alt="${label}"></a><figcaption>${label}<a href="${url(path)}" target="_blank" rel="noopener">Buka</a></figcaption></figure>`;
@@ -161,7 +171,18 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
                 : p.status === "ditolak"
                 ? `<span class="done-bad">✗ Ditolak</span><button class="btn ghost sm" data-ok="${p.id}" type="button">Setujui ulang</button>`
                 : `<button class="btn green sm" data-ok="${p.id}" type="button">Setujui</button><button class="btn red sm" data-no="${p.id}" type="button">Tolak</button>`}</div></div>
-            <div class="preview" style="margin-top:10px;max-width:520px">${fig(p.foto_path, "Foto")}${fig(p.akta_path, "Akta")}${fig(p.raport_path, "Rapor")}</div></div>`; }).join("") || `<p class="muted">Belum ada pemain.</p>`}</div>`;
+            <div class="preview" style="margin-top:10px;max-width:520px">${fig(p.foto_path, "Foto")}${fig(p.akta_path, "Akta")}${fig(p.raport_path, "Rapor")}</div></div>`; }).join("") || `<p class="muted">Belum ada pemain.</p>`}</div>
+
+      <div class="card"><h2>Official tim (${ofs.length})</h2><p class="tiny" style="margin:2px 0 0">Opsional. Hanya official yang diisi sekolah & disetujui yang dicetak ID card-nya.</p>
+        ${ofs.map((o, i) => `<div style="border-top:1px solid var(--line);padding:14px 0;margin-top:${i ? 0 : 10}px"><div class="spread">
+          <div class="row" style="align-items:flex-start"><div class="preview" style="grid-template-columns:minmax(0,1fr);width:110px">${fig(o.foto_path, "Foto")}</div>
+            <div><b>${esc(o.nama)}</b> ${badge(PLAYER_STATUS, o.status)} ${o.kode_id ? `<span class="badge info">${esc(o.kode_id)}</span>` : ""}
+            <br><span class="small">${esc(PERAN[o.peran] || o.peran)}${o.wa ? ` · <a href="${wa(o.wa)}" target="_blank" rel="noopener">${esc(o.wa)}</a>` : ""}</span>
+            ${o.catatan_admin ? `<br><span class="small" style="color:var(--bad)">Catatan: ${esc(o.catatan_admin)}</span>` : ""}</div></div>
+          <div class="row">${o.status === "disetujui"
+            ? `<span class="done-ok">✓ Disetujui</span><button class="btn ghost sm" data-oundo="${o.id}" type="button">Batalkan</button>`
+            : o.status === "ditolak" ? `<span class="done-bad">✗ Ditolak</span><button class="btn ghost sm" data-ook="${o.id}" type="button">Setujui ulang</button>`
+            : `<button class="btn green sm" data-ook="${o.id}" type="button">Setujui</button><button class="btn red sm" data-ono="${o.id}" type="button">Tolak</button>`}</div></div></div>`).join("") || `<p class="muted small">Sekolah tidak mengisi official.</p>`}</div>`;
 
     const upd = async (table, match, patch, msg) => {
       const { error } = await sb.from(table).update(patch).match(match);
@@ -183,12 +204,21 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       const p = ps.find((x) => x.id === b.dataset.undo);
       if (confirm(`Batalkan persetujuan ${p.nama}? Status kembali ke "Menunggu".`)) upd("players", { id: p.id }, { status: "menunggu" }, `Persetujuan ${p.nama} dibatalkan.`);
     });
+    $$("[data-ook]").forEach((b) => { const o = ofs.find((x) => x.id === b.dataset.ook); b.onclick = () => upd("officials", { id: o.id }, { status: "disetujui", catatan_admin: null }, `${o.nama} disetujui.`); });
+    $$("[data-oundo]").forEach((b) => { const o = ofs.find((x) => x.id === b.dataset.oundo); b.onclick = () => confirm(`Batalkan persetujuan ${o.nama}?`) && upd("officials", { id: o.id }, { status: "menunggu" }, "Dibatalkan."); });
+    $$("[data-ono]").forEach((b) => { const o = ofs.find((x) => x.id === b.dataset.ono); b.onclick = () => {
+      const note = prompt(`Alasan menolak ${o.nama} (dilihat sekolah):`, "Foto tidak jelas"); if (note === null) return;
+      upd("officials", { id: o.id }, { status: "ditolak", catatan_admin: note.trim() || null }, `${o.nama} ditolak.`); }; });
     $("#approve") && ($("#approve").onclick = async () => {
-      const pending = ps.filter((p) => p.status === "menunggu");
+      const pending = ps.filter((p) => p.status === "menunggu"), pendingO = ofs.filter((o) => o.status === "menunggu");
       const ages = pending.filter((p) => ageIssue(p.tgl_lahir, t.kategori));
-      if (!confirm(`Setujui tim ini?${pending.length ? `\n${pending.length} pemain berstatus menunggu akan ikut disetujui.` : ""}${ages.length ? `\n⚠ ${ages.length} di antaranya tidak sesuai batas umur!` : ""}`)) return;
+      if (!confirm(`Setujui tim ini?${pending.length ? `\n${pending.length} pemain berstatus menunggu akan ikut disetujui.` : ""}${pendingO.length ? `\n${pendingO.length} official ikut disetujui.` : ""}${ages.length ? `\n⚠ ${ages.length} di antaranya tidak sesuai batas umur!` : ""}`)) return;
       if (pending.length) {
         const { error } = await sb.from("players").update({ status: "disetujui", catatan_admin: null }).eq("team_id", t.id).eq("status", "menunggu");
+        if (error) return toast(errMsg(error), true);
+      }
+      if (pendingO.length) {
+        const { error } = await sb.from("officials").update({ status: "disetujui", catatan_admin: null }).eq("team_id", t.id).eq("status", "menunggu");
         if (error) return toast(errMsg(error), true);
       }
       upd("teams", { id: t.id }, { status: "disetujui", catatan_admin: null }, "Tim disetujui.");
@@ -207,7 +237,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       if (note === null) return;
       upd("teams", { id: t.id }, { status_bayar: "ditolak", catatan_admin: note.trim() || t.catatan_admin }, "Bukti bayar ditolak.");
     });
-    $("#printTeam").onclick = () => printCards(ps.filter((p) => p.status === "disetujui"));
+    $("#printTeam").onclick = () => printCards(ps.filter((p) => p.status === "disetujui"), ofs.filter((o) => o.status === "disetujui"));
   }
 
   /* ---------------- EXPORT & ID CARD ---------------- */
@@ -222,18 +252,21 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  async function printCards(players) {
-    if (!players.length) return toast("Belum ada pemain berstatus disetujui untuk dicetak.", true);
+  async function printCards(players, officials = []) {
+    if (!players.length && !officials.length) return toast("Belum ada pemain/official berstatus disetujui untuk dicetak.", true);
     toast("Menyiapkan ID card…");
-    const url = await signedMany(players.map((p) => p.foto_path));
+    const url = await signedMany([...players, ...officials].map((p) => p.foto_path));
     const team = (p) => S.teams.find((t) => t.id === p.team_id) || {};
-    // urut per sekolah, lalu nomor punggung (memudahkan membagikan kartu)
-    players = [...players].sort((a, b) => (team(a).schools?.nama || "").localeCompare(team(b).schools?.nama || "") || (a.no_punggung ?? 999) - (b.no_punggung ?? 999));
-    $("#print").innerHTML = `<div class="idgrid">${players.map((p) => { const t = team(p);
-      return `<div class="idc"><div class="side"><img src="${url(p.foto_path) || ""}" alt=""><b>SFL ${CFG.season}</b><span>${esc(t.kompetisi)}<br>${esc(t.kota)}</span></div>
+    const sch = (p) => team(p).schools?.nama || "";
+    // urut per sekolah & kategori: official dulu, lalu pemain menurut nomor punggung (memudahkan membagikan kartu)
+    const all = [...officials.map((o) => ({ ...o, _of: 1 })), ...players].sort((a, b) => sch(a).localeCompare(sch(b))
+      || (team(a).kategori || "").localeCompare(team(b).kategori || "") || (b._of || 0) - (a._of || 0) || (a.no_punggung ?? 999) - (b.no_punggung ?? 999));
+    $("#print").innerHTML = `<div class="idgrid">${all.map((p) => { const t = team(p);
+      return `<div class="idc ${p._of ? "of" : ""}"><div class="side"><img src="${url(p.foto_path) || ""}" alt=""><b>SFL ${t.season || CFG.season}</b><span>${esc(t.kompetisi)}<br>${esc(t.kota)}</span>${p._of ? "" : (p.no_punggung ? `<span class="no">${p.no_punggung}</span>` : "")}</div>
         <div class="main"><span class="lg">STUDENT FOOTBALL LEAGUE · JUNIOR</span><span class="kd">${esc(t.kategori)}</span>
-          <span class="nm">${esc(p.nama)}</span><span class="sc">${esc(t.schools?.nama)}</span>
-          <dl><dt>No. ID</dt><dd>${esc(p.kode_id || "-")}</dd><dt>Lahir</dt><dd>${fmtDate(p.tgl_lahir)}</dd>${p.no_punggung ? `<dt>No.</dt><dd>${p.no_punggung}</dd>` : ""}</dl></div></div>`; }).join("")}</div>`;
+          <span class="nm">${esc(p.nama)}</span><span class="sc">${esc(sch(p))}</span>
+          <dl>${p._of ? `<dt>Peran</dt><dd>${esc((PERAN[p.peran] || p.peran).toUpperCase())}</dd>` : `<dt>Lahir</dt><dd>${fmtDate(p.tgl_lahir)}</dd>${p.no_punggung ? `<dt>No.</dt><dd>${p.no_punggung}</dd>` : ""}`}<dt>No. ID</dt><dd>${esc(p.kode_id || "-")}</dd></dl></div>
+        ${p.qr_token ? qrSvg(qrUrl(p.qr_token), "qr") : ""}</div>`; }).join("")}</div>`;
     const imgs = $$("#print img");
     await Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
     window.print();

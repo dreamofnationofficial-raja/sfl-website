@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* modul ini tampil di dalam Panel Admin (/admin/). Dibuka langsung → arahkan ke panel. */
+if (window.top === window.self) location.replace("/admin/#registrasi"); else document.documentElement.classList.add("embed");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07142e">
+<title>Registrasi · Admin SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<style>
+.reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cam res" "cam att";gap:16px;align-items:start}
+.reg{margin-top:16px}.reg .card{margin:0}.reg>.c1{grid-area:cam}.reg>#res{grid-area:res}.reg>.c3{grid-area:att}
+.cam [hidden]{display:none!important}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#07142e;aspect-ratio:4/3}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:14%;border:4px solid #d4ff1a;border-radius:18px;box-shadow:0 0 0 999px rgba(7,20,46,.45);pointer-events:none}
+.cam .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#dbe5ff;padding:20px;gap:12px;align-content:center}
+.manual{display:flex;gap:8px;margin-top:12px}.manual input{flex:1;min-width:0;text-transform:uppercase}
+.res{border-radius:16px;padding:18px;color:#fff;display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}
+.res.ok{background:linear-gradient(135deg,#0f8a43,#0a6a33)}.res.bad{background:linear-gradient(135deg,#c62828,#8e1b1b)}.res.dup{background:linear-gradient(135deg,#d08700,#a86b00)}
+.res img,.res .ph{width:110px;height:140px;object-fit:cover;border-radius:12px;border:4px solid #fff;background:#dbe3f1}
+.res .st{font:30px/1 "Bagel Fat One","Archivo Black",sans-serif;letter-spacing:.5px}
+.res .nm{font:22px/1.1 "Archivo Black",sans-serif;text-transform:uppercase;margin-top:8px;overflow-wrap:anywhere}
+.res p{margin:6px 0 0;font-size:15px}.res ul{margin:8px 0 0;padding-left:18px;font-weight:700}
+.res .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;margin:6px 6px 0 0}
+.hint{color:var(--soft);font-size:14px}
+.att{display:grid;gap:8px;margin-top:10px}
+.att details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.att summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;list-style:none}
+.att summary::-webkit-details-marker{display:none}
+.att .bar{height:8px;background:#e8edf6;border-radius:99px;overflow:hidden;margin-top:6px}.att .bar i{display:block;height:100%;background:#0f8a43}
+.att ul{margin:8px 0 0;padding-left:18px;font-size:14px}.att li.in{color:#0f8a43}.att li.out{color:var(--soft)}
+@media(max-width:820px){.reg{grid-template-columns:minmax(0,1fr);grid-template-areas:"res" "cam" "att";gap:12px}.reg .card{margin:0}#res .card{padding:12px 16px}.res{padding:14px;gap:12px}.res{grid-template-columns:84px minmax(0,1fr)}.res img,.res .ph{width:84px;height:108px}.res .st{font-size:24px}.res .nm{font-size:18px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/admin/"><span class="logo">SFL</span><div><b>Registrasi</b><span>Scan ID card di venue</span></div></a>
+  <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
+</div></header>
+<main id="app"><div class="loading">Memuat…</div></main>
+
+<script>
+(() => {
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, signed, fmtDate, PERAN, notConfigured } = window.SFLX;
+  const app = $("#app");
+  if (!configured()) { notConfigured(app); return; }
+  const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const S = { stream: null, busy: false, last: "", lastAt: 0, det: null, f: { kategori: "", q: "" } };
+
+  function renderLogin() {
+    app.innerHTML = `<div class="auth"><div class="card"><h2>Masuk admin</h2>
+      <form id="fl" class="grid" style="margin-top:12px"><label>Email<input name="e" type="email" autocomplete="username" required></label>
+      <label>Password<input name="p" type="password" autocomplete="current-password" required></label><button class="btn gold">Masuk</button></form></div></div>`;
+    $("#fl").onsubmit = async (e) => { e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: e.target.e.value.trim(), password: e.target.p.value });
+      if (error) toast(errMsg(error), true); else boot(); };
+  }
+
+  function render() {
+    app.innerHTML = `<div class="spread"><div><h1>Registrasi</h1><p class="muted" style="margin:2px 0 0">${fmtDate(today())} · scan QR di ID card pemain & official sebelum masuk venue.</p></div></div>
+      <div class="reg">
+        <div class="card c1"><div class="cam" id="cam"><video id="vid" playsinline muted hidden></video><div class="frame" hidden id="frm"></div>
+            <div class="idle" id="idle"><p style="margin:0">Arahkan kamera HP ke QR di ID card.</p><button class="btn gold" type="button" id="start">📷 Mulai scan</button></div></div>
+          <form class="manual" id="fm"><input id="kode" placeholder="Atau ketik No. ID, mis. SFL27-U10-0007" autocomplete="off" aria-label="Nomor ID"><button class="btn" type="submit">Cek</button></form>
+          <p class="hint">Cocokkan <b>wajah orangnya dengan foto di layar</b> (bukan foto di kartu). Kehadiran tercatat otomatis saat hasilnya VALID.</p>
+          <div class="row"><button class="btn ghost sm hide" type="button" id="stop">Matikan kamera</button></div></div>
+        <div id="res"><div class="card"><p class="muted" style="margin:0">Hasil scan muncul di sini.</p></div></div>
+          <div class="card c3"><div class="spread"><h2>Kehadiran hari ini</h2><button class="btn ghost sm" type="button" id="reload">Muat ulang</button></div>
+            <div class="filters" style="margin-top:8px"><input id="q" type="search" placeholder="Cari sekolah" aria-label="Cari sekolah" value="${esc(S.f.q)}">
+              <select id="fk" aria-label="Kategori"><option value="">Semua kategori</option>${Object.keys(CFG.kategori).map((k) => `<option ${S.f.kategori === k ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+            <div id="sum" class="tiny"></div><div class="att" id="att"><p class="muted small">Memuat…</p></div></div>
+      </div>`;
+    $("#start").onclick = startCam; $("#stop").onclick = stopCam;
+    $("#fm").onsubmit = (e) => { e.preventDefault(); const v = $("#kode").value.trim(); if (v) { scan(v); $("#kode").value = ""; } };
+    $("#reload").onclick = attendance;
+    $("#q").oninput = (e) => { S.f.q = e.target.value; drawAtt(); };
+    $("#fk").onchange = (e) => { S.f.kategori = e.target.value; drawAtt(); };
+    attendance();
+  }
+
+  /* ---------- kamera ---------- */
+  async function startCam() {
+    try {
+      S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+    } catch (e) { return toast("Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau ketik No. ID di bawah.", true); }
+    const v = $("#vid"); v.srcObject = S.stream; v.hidden = false; $("#frm").hidden = false; $("#idle").hidden = true; $("#stop").classList.remove("hide");
+    await v.play();
+    if ("BarcodeDetector" in window) { try { S.det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { S.det = null; } }
+    if (!S.det && !window.jsQR) await new Promise((r, j) => { const s = document.createElement("script"); s.src = "/portal/vendor/jsQR.min.js"; s.onload = r; s.onerror = j; document.head.appendChild(s); });
+    loop();
+  }
+  function stopCam() {
+    if (S.stream) S.stream.getTracks().forEach((t) => t.stop()); S.stream = null;
+    const v = $("#vid"); if (v) { v.hidden = true; $("#frm").hidden = true; $("#idle").hidden = false; $("#stop").classList.add("hide"); }
+  }
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+  async function loop() {
+    if (!S.stream) return;
+    const v = $("#vid");
+    if (v && v.readyState >= 2 && !S.busy) {
+      let txt = null;
+      try {
+        if (S.det) { const r = await S.det.detect(v); txt = r[0]?.rawValue || null; }
+        else { const w = 640, h = Math.round(640 * v.videoHeight / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+          const r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); txt = r?.data || null; }
+      } catch (e) { /* bingkai berikutnya */ }
+      // kartu yang sama tidak dibaca ulang dalam 4 detik
+      if (txt && !(txt === S.last && Date.now() - S.lastAt < 4000)) { S.last = txt; S.lastAt = Date.now(); await scan(txt); }
+    }
+    setTimeout(loop, 180);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopCam(); });
+
+  /* ---------- cek ke database ---------- */
+  async function scan(kode) {
+    S.busy = true;
+    try {
+      const { data: r, error } = await sb.rpc("sfl_scan", { p_kode: kode, p_catat: true, p_season: CFG.season });
+      if (error) throw error;
+      await showResult(r, kode);
+      attendance();
+    } catch (e) { toast(errMsg(e), true); }
+    finally { S.busy = false; }
+  }
+  async function showResult(r, kode) {
+    const el = $("#res");
+    if (!r.found) {
+      beep(false);
+      el.innerHTML = `<div class="res bad"><div class="ph"></div><div><div class="st">✗ TIDAK DIKENAL</div><p>QR/kode <b>${esc(String(kode).slice(0, 40))}</b> tidak terdaftar di SFL. Jangan izinkan masuk, hubungi koordinator.</p></div></div>`;
+      return;
+    }
+    const dup = r.valid && r.sudah_masuk;
+    const cls = !r.valid ? "bad" : dup ? "dup" : "ok";
+    const jam = (t) => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+    const foto = r.foto_path ? await signed(r.foto_path) : null;
+    beep(r.valid && !dup);
+    el.innerHTML = `<div class="res ${cls}">${foto ? `<img src="${foto}" alt="Foto ${esc(r.nama)}">` : `<div class="ph"></div>`}
+      <div><div class="st">${!r.valid ? "✗ TIDAK VALID" : dup ? "⚠ SUDAH MASUK" : "✓ VALID"}</div>
+        <div class="nm">${esc(r.nama)}</div>
+        <p><b>${esc(r.sekolah)}</b> · ${esc(r.kategori)}</p>
+        <span class="tag">${r.jenis === "official" ? esc((PERAN[r.peran] || r.peran).toUpperCase()) : `PEMAIN${r.no_punggung ? ` #${r.no_punggung}` : ""}`}</span><span class="tag">${esc(r.kode_id || "belum ada No. ID")}</span>
+        ${r.jenis === "pemain" && r.tgl_lahir ? `<span class="tag">Lahir ${fmtDate(r.tgl_lahir)}</span>` : ""}
+        ${!r.valid ? `<ul>${r.alasan.map((a) => `<li>${esc(a)}</li>`).join("")}</ul><p>Jangan izinkan masuk. Arahkan ke meja koordinator.</p>`
+          : dup ? `<p>Kartu ini sudah dipakai masuk pukul <b>${jam(r.sudah_masuk)}</b>. Pastikan orangnya sama dengan foto.</p>`
+          : `<p>Tercatat masuk pukul <b>${jam(r.masuk || new Date())}</b>. Cocokkan wajah dengan foto ini.</p>`}
+        ${r.jadwal?.length ? `<p class="small">Main hari ini: ${r.jadwal.map(esc).join(", ")}</p>` : ""}</div></div>`;
+  }
+  let actx;
+  function beep(ok) {
+    try { navigator.vibrate && navigator.vibrate(ok ? 120 : [80, 60, 80, 60, 200]);
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = ok ? 1100 : 260; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (ok ? .15 : .45)); } catch (e) { /* tanpa suara */ }
+  }
+
+  /* ---------- kehadiran per tim ---------- */
+  let A = null;
+  async function attendance() {
+    try {
+      const [t, p, o, c] = await Promise.all([
+        sb.from("teams").select("id,kategori,kota,status,status_bayar,schools(nama)").eq("season", CFG.season).eq("status", "disetujui"),
+        sb.from("players").select("id,team_id,nama,no_punggung,teams!inner(season)").eq("teams.season", CFG.season).eq("status", "disetujui"),
+        sb.from("officials").select("id,team_id,nama,peran,teams!inner(season)").eq("teams.season", CFG.season).eq("status", "disetujui"),
+        sb.from("checkins").select("player_id,official_id,created_at").eq("tanggal", today())
+      ]);
+      const err = t.error || p.error || o.error || c.error; if (err) throw err;
+      A = { teams: t.data, players: p.data, officials: o.data, in: new Map(c.data.map((x) => [x.player_id || x.official_id, x.created_at])) };
+      drawAtt();
+    } catch (e) { const el = $("#att"); if (el) el.innerHTML = `<p class="note bad">${esc(errMsg(e))}</p>`; }
+  }
+  function drawAtt() {
+    const el = $("#att"); if (!el || !A) return;
+    const f = S.f, list = A.teams.filter((t) => (!f.kategori || t.kategori === f.kategori) && (!f.q || (t.schools?.nama || "").toLowerCase().includes(f.q.toLowerCase())))
+      .sort((a, b) => (a.schools?.nama || "").localeCompare(b.schools?.nama || "") || a.kategori.localeCompare(b.kategori));
+    let hadir = 0, total = 0;
+    el.innerHTML = list.map((t) => {
+      const ppl = [...A.officials.filter((x) => x.team_id === t.id).map((x) => ({ ...x, lbl: PERAN[x.peran] })), ...A.players.filter((x) => x.team_id === t.id).sort((a, b) => (a.no_punggung ?? 99) - (b.no_punggung ?? 99)).map((x) => ({ ...x, lbl: `#${x.no_punggung ?? "-"}` }))];
+      const n = ppl.filter((x) => A.in.has(x.id)).length; hadir += n; total += ppl.length;
+      return `<details><summary><span><b>${esc(t.schools?.nama)}</b> · ${esc(t.kategori)}${t.status_bayar !== "lunas" ? ` <span class="badge bad">belum lunas</span>` : ""}</span><b>${n}/${ppl.length}</b></summary>
+        <div class="bar"><i style="width:${ppl.length ? Math.round(n / ppl.length * 100) : 0}%"></i></div>
+        <ul>${ppl.map((x) => `<li class="${A.in.has(x.id) ? "in" : "out"}">${A.in.has(x.id) ? "✓" : "○"} ${esc(x.lbl)} ${esc(x.nama)}</li>`).join("")}</ul></details>`;
+    }).join("") || `<p class="muted small">Belum ada tim yang disetujui${f.kategori || f.q ? " untuk filter ini" : ""}.</p>`;
+    $("#sum").textContent = total ? `${hadir} dari ${total} orang sudah registrasi hari ini.` : "";
+  }
+
+  $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  async function boot() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return renderLogin();
+    $("#logout").classList.remove("hide");
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (!isAdmin) { app.innerHTML = `<div class="card auth"><h2>Bukan akun admin</h2><p class="muted">Akun ${esc(session.user.email)} tidak punya akses admin.</p></div>`; return; }
+    render();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -40,14 +40,37 @@
   <div class="ft"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="submit" id="savePlayer">Simpan pemain</button></div>
 </form></dialog>
 
+<dialog id="dlgOfficial" aria-labelledby="dlgOfTitle"><form id="formOfficial" method="dialog">
+  <div class="hd"><h3 id="dlgOfTitle">Tambah official</h3><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
+  <div class="bd">
+    <label>Peran<select name="peran" required></select></label>
+    <label>Nama lengkap<input name="nama" required autocomplete="off"></label>
+    <label>WhatsApp<input name="wa" type="tel" inputmode="tel" placeholder="08xx"></label>
+    <div class="file-row"><label>Foto wajah (untuk ID card)<input name="foto" type="file" accept="image/*"></label><small>Foto wajah jelas, latar polos.</small><small data-cur="foto_path"></small></div>
+    <p class="note bad hide" id="ofErr" role="alert"></p>
+  </div>
+  <div class="ft"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="submit" id="saveOf">Simpan</button></div>
+</form></dialog>
+
+<dialog id="dlgReuse" aria-labelledby="dlgReuseTitle"><form id="formReuse" method="dialog">
+  <div class="hd"><h3 id="dlgReuseTitle">Ambil dari data sebelumnya</h3><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
+  <div class="bd"><p class="small muted" style="margin:0" id="reuseInfo"></p><div id="reuseList" class="reuse"></div><p class="note bad hide" id="reuseErr" role="alert"></p></div>
+  <div class="ft"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="submit" id="reuseGo">Tambahkan</button></div>
+</form></dialog>
+
 <script>
 (() => {
   const { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signedMany, fname, isPdf, checkFile,
-          ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured } = window.SFLX;
+          ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN } = window.SFLX;
   const app = $("#app");
   if (!configured()) { notConfigured(app); return; }
 
-  const S = { user: null, school: null, teams: [], players: [], authTab: "masuk", recovering: false };
+  const S = { user: null, school: null, teams: [], players: [], officials: [], authTab: "masuk", recovering: false };
+  const OFMAX = CFG.officials || { pelatih: 1, asisten_pelatih: 2 };
+  const thisSeason = () => S.teams.filter((t) => t.season === CFG.season);
+  // File dokumen bisa dipakai bersama (pemain/official yang diambil dari musim lalu): hapus hanya jika tak dipakai lagi.
+  const inUse = (path, exceptId) => [...S.players, ...S.officials].some((x) => x.id !== exceptId && [x.foto_path, x.akta_path, x.raport_path].includes(path));
+  const removeUnused = (paths, exceptId) => { const r = paths.filter((x) => x && !inUse(x, exceptId)); if (r.length) sb.storage.from("dokumen").remove(r); };
   const LOCKED = (t) => t.status === "diajukan" || t.status === "disetujui";
 
   /* ---------------- AUTH ---------------- */
@@ -100,7 +123,7 @@
           <small>PNG/JPG, maks 2 MB. Sebaiknya PNG latar transparan, bentuk persegi. Dipakai di website, bagan & konten Instagram SFL. Bisa diupload nanti.</small></div>
         <label>Email (untuk login)<input name="email" type="email" autocomplete="email" required></label>
         <label>Password (min. 8 karakter)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
-        <label class="check"><input type="checkbox" name="setuju" required><span class="small">Saya mewakili sekolah dan setuju data pemain hanya dipakai panitia SFL untuk verifikasi & ID card pertandingan, serta dihapus setelah musim berakhir. <a href="/kebijakan-privasi/" target="_blank" rel="noopener">Baca Kebijakan Privasi</a></span></label>
+        <label class="check"><input type="checkbox" name="setuju" required><span class="small">Saya mewakili sekolah dan setuju data pemain hanya dipakai panitia SFL untuk verifikasi & ID card pertandingan, serta disimpan agar bisa dipakai lagi saat mendaftar musim berikutnya (bisa diminta dihapus kapan saja). <a href="/kebijakan-privasi/" target="_blank" rel="noopener">Baca Kebijakan Privasi</a></span></label>
         <button class="btn gold" type="submit">Buat akun sekolah</button></form>`;
       $("#fDaftar").onsubmit = async (e) => {
         e.preventDefault(); const f = e.target, btn = f.querySelector("[type=submit]");
@@ -136,13 +159,14 @@
 
   /* ---------------- DATA ---------------- */
   async function load() {
-    const [s, t, p] = await Promise.all([
+    const [s, t, p, o] = await Promise.all([
       sb.from("schools").select("*").eq("id", S.user.id).maybeSingle(),
       sb.from("teams").select("*").eq("school_id", S.user.id).order("kategori"),
-      sb.from("players").select("*").eq("school_id", S.user.id).order("created_at")
+      sb.from("players").select("*").eq("school_id", S.user.id).order("created_at"),
+      sb.from("officials").select("*").eq("school_id", S.user.id).order("created_at")
     ]);
     if (s.error || t.error || p.error) throw (s.error || t.error || p.error);
-    S.school = s.data; S.teams = t.data || []; S.players = p.data || [];
+    S.school = s.data; S.teams = t.data || []; S.players = p.data || []; S.officials = o.error ? [] : (o.data || []);
   }
 
   /* ---------------- DASHBOARD ---------------- */
@@ -157,7 +181,7 @@
     $("#who").innerHTML = `${esc(sc.nama)}<br><span style="color:#8ea0c4">${esc(S.user.email)}</span>`;
     const cats = Object.keys(CFG.kategori);
     const cards = cats.map((k) => {
-      const t = S.teams.find((x) => x.kategori === k);
+      const t = thisSeason().find((x) => x.kategori === k);
       if (!t) return `<button class="team empty" type="button" data-new="${k}"><span class="k">${k}</span><span class="muted">Belum didaftarkan</span><span class="btn sm">+ Daftarkan tim ${k}</span></button>`;
       const { ps } = teamProgress(t);
       return `<button class="team" type="button" data-team="${t.id}"><div class="spread"><span class="k">${k}</span>${badge(TEAM_STATUS, t.status)}</div>
@@ -175,6 +199,7 @@
             : `<span class="badge bad">Logo belum diupload</span>`}
             <label class="btn ${sc.logo_path ? "ghost sm" : "gold"}" style="display:inline-flex">${sc.logo_path ? "Ganti logo" : "Upload logo sekolah"}<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div></div></div>
       <div class="card"><h2>Tim sekolahmu</h2><p class="muted small" style="margin:0">Satu tim per kategori umur. Klik tim untuk mengisi pemain dan dokumen.</p>
+        ${S.players.some((p) => !thisSeason().some((t) => t.id === p.team_id)) ? `<p class="note ok">✓ Data ${new Set(S.players.filter((p) => !thisSeason().some((t) => t.id === p.team_id)).map((p) => p.nama.toLowerCase().trim() + p.tgl_lahir)).size} pemain dari pendaftaran sebelumnya tersimpan. Di halaman tim, pakai tombol <b>Ambil dari data sebelumnya</b>, tidak perlu input ulang.</p>` : ""}
         <div class="teams">${cards}</div></div>
       <div class="grid g2">
         <div class="card"><h3>Alur pendaftaran</h3><ol class="steps">
@@ -215,7 +240,9 @@
     if (!t) return go("#");
     const { ps, docsOk, enough } = teamProgress(t);
     const locked = LOCKED(t);
-    const url = await signedMany([t.surat_path, t.bukti_bayar_path, ...ps.map((p) => p.foto_path)]);
+    const ofs = S.officials.filter((o) => o.team_id === t.id);
+    const prev = reuseCandidates(t, "pemain");
+    const url = await signedMany([t.surat_path, t.bukti_bayar_path, ...ps.map((p) => p.foto_path), ...ofs.map((o) => o.foto_path)]);
     const ready = { players: enough && ps.length <= CFG.maxPemain, docs: docsOk, surat: !!t.surat_path, ortu: t.persetujuan_ortu, logo: !!S.school.logo_path };
     const canSubmit = !locked && Object.values(ready).every(Boolean);
     const ages = ps.filter((p) => ageIssue(p.tgl_lahir, t.kategori)).length;
@@ -251,18 +278,28 @@
         </form></div>
 
       <div class="card"><div class="spread"><h2>2. Pemain (${ps.length}/${CFG.maxPemain})</h2>
-        ${locked ? "" : `<button class="btn gold" type="button" id="addPlayer" ${ps.length >= CFG.maxPemain ? "disabled" : ""}>+ Tambah pemain</button>`}</div>
+        ${locked ? "" : `<div class="row">${prev.length ? `<button class="btn sm" type="button" id="reusePlayer" ${ps.length >= CFG.maxPemain ? "disabled" : ""}>↺ Ambil dari data sebelumnya (${prev.length})</button>` : ""}<button class="btn gold" type="button" id="addPlayer" ${ps.length >= CFG.maxPemain ? "disabled" : ""}>+ Tambah pemain baru</button></div>`}</div>
         <p class="tiny" style="margin:4px 0 0">Nomor punggung berlaku untuk satu musim dan dipakai mencatat pencetak gol. Minimal ${CFG.minPemain}, maksimal ${CFG.maxPemain} pemain. Batas lahir ${esc(t.kategori)}: ${CFG.kategori[t.kategori].lahirMax ? `${fmtDate(CFG.kategori[t.kategori].lahirMin)} – ${fmtDate(CFG.kategori[t.kategori].lahirMax)}` : `pada/setelah ${fmtDate(CFG.kategori[t.kategori].lahirMin)}`}.</p>
         ${ages ? `<p class="note warn">${ages} pemain melebihi batas umur kategori ini. Periksa tanggal lahirnya, atau pindahkan ke kategori yang sesuai.</p>` : ""}
         ${ps.length ? `<div class="tbl"><table class="ptable"><thead><tr><th>#</th><th>Foto</th><th>Pemain</th><th>Dokumen</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
           : `<p class="muted">Belum ada pemain.</p>`}</div>
 
-      <div class="card"><h2>3. Surat keterangan sekolah</h2>
+      <div class="card"><div class="spread"><h2>3. Official tim <span class="tiny">(opsional)</span></h2>
+        ${locked ? "" : `<div class="row">${reuseCandidates(t, "official").length ? `<button class="btn sm" type="button" id="reuseOf">↺ Ambil dari data sebelumnya</button>` : ""}<button class="btn gold sm" type="button" id="addOf" ${Object.entries(OFMAX).every(([r, n]) => ofs.filter((o) => o.peran === r).length >= n) ? "disabled" : ""}>+ Tambah official</button></div>`}</div>
+        <p class="tiny" style="margin:4px 0 0">Isi hanya yang ada: ${Object.entries(OFMAX).map(([r, n]) => `${PERAN[r].toLowerCase()} maks. ${n}`).join(", ")}. Official yang diisi & disetujui panitia mendapat ID card ber-QR untuk registrasi di venue. Yang tidak diisi tidak dicetak.</p>
+        ${ofs.length ? `<div class="tbl"><table class="ptable"><thead><tr><th>Foto</th><th>Official</th><th>Status</th><th></th></tr></thead><tbody>${ofs.map((o) => `<tr>
+          <td>${o.foto_path ? `<img class="thumb" src="${url(o.foto_path) || ""}" alt="">` : `<span class="thumb"></span>`}</td>
+          <td><b>${esc(o.nama)}</b><br><span class="tiny">${esc(PERAN[o.peran] || o.peran)}${o.wa ? ` · ${esc(o.wa)}` : ""}</span>${o.catatan_admin ? `<br><span class="small" style="color:var(--bad)">Catatan panitia: ${esc(o.catatan_admin)}</span>` : ""}</td>
+          <td>${badge(PLAYER_STATUS, o.status)}${o.kode_id ? `<br><span class="tiny">${esc(o.kode_id)}</span>` : ""}</td>
+          <td>${locked ? "" : `<div class="row"><button class="btn ghost sm" type="button" data-oedit="${o.id}">Ubah</button><button class="btn ghost sm" type="button" data-odel="${o.id}" aria-label="Hapus ${esc(o.nama)}">Hapus</button></div>`}</td></tr>`).join("")}</tbody></table></div>`
+          : `<p class="muted small">Belum ada official.</p>`}</div>
+
+      <div class="card"><h2>4. Surat keterangan sekolah</h2>
         <p class="muted small" style="margin:0">Surat dari sekolah yang menyatakan para pemain adalah siswa aktif, ditandatangani kepala sekolah dan head coach. Foto/scan jelas atau PDF.</p>
         <div class="row" style="margin-top:10px">${docLink(t.surat_path, "Surat keterangan")}
           ${locked ? "" : `<label class="btn ghost sm" style="display:inline-flex">${t.surat_path ? "Ganti file" : "Upload surat"}<input type="file" id="suratFile" accept="image/*,application/pdf" class="hide"></label>`}</div></div>
 
-      <div class="card"><h2>4. Ajukan verifikasi</h2>
+      <div class="card"><h2>5. Ajukan verifikasi</h2>
         <ol class="steps">
           <li class="${ready.players ? "done" : ""}"><i>${ready.players ? "✓" : "1"}</i>Jumlah pemain ${CFG.minPemain}–${CFG.maxPemain} (sekarang ${ps.length})</li>
           <li class="${ready.docs ? "done" : ""}"><i>${ready.docs ? "✓" : "2"}</i>Semua pemain punya nomor punggung, foto, akta, dan rapor</li>
@@ -274,7 +311,7 @@
         ${locked ? "" : `<div class="row" style="margin-top:14px"><button class="btn gold" type="button" id="submitTeam" ${canSubmit ? "" : "disabled"}>Ajukan verifikasi</button>
           ${t.status === "draft" && t.status_bayar === "belum" ? `<button class="btn ghost sm" type="button" id="delTeam">Hapus tim</button>` : ""}</div>`}</div>
 
-      <div class="card"><h2>5. Bukti pembayaran</h2>
+      <div class="card"><h2>6. Bukti pembayaran</h2>
         ${CFG.biayaPendaftaran ? `<p style="margin:4px 0"><b>${esc(CFG.biayaPendaftaran)}</b>${CFG.rekening?.nomor ? ` · ${esc(CFG.rekening.bank)} ${esc(CFG.rekening.nomor)} a.n. ${esc(CFG.rekening.atasNama)}` : ""}</p>` : ""}
         <div class="row" style="margin-top:8px">${badge(PAY_STATUS, t.status_bayar)} ${docLink(t.bukti_bayar_path, "Bukti transfer")}
           ${t.status_bayar === "lunas" ? "" : `<label class="btn ghost sm" style="display:inline-flex">${t.bukti_bayar_path ? "Ganti bukti" : "Upload bukti transfer"}<input type="file" id="bayarFile" accept="image/*,application/pdf" class="hide"></label>`}</div>
@@ -288,14 +325,25 @@
       await saveTeam(t, { head_coach: fTeam.head_coach.value.trim(), head_coach_wa: fTeam.head_coach_wa.value.trim() }, "Data tim tersimpan.");
     };
     $("#addPlayer") && ($("#addPlayer").onclick = () => openPlayer(t));
+    $("#reusePlayer") && ($("#reusePlayer").onclick = () => openReuse(t, "pemain"));
+    $("#reuseOf") && ($("#reuseOf").onclick = () => openReuse(t, "official"));
+    $("#addOf") && ($("#addOf").onclick = () => openOfficial(t));
+    $$("[data-oedit]").forEach((b) => b.onclick = () => openOfficial(t, S.officials.find((o) => o.id === b.dataset.oedit)));
+    $$("[data-odel]").forEach((b) => b.onclick = async () => {
+      const o = S.officials.find((x) => x.id === b.dataset.odel);
+      if (!confirm(`Hapus ${o.nama} dari official tim?`)) return;
+      const { error } = await sb.from("officials").delete().eq("id", o.id);
+      if (error) return toast(errMsg(error), true);
+      S.officials = S.officials.filter((x) => x.id !== o.id); removeUnused([o.foto_path], o.id); toast("Official dihapus."); renderTeam(t.id);
+    });
     $$("[data-edit]").forEach((b) => b.onclick = () => openPlayer(t, S.players.find((p) => p.id === b.dataset.edit)));
     $$("[data-del]").forEach((b) => b.onclick = async () => {
       const p = S.players.find((x) => x.id === b.dataset.del);
       if (!confirm(`Hapus ${p.nama} dari tim?`)) return;
       const { error } = await sb.from("players").delete().eq("id", p.id);
       if (error) return toast(errMsg(error), true);
-      await sb.storage.from("dokumen").remove([p.foto_path, p.akta_path, p.raport_path].filter(Boolean));
-      S.players = S.players.filter((x) => x.id !== p.id); toast("Pemain dihapus."); renderTeam(t.id);
+      S.players = S.players.filter((x) => x.id !== p.id); removeUnused([p.foto_path, p.akta_path, p.raport_path], p.id);
+      toast("Pemain dihapus."); renderTeam(t.id);
     });
     const ortu = $("#ortu"); if (!locked) ortu.onchange = () => saveTeam(t, { persetujuan_ortu: ortu.checked });
     const sf = $("#suratFile"); if (sf) sf.onchange = () => fileField(t, sf.files[0], "surat_path", "surat", "Surat keterangan tersimpan.");
@@ -376,10 +424,119 @@
       const { data, error } = await sb.from("players").update(patch).eq("id", rec.id).select().single();
       if (error) throw error;
       Object.assign(rec, data);
-      if (old.length) sb.storage.from("dokumen").remove(old);
+      removeUnused(old, null);
       dlg.close(); toast(p ? "Data pemain diperbarui." : "Pemain ditambahkan."); renderTeam(team.id);
     } catch (e2) { show(errMsg(e2)); }
     finally { btn.disabled = false; btn.textContent = "Simpan pemain"; }
+  });
+
+  /* ---------------- OFFICIAL DIALOG ---------------- */
+  const dlgO = $("#dlgOfficial"), fo = $("#formOfficial");
+  $$("[data-close]", dlgO).forEach((b) => b.onclick = () => dlgO.close());
+  let editingO = null;
+  function openOfficial(team, o) {
+    editingO = { team, o };
+    const ofs = S.officials.filter((x) => x.team_id === team.id && (!o || x.id !== o.id));
+    fo.reset(); $("#ofErr").classList.add("hide");
+    fo.peran.innerHTML = Object.entries(OFMAX).map(([r, n]) => `<option value="${r}" ${ofs.filter((x) => x.peran === r).length >= n ? "disabled" : ""}>${PERAN[r]}${ofs.filter((x) => x.peran === r).length >= n ? " (sudah penuh)" : ""}</option>`).join("");
+    const free = [...fo.peran.options].find((x) => !x.disabled); if (free) fo.peran.value = free.value;
+    $("#dlgOfTitle").textContent = o ? `Ubah ${o.nama}` : `Tambah official ${team.kategori}`;
+    if (o) { fo.peran.value = o.peran; fo.nama.value = o.nama; fo.wa.value = o.wa || ""; }
+    else if (fo.peran.value === "pelatih" && team.head_coach) { fo.nama.value = team.head_coach; fo.wa.value = team.head_coach_wa || ""; }
+    $$("[data-cur]", fo).forEach((el) => el.textContent = o && o.foto_path ? "✓ Sudah ada foto. Pilih file baru hanya jika ingin mengganti." : "");
+    dlgO.showModal();
+  }
+  fo.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { team, o } = editingO, err = $("#ofErr"), btn = $("#saveOf");
+    const show = (m) => { err.textContent = m; err.classList.remove("hide"); };
+    const foto = fo.foto.files[0];
+    if (!fo.peran.value || fo.peran.selectedOptions[0]?.disabled) return show("Kuota peran ini sudah penuh.");
+    if (!foto && !o?.foto_path) return show("Upload foto wajah, dipakai untuk ID card.");
+    if (foto && !/^image\//.test(foto.type)) return show("Foto harus berupa gambar (JPG/PNG).");
+    if (foto) { const b = checkFile(foto); if (b) return show(b); }
+    btn.disabled = true; btn.textContent = "Menyimpan…";
+    try {
+      const row = { peran: fo.peran.value, nama: fo.nama.value.trim(), wa: fo.wa.value.trim() || null };
+      let rec = o;
+      if (!rec) {
+        const { data, error } = await sb.from("officials").insert({ ...row, team_id: team.id, school_id: S.user.id }).select().single();
+        if (error) throw error; rec = data; S.officials.push(rec);
+      }
+      const patch = { ...row }; let old = null;
+      if (foto) { btn.textContent = "Mengupload foto…"; patch.foto_path = await upload(`${S.user.id}/${team.id}/of-${rec.id}-foto-${fname(foto)}`, foto); old = rec.foto_path; }
+      const { data, error } = await sb.from("officials").update(patch).eq("id", rec.id).select().single();
+      if (error) throw error;
+      Object.assign(rec, data); if (old) removeUnused([old], null);
+      dlgO.close(); toast(o ? "Data official diperbarui." : "Official ditambahkan."); renderTeam(team.id);
+    } catch (e2) { show(errMsg(e2)); }
+    finally { btn.disabled = false; btn.textContent = "Simpan"; }
+  });
+
+  /* ---------------- AMBIL DARI DATA SEBELUMNYA ---------------- */
+  const keyOf = (x, jenis) => jenis === "pemain" ? x.nama.toLowerCase().trim() + "|" + x.tgl_lahir : x.nama.toLowerCase().trim() + "|" + x.peran;
+  function reuseCandidates(team, jenis) {
+    const src = jenis === "pemain" ? S.players : S.officials;
+    const here = new Set(src.filter((x) => x.team_id === team.id).map((x) => keyOf(x, jenis)));
+    const best = new Map();
+    src.filter((x) => x.team_id !== team.id && !here.has(keyOf(x, jenis))).forEach((x) => {
+      const k = keyOf(x, jenis), cur = best.get(k);
+      if (!cur || x.created_at > cur.created_at) best.set(k, x);
+    });
+    return [...best.values()].sort((a, b) => jenis === "pemain"
+      ? (!!ageIssue(a.tgl_lahir, team.kategori) - !!ageIssue(b.tgl_lahir, team.kategori)) || (a.no_punggung ?? 99) - (b.no_punggung ?? 99) || a.nama.localeCompare(b.nama, "id", { numeric: true })
+      : a.nama.localeCompare(b.nama, "id", { numeric: true }));
+  }
+  const dlgR = $("#dlgReuse"), fr = $("#formReuse");
+  $$("[data-close]", dlgR).forEach((b) => b.onclick = () => dlgR.close());
+  let reusing = null;
+  function openReuse(team, jenis) {
+    const list = reuseCandidates(team, jenis), teamOf = (x) => S.teams.find((t) => t.id === x.team_id) || {};
+    const used = jenis === "pemain" ? S.players.filter((x) => x.team_id === team.id).length : 0;
+    reusing = { team, jenis, list, slot: jenis === "pemain" ? CFG.maxPemain - used : 99 };
+    $("#reuseErr").classList.add("hide");
+    $("#dlgReuseTitle").textContent = jenis === "pemain" ? `Ambil pemain untuk tim ${team.kategori}` : `Ambil official untuk tim ${team.kategori}`;
+    $("#reuseInfo").innerHTML = jenis === "pemain"
+      ? `Centang pemain yang ikut lagi. Nama, tanggal lahir, nomor punggung, foto, akta, dan rapor ikut tersalin, tidak perlu upload ulang. Sisa slot: <b>${reusing.slot}</b>. Pemain baru tetap ditambahkan lewat tombol <b>Tambah pemain baru</b>.`
+      : `Centang official yang bertugas lagi. Nama, WhatsApp, dan foto ikut tersalin.`;
+    const bisa = list.filter((x) => jenis !== "pemain" || !ageIssue(x.tgl_lahir, team.kategori)).length;
+    $("#reuseList").innerHTML = (bisa > 1 ? `<label class="ritem" style="background:#f4f7fc"><input type="checkbox" id="reuseAll"><span><b>Centang semua yang bisa (${Math.min(bisa, reusing.slot)})</b></span></label>` : "") + list.map((x, i) => {
+      const ai = jenis === "pemain" ? ageIssue(x.tgl_lahir, team.kategori) : null, tm = teamOf(x);
+      return `<label class="ritem ${ai ? "off" : ""}"><input type="checkbox" data-i="${i}" ${ai ? "disabled" : ""}>
+        <span><b>${esc(x.nama)}</b>${x.no_punggung ? ` <span class="tiny">#${x.no_punggung}</span>` : ""}<br>
+        <span class="tiny">${jenis === "pemain" ? `Lahir ${fmtDate(x.tgl_lahir)} · ` : `${esc(PERAN[x.peran] || x.peran)} · `}terakhir: ${esc(tm.kategori || "")} SFL ${esc(tm.season || "")}</span>
+        ${ai ? `<br><span class="small" style="color:var(--bad)">Tidak bisa: ${esc(ai)}</span>` : ""}</span></label>`; }).join("") || `<p class="muted">Tidak ada data sebelumnya.</p>`;
+    const all = $("#reuseAll"); if (all) all.onchange = () => { let n = 0; $$("#reuseList input[data-i]:not([disabled])").forEach((c) => { c.checked = all.checked && n++ < reusing.slot; }); };
+    dlgR.showModal();
+  }
+  fr.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { team, jenis, list, slot } = reusing, err = $("#reuseErr"), btn = $("#reuseGo");
+    const show = (m) => { err.textContent = m; err.classList.remove("hide"); };
+    const pick = $$("#reuseList input[data-i]:checked").map((c) => list[+c.dataset.i]);
+    if (!pick.length) return show("Centang minimal satu.");
+    if (jenis === "pemain" && pick.length > slot) return show(`Maksimal ${slot} pemain lagi untuk tim ini.`);
+    let rows;
+    if (jenis === "pemain") {
+      const taken = new Set(S.players.filter((x) => x.team_id === team.id).map((x) => x.no_punggung));
+      let bentrok = 0;
+      rows = pick.map((x) => {
+        let no = x.no_punggung; if (no && taken.has(no)) { no = null; bentrok++; } else if (no) taken.add(no);
+        return { team_id: team.id, school_id: S.user.id, nama: x.nama, tgl_lahir: x.tgl_lahir, no_punggung: no, posisi: x.posisi,
+          foto_path: x.foto_path, akta_path: x.akta_path, raport_path: x.raport_path, asal_player_id: x.id };
+      });
+      if (bentrok) toast(`${bentrok} pemain nomor punggungnya bentrok, isi nomor baru lewat tombol Ubah.`, true);
+    } else {
+      const ofs = S.officials.filter((x) => x.team_id === team.id);
+      for (const [r, n] of Object.entries(OFMAX)) if (ofs.filter((o) => o.peran === r).length + pick.filter((o) => o.peran === r).length > n) return show(`${PERAN[r]} maksimal ${n} per tim.`);
+      rows = pick.map((x) => ({ team_id: team.id, school_id: S.user.id, peran: x.peran, nama: x.nama, wa: x.wa, foto_path: x.foto_path, asal_official_id: x.id }));
+    }
+    btn.disabled = true; btn.textContent = "Menyalin…";
+    const { data, error } = await sb.from(jenis === "pemain" ? "players" : "officials").insert(rows).select();
+    btn.disabled = false; btn.textContent = "Tambahkan";
+    if (error) return show(errMsg(error));
+    (jenis === "pemain" ? S.players : S.officials).push(...data);
+    dlgR.close(); toast(`${data.length} ${jenis} ditambahkan dari data sebelumnya.`); renderTeam(team.id);
   });
 
   /* ---------------- ROUTER ---------------- */

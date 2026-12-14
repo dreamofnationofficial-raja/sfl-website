@@ -19,6 +19,8 @@ window.SFL_PORTAL = {
   },
   minPemain: 14,
   maxPemain: 15,
+  // Official tim (opsional): ID card hanya dicetak untuk yang diisi & disetujui panitia
+  officials: { pelatih: 1, asisten_pelatih: 2 },
 
   // Info pembayaran yang tampil ke sekolah. Kosongkan jika belum ada.
   biayaPendaftaran: "Rp1.500.000 per tim (per kategori umur)",
