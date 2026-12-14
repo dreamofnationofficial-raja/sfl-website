@@ -153,11 +153,11 @@ begin
   end if;
   select * into t from public.teams where id = coalesce(pl.team_id, ofc.team_id);
   select * into s from public.schools where id = t.school_id;
-  if st = 'ditolak' then alasan := alasan || 'Data ditolak panitia';
-  elsif st <> 'disetujui' then alasan := alasan || 'Belum diverifikasi panitia'; end if;
-  if t.status <> 'disetujui' then alasan := alasan || 'Tim belum disetujui'; end if;
-  if t.status_bayar <> 'lunas' then alasan := alasan || 'Pembayaran tim belum lunas'; end if;
-  if p_season is not null and t.season <> p_season then alasan := alasan || ('Kartu musim ' || t.season || ', bukan musim ini'); end if;
+  if st = 'ditolak' then alasan := array_append(alasan, 'Data ditolak panitia');
+  elsif st <> 'disetujui' then alasan := array_append(alasan, 'Belum diverifikasi panitia'); end if;
+  if t.status <> 'disetujui' then alasan := array_append(alasan, 'Tim belum disetujui'); end if;
+  if t.status_bayar <> 'lunas' then alasan := array_append(alasan, 'Pembayaran tim belum lunas'); end if;
+  if p_season is not null and t.season <> p_season then alasan := array_append(alasan, ('Kartu musim ' || t.season || ', bukan musim ini')); end if;
   select array_agg(e.kompetisi || coalesce(' ' || e.kota, '') || ' · ' || e.kategori order by e.kategori) into jadwal
     from public.event_teams et join public.events e on e.id = et.event_id
    where et.team_id = t.id and hari in (e.tgl_hari1, e.tgl_hari2);
