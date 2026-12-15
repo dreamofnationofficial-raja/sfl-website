@@ -46,11 +46,29 @@
 .myt h3{margin:0;font-size:18px}
 .myt .next{font-size:14px}
 .myts{display:grid;gap:10px;margin-top:12px}
+.lg-list{display:grid;gap:8px;margin-top:10px}
+.mt{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mt.me{border-color:#9cc93a;background:#fbfff0}
+.mt.live{border-color:#e5484d;box-shadow:0 0 0 2px #ffe1e2 inset}
+.mt .wk{font:800 15px/1.1 "Archivo Black",Archivo,sans-serif;color:var(--navy)}.mt .wk small{display:block;font:600 12px Archivo,sans-serif;color:var(--mute);margin-top:2px}
+.mt .vs{display:grid;gap:2px;font-size:15px;min-width:0}.mt .vs span{overflow-wrap:anywhere}.mt .vs b{color:var(--navy)}
+.mt .sk{font:800 20px/1 "Archivo Black",Archivo,sans-serif;text-align:right;white-space:nowrap}
+.mt .sk small{display:block;font:700 11px Archivo,sans-serif;color:var(--mute);margin-top:3px}
+.mt .gl{grid-column:2/-1;font-size:13px;color:var(--soft)}
+.livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-right:4px;animation:lp 1s infinite alternate}@keyframes lp{to{opacity:.3}}
+.kl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.kl th,.kl td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center}
+.kl th:nth-child(2),.kl td:nth-child(2){text-align:left}.kl tr.me td{background:#f3ffc4;font-weight:800}
+.kl-wrap{overflow-x:auto}
+.cardprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0;zoom:1.6}
+@media(max-width:600px){.cardprev{zoom:1.15}.mt{grid-template-columns:52px minmax(0,1fr) auto}}
 @media(max-width:480px){.prog{gap:3px}.prog li{font-size:10.5px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
+<script src="/portal/vendor/qrcode.min.js"></script>
 <script src="/portal/lib.js"></script>
+<script src="/portal/match-lib.js"></script>
+<script src="/portal/idcard.js"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -222,7 +240,8 @@
   const libOf = (row, jenis) => S.anggota.find((a) => a.jenis === jenis && (a.id === row.anggota_id || (!row.anggota_id && (jenis === "pemain" ? keyP(a) === keyP(row) : keyO(a) === keyO(row)))));
   const katCocok = (tgl) => Object.keys(CFG.kategori).filter((k) => !ageIssue(tgl, k));
   const pnav = (cur) => `<nav class="pnav" aria-label="Menu akun"><a href="#" ${cur === "dash" ? 'aria-current="page"' : ""}>Tim & pendaftaran</a>
-    <a href="#pemain" ${cur === "lib" ? 'aria-current="page"' : ""}>Pemain saya <b>${libP().length}</b></a></nav>`;
+    <a href="#pemain" ${cur === "lib" ? 'aria-current="page"' : ""}>Pemain saya <b>${libP().length}</b></a>
+    <a href="#jadwal" ${cur === "jadwal" ? 'aria-current="page"' : ""}>Jadwal & hasil</a></nav>`;
   // simpan/perbarui data di "Pemain saya" setiap kali pemain/official tim diisi
   async function syncLib(jenis, row, id) {
     const base = jenis === "pemain"
@@ -410,6 +429,72 @@
     S.teams.push(data); toast(`Tim ${kategori} untuk ${a.nama} dibuat. Lanjut isi pemain.`); go(`#tim/${data.id}`);
   }
 
+  /* ---------------- JADWAL & HASIL TIM SAYA ---------------- */
+  let jadwalTimer = null;
+  async function renderJadwal(silent) {
+    clearTimeout(jadwalTimer);
+    if (!silent) app.innerHTML = `${pnav("jadwal")}<div class="hero-mini"><h1>Jadwal & hasil</h1><p>Memuat jadwal tim ${esc(S.school.nama)}…</p></div>`;
+    const { data: D, error } = await sb.rpc("tim_laga", { p_season: CFG.season });
+    if (location.hash !== "#jadwal") return;
+    const SM = window.SFLM, mine = new Set(D?.saya || []);
+    const hm = (t) => t ? String(t).slice(0, 5) : "";
+    const tgD = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" }) : "";
+    let body;
+    if (error) body = `<div class="card"><p class="note info">Jadwal belum tersedia. ${esc(errMsg(error))}</p></div>`;
+    else if (!D.events.length) body = `<div class="card"><h2>Belum ada jadwal</h2><p class="muted">Jadwal muncul di sini setelah panitia memasukkan timmu ke kompetisi dan membuat jadwal (biasanya setelah pendaftaran ditutup & undian grup). Halaman ini otomatis memperbarui skor saat pertandingan berlangsung.</p></div>`;
+    else body = D.events.map((ev) => {
+      const ets = D.teams.filter((t) => t.event_id === ev.id), tn = Object.fromEntries(ets.map((t) => [t.team_id, t.nama]));
+      const ms = D.matches.filter((m) => m.event_id === ev.id), my = ets.find((t) => mine.has(t.team_id));
+      const nm = (m, sd) => tn[m[sd + "_team_id"]] ? esc(tn[m[sd + "_team_id"]]) : `<span class="muted">${esc(m[sd + "_label"] || "Menunggu hasil")}</span>`;
+      const day = (h) => h === 2 ? ev.tgl_hari2 : ev.tgl_hari1;
+      const fase = (m) => m.fase === "grup" ? `Grup ${m.grup}` : m.fase === "penentu" ? `Penentu Grup ${m.grup}` : SM.babakNama(ev.ukuran_gugur, m.ronde);
+      const laga = (m) => {
+        const me = mine.has(m.home_team_id) || mine.has(m.away_team_id), live = m.status === "berlangsung", done = m.status === "selesai";
+        const gs = D.goals.filter((g) => g.match_id === m.id && mine.has(g.team_id));
+        const ks = D.kartu.filter((k) => k.match_id === m.id);
+        const gol = gs.length ? `⚽ ${gs.map((g) => `${esc(g.nama || "#" + (g.no ?? "?"))}${g.menit != null ? ` ${g.menit}'` : ""}${g.jenis === "penalti" ? " (P)" : g.jenis === "bunuh_diri" ? " (BD)" : ""}`).join(", ")}` : "";
+        const kar = ks.length ? ` ${ks.map((k) => `${k.jenis === "merah" ? "🟥" : "🟨"} ${esc(k.nama || "#" + k.no)}`).join(", ")}` : "";
+        const gl = SM.gladText(m);
+        return `<div class="mt ${me ? "me" : ""} ${live ? "live" : ""}"><div class="wk">${hm(m.jam) || "--:--"}<small>${tgD(day(m.hari))}${m.lapangan ? ` · Lap ${esc(m.lapangan)}` : ""}</small></div>
+          <div class="vs"><span class="tiny">${esc(fase(m))} · ${esc(m.kode)}</span><span>${mine.has(m.home_team_id) ? `<b>${nm(m, "home")}</b>` : nm(m, "home")}</span><span>${mine.has(m.away_team_id) ? `<b>${nm(m, "away")}</b>` : nm(m, "away")}</span></div>
+          <div class="sk">${done || live ? `${m.skor_home} – ${m.skor_away}` : "vs"}<small>${live ? `<span class="livedot"></span>LIVE` : done ? "Selesai" : "Terjadwal"}</small></div>
+          ${gol || kar || gl ? `<div class="gl">${gol}${kar}${gl ? ` · ${esc(gl)}` : ""}</div>` : ""}</div>`;
+      };
+      const myMs = ms.filter((m) => mine.has(m.home_team_id) || mine.has(m.away_team_id));
+      const next = myMs.find((m) => m.status !== "selesai");
+      let kl = "";
+      if (ev.jumlah_grup && my) {
+        const st = SM.standings(ev, ets, ms), g = st.groups.find((x) => x.rows.some((r) => mine.has(r.team_id)));
+        if (g) kl = `<h3 style="margin-top:16px">Klasemen Grup ${esc(g.grup)}</h3><div class="kl-wrap"><table class="kl"><thead><tr><th>#</th><th>Tim</th><th>Main</th><th>M</th><th>S</th><th>K</th><th>SG</th><th>Poin</th></tr></thead><tbody>
+          ${g.rows.map((r, i) => `<tr class="${mine.has(r.team_id) ? "me" : ""}"><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${r.main}</td><td>${r.m}</td><td>${r.s}</td><td>${r.k}</td><td>${r.sg > 0 ? "+" : ""}${r.sg}</td><td><b>${r.poin}</b></td></tr>`).join("")}</tbody></table></div>
+          <p class="tiny">${g.played}/${g.matches} laga grup selesai. Urutan: poin → head-to-head → selisih gol → gol → Gladiator.</p>`;
+      }
+      const golSaya = D.goals.filter((g) => mine.has(g.team_id) && g.jenis !== "bunuh_diri" && ms.some((m) => m.id === g.match_id));
+      const top = SM.topScorers(golSaya).slice(0, 5);
+      return `<div class="card"><div class="spread"><div><h2 style="margin:0">${esc(ev.kompetisi)}${ev.kota ? " " + esc(ev.kota) : ""} · ${esc(ev.kategori)}</h2>
+          <p class="muted small" style="margin:2px 0 0">${ev.venue ? esc(ev.venue) + " · " : ""}${tgD(ev.tgl_hari1)}${ev.tgl_hari2 ? " & " + tgD(ev.tgl_hari2) : ""}</p></div></div>
+        ${next && next.status === "berlangsung" ? `<p class="note bad" style="margin-top:10px"><span class="livedot"></span><b>Sedang bertanding</b>${next.lapangan ? ` di Lapangan ${esc(next.lapangan)}` : ""}: ${nm(next, "home")} ${next.skor_home} – ${next.skor_away} ${nm(next, "away")}</p>`
+          : next ? `<p class="note info" style="margin-top:10px">Laga berikutnya: <b>${hm(next.jam) || "jam menyusul"}</b>${next.lapangan ? ` di <b>Lapangan ${esc(next.lapangan)}</b>` : ""} melawan <b>${mine.has(next.home_team_id) ? nm(next, "away") : nm(next, "home")}</b>. Datang ke meja registrasi minimal 30 menit sebelumnya.</p>`
+          : myMs.length ? `<p class="note ok" style="margin-top:10px">Semua laga timmu sudah selesai. Terima kasih sudah bertanding!</p>` : ""}
+        <h3 style="margin-top:14px">Laga timmu</h3><div class="lg-list">${myMs.map(laga).join("") || `<p class="muted">Jadwal laga belum dibuat.</p>`}</div>
+        ${kl}
+        ${top.length ? `<h3 style="margin-top:16px">Pencetak gol timmu</h3><p class="small">${top.map((t) => `${esc(t.nama)} <b>${t.gol}</b>`).join(" · ")}</p>` : ""}
+        <details style="margin-top:12px"><summary class="small"><b>Semua laga ${esc(ev.kategori)} (${ms.length})</b></summary><div class="lg-list">${ms.map(laga).join("")}</div></details></div>`;
+    }).join("");
+    const live = !error && D.matches.some((m) => m.status === "berlangsung");
+    app.innerHTML = `${pnav("jadwal")}<div class="hero-mini"><h1>Jadwal & hasil</h1><p>Jadwal, skor, klasemen, dan pencetak gol tim ${esc(S.school.nama)} musim ${CFG.season}.${live ? " Skor diperbarui otomatis." : ""}</p></div>${body}`;
+    if (!error && D.events.length) jadwalTimer = setTimeout(() => location.hash === "#jadwal" && renderJadwal(true), live ? 20000 : 60000);
+  }
+
+  /* ---------------- ID CARD (unduh/cetak sendiri) ---------------- */
+  async function cardItems(t) {
+    const ps = S.players.filter((p) => p.team_id === t.id && p.status === "disetujui" && p.kode_id).sort((a, b) => (a.no_punggung ?? 999) - (b.no_punggung ?? 999));
+    const os = S.officials.filter((o) => o.team_id === t.id && o.status === "disetujui" && o.kode_id);
+    const url = await signedMany([...os, ...ps].map((p) => p.foto_path));
+    return [...os.map((o) => ({ ...o, _of: 1 })), ...ps].map((p) => ({ nama: p.nama, sekolah: S.school.nama, kategori: t.kategori, event: evName(t), season: t.season,
+      foto: url(p.foto_path), peran: p._of ? p.peran : null, no: p.no_punggung, kode: p.kode_id, qr: p.qr_token }));
+  }
+
   /* ---------------- TEAM PAGE ---------------- */
   async function renderTeam(id) {
     const t = S.teams.find((x) => x.id === id);
@@ -492,9 +577,20 @@
         ${agendaOf(t)?.biaya || CFG.biayaPendaftaran ? `<p style="margin:4px 0"><b>${esc(agendaOf(t)?.biaya || CFG.biayaPendaftaran)}</b>${CFG.rekening?.nomor ? ` · ${esc(CFG.rekening.bank)} ${esc(CFG.rekening.nomor)} a.n. ${esc(CFG.rekening.atasNama)}` : ""}</p>` : ""}
         <div class="row" style="margin-top:8px">${badge(PAY_STATUS, t.status_bayar)} ${docLink(t.bukti_bayar_path, "Bukti transfer")}
           ${t.status_bayar === "lunas" ? "" : `<label class="btn ghost sm" style="display:inline-flex">${t.bukti_bayar_path ? "Ganti bukti" : "Upload bukti transfer"}<input type="file" id="bayarFile" accept="image/*,application/pdf" class="hide"></label>`}</div>
-        ${t.status_bayar === "ditolak" ? `<p class="note bad">Bukti transfer ditolak panitia${t.catatan_admin ? `: ${esc(t.catatan_admin)}` : ""}. Upload ulang bukti yang benar.</p>` : ""}</div>`;
+        ${t.status_bayar === "ditolak" ? `<p class="note bad">Bukti transfer ditolak panitia${t.catatan_admin ? `: ${esc(t.catatan_admin)}` : ""}. Upload ulang bukti yang benar.</p>` : ""}</div>
+      <div class="card" id="idcardBox"><h2>7. ID card</h2>
+        ${t.status === "disetujui" && [...ps, ...ofs].some((x) => x.status === "disetujui" && x.kode_id)
+          ? `<p class="muted small" style="margin:2px 0 0">Kartu wajib dipakai pemain & official di venue dan discan di meja registrasi. Ukuran standar ID card 54 × 85,6 mm (depan & belakang).</p>
+             <div class="cardprev" id="cardPrev"></div>
+             <div class="row"><button class="btn gold" type="button" id="printCards">Unduh / cetak ID card (${[...ps, ...ofs].filter((x) => x.status === "disetujui" && x.kode_id).length} kartu)</button></div>
+             <p class="tiny" style="margin-top:8px">Di jendela cetak pilih <b>Simpan sebagai PDF</b> untuk mengunduh, atau langsung cetak. Cetak <b>bolak-balik, balik di sisi panjang</b>, skala 100% (jangan “fit to page”). Gunakan kertas tebal/art carton lalu laminasi supaya QR mudah discan.</p>`
+          : `<p class="muted small" style="margin:2px 0 0">ID card bisa diunduh di sini setelah tim <b>disetujui</b> panitia. Hanya pemain & official yang disetujui yang mendapat kartu.</p>`}</div>`;
 
     $("#back").onclick = () => go("#");
+    if ($("#printCards")) {
+      cardItems(t).then((it) => { if (it[0] && $("#cardPrev")) $("#cardPrev").innerHTML = (window.SFLCARD.css(), window.SFLCARD.front(it.find((x) => !x.peran) || it[0]) + window.SFLCARD.back(it.find((x) => !x.peran) || it[0])); });
+      $("#printCards").onclick = async () => { toast("Menyiapkan ID card…"); await window.SFLCARD.print(await cardItems(t), null, `${S.school.nama} · ${t.kategori} · ${evName(t)}`); };
+    }
     $("#toLogo") && ($("#toLogo").onclick = (e) => { e.preventDefault(); go("#"); });
     const fTeam = $("#fTeam");
     if (!locked) fTeam.onsubmit = async (e) => {
@@ -764,7 +860,7 @@
       return;
     }
     const m = location.hash.match(/^#tim\/(.+)$/);
-    m ? renderTeam(m[1]) : location.hash === "#pemain" ? renderLib() : renderDash();
+    m ? renderTeam(m[1]) : location.hash === "#pemain" ? renderLib() : location.hash === "#jadwal" ? renderJadwal() : renderDash();
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

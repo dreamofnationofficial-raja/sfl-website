@@ -15,31 +15,13 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
 <style>
 /* ID card ukuran kartu ATM (85,6 × 54 mm) — QR di pojok kanan bawah untuk registrasi di venue */
 #print{display:none}
-.idc{width:85.6mm;height:54mm;border-radius:3mm;overflow:hidden;display:grid;grid-template-columns:24mm 1fr;background:#fff;border:.3mm solid #c7d3ea;break-inside:avoid;position:relative;font-family:Archivo,sans-serif;color:#0b2547;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.idc .side{background:linear-gradient(180deg,#1d5ad6,#0b2547);padding:3mm 2.5mm;display:flex;flex-direction:column;align-items:center;gap:1.6mm;color:#fff}
-.idc .side img{width:19mm;height:25mm;object-fit:cover;border-radius:1.5mm;border:.6mm solid #d4ff1a;background:#dbe3f1}
-.idc .side b{font:4.4mm/1 "Bagel Fat One","Archivo Black",sans-serif;letter-spacing:.2mm;color:#d4ff1a}
-.idc .side span{font-size:2.3mm;color:#dbe5ff;text-align:center;line-height:1.15}
-.idc .main{padding:3mm 3.5mm;display:flex;flex-direction:column;gap:.8mm;min-width:0}
-.idc .lg{font:2.6mm/1.1 "Archivo Black",Archivo,sans-serif;color:#1d5ad6;letter-spacing:.2mm;padding-right:13mm}
-.idc .nm{font:4.6mm/1.05 "Archivo Black",Archivo,sans-serif;text-transform:uppercase;margin-top:.8mm;padding-right:1mm;overflow-wrap:anywhere}
-.idc .sc{font-size:2.7mm;font-weight:700}
-.idc dl{display:grid;grid-template-columns:auto 1fr;gap:.3mm 1.6mm;margin:auto 19mm 0 0;font-size:2.4mm}
-.idc dt{color:#7586a8}.idc dd{margin:0;font-weight:800;white-space:nowrap}
-.idc .kd{position:absolute;right:3mm;top:3mm;font:2.8mm "Archivo Black",Archivo,sans-serif;background:#d4ff1a;color:#14240a;border-radius:1mm;padding:.5mm 1.5mm}
-.idc .qr{position:absolute;right:2.5mm;bottom:2.5mm;width:17mm;height:17mm}
-.idc .side .no{position:absolute;left:1.5mm;bottom:1.5mm;font:5mm/1 "Archivo Black",sans-serif;color:#d4ff1a}
-.idc.of .side{background:linear-gradient(180deg,#d4ff1a,#9fc400);color:#14240a}
-.idc.of .side b{color:#0b2547}.idc.of .side span{color:#24400a}
-.idc.of .side img{border-color:#0b2547}
-.idc.of .kd{background:#0b2547;color:#d4ff1a}
-.idgrid{display:grid;grid-template-columns:repeat(2,85.6mm);gap:6mm;justify-content:center;padding:8mm 0}
 @media print{@page{size:A4;margin:8mm} body>*:not(#print){display:none!important} #print{display:block!important} .idgrid{padding:0;gap:5mm}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
 <script src="/portal/vendor/qrcode.min.js"></script>
 <script src="/portal/lib.js"></script>
+<script src="/portal/idcard.js"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -396,15 +378,10 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     // urut per sekolah & kategori: official dulu, lalu pemain menurut nomor punggung (memudahkan membagikan kartu)
     const all = [...officials.map((o) => ({ ...o, _of: 1 })), ...players].sort((a, b) => sch(a).localeCompare(sch(b))
       || (team(a).kategori || "").localeCompare(team(b).kategori || "") || (b._of || 0) - (a._of || 0) || (a.no_punggung ?? 999) - (b.no_punggung ?? 999));
-    $("#print").innerHTML = `<div class="idgrid">${all.map((p) => { const t = team(p);
-      return `<div class="idc ${p._of ? "of" : ""}"><div class="side"><img src="${url(p.foto_path) || ""}" alt=""><b>SFL ${t.season || CFG.season}</b><span>${esc(t.kompetisi)}<br>${esc(t.kota)}</span>${p._of ? "" : (p.no_punggung ? `<span class="no">${p.no_punggung}</span>` : "")}</div>
-        <div class="main"><span class="lg">STUDENT FOOTBALL LEAGUE · JUNIOR</span><span class="kd">${esc(t.kategori)}</span>
-          <span class="nm">${esc(p.nama)}</span><span class="sc">${esc(sch(p))}</span>
-          <dl>${p._of ? `<dt>Peran</dt><dd>${esc((PERAN[p.peran] || p.peran).toUpperCase())}</dd>` : `<dt>Lahir</dt><dd>${fmtDate(p.tgl_lahir)}</dd>${p.no_punggung ? `<dt>No.</dt><dd>${p.no_punggung}</dd>` : ""}`}<dt>No. ID</dt><dd>${esc(p.kode_id || "-")}</dd></dl></div>
-        ${p.qr_token ? qrSvg(qrUrl(p.qr_token), "qr") : ""}</div>`; }).join("")}</div>`;
-    const imgs = $$("#print img");
-    await Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
-    window.print();
+    const items = all.map((p) => { const t = team(p);
+      return { nama: p.nama, sekolah: sch(p), kategori: t.kategori, event: t.agenda?.nama || `${t.kompetisi || ""} ${t.kota || ""}`.trim(), season: t.season || CFG.season,
+        foto: url(p.foto_path), peran: p._of ? p.peran : null, no: p.no_punggung, kode: p.kode_id, qr: p.qr_token }; });
+    await window.SFLCARD.print(items, $("#print"), `ID card ${items.length} kartu`);
   }
 
   /* ---------------- ROUTER ---------------- */

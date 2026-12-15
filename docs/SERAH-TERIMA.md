@@ -128,3 +128,8 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - Semua event awal berstatus "Segera dibuka" (Grand Champions = undangan). Admin yang membuka pendaftaran.
 - Tab Pertandingan: calon tim diambil dari kompetisi yang sama (Grand Champions mengambil dari Regional Series).
 - Database: `supabase/patch-kalender.sql`.
+
+## Jadwal & hasil tim + unduh ID card (15 Des 2026)
+- Akun Tim → menu **Jadwal & hasil**: laga tim (jam, lapangan), "laga berikutnya", skor live (refresh 20 dtk saat ada laga berjalan), klasemen grup, pencetak gol tim, semua laga kategori. Data dari RPC `tim_laga` (patch `supabase/patch-jadwal-tim.sql`); nama pemain tim lain disingkat.
+- Desain ID card baru `portal/idcard.js`: depan (foto, nama, sekolah, kategori, event, no punggung, peran; pemain biru, official lime), belakang (QR + kode, aturan, maskot). A4 3×3, halaman belakang dicerminkan untuk cetak bolak-balik "balik di sisi panjang", skala 100%. Kertas tebal/art carton + laminasi.
+- Sekolah bisa unduh/cetak ID card sendiri di halaman tim (bagian 7) setelah tim disetujui. Admin cetak dengan desain yang sama.

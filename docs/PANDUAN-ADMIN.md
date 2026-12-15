@@ -182,3 +182,9 @@ Tab **Pendaftaran** → **Kalender event**.
 3. Kolom **Terdaftar per kategori** menunjukkan tim yang sudah diajukan/disetujui dibanding kuota (draft ditulis terpisah). Kalau kuota penuh, sekolah lain tidak bisa ikut kategori itu.
 4. Setelah pendaftaran selesai, ganti status ke **Ditutup**; setelah event, **Selesai**. Grand Champions memakai status **Khusus tim lolos** (sekolah tidak mendaftar sendiri).
 5. Tombol **Tim** membuka daftar tim untuk event itu.
+
+## Cetak ID card fisik
+- Desain baru: depan (foto, nama, sekolah, kategori, event, nomor punggung) dan belakang (QR untuk scan). Pemain biru, pelatih/asisten lime.
+- Di jendela cetak: kertas A4, skala **100%** (jangan "fit to page"), cetak **bolak-balik, balik di sisi panjang** (long edge). Kalau printer tidak bisa bolak-balik: cetak halaman depan dulu, masukkan lagi kertasnya, lalu cetak halaman belakang.
+- Satu lembar A4 = 9 kartu. Gunting mengikuti garis putus-putus, pakai kertas tebal/art carton, lalu laminasi supaya QR tetap mudah discan.
+- Sekolah juga bisa mengunduh/cetak kartunya sendiri dari Akun Tim setelah tim disetujui.
