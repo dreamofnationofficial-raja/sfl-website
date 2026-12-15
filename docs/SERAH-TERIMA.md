@@ -113,10 +113,10 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **Pertandingan:** kartu tampil & bisa ditambah/hapus admin di halaman laga; pengaturan "Nomor lapangan pertama" (`pengaturan.lapMulai`) agar beberapa kategori di venue yang sama tidak bentrok lapangan.
 - Menu tab admin di HP memakai nama pendek (Daftar, Scan, Laga, Tunggu, LO); juga diperbaiki `.tabs` admin yang tertimpa `.tabs` portal.css (lebar menu menyempit di HP).
 
-## Akun Tim & Pemain saya (15 Des 2026)
+## Akun Tim & Pemain (15 Des 2026)
 - Portal sekolah berganti nama **Akun Tim SFL**. Beranda: tombol "Masuk" + "Daftar akun" (→ `/portal/#daftar`, langsung tab Buat akun).
-- Menu **Pemain saya** (`/portal/#pemain`): simpan pemain & pelatih/official kapan saja (tanpa tim), lengkap dengan foto/akta/rapor. Data milik akun, berlaku seterusnya.
-- Halaman tim: "Ambil dari Pemain saya" (pemain di luar batas umur tidak bisa dipilih). Pemain/official baru di tim otomatis tersimpan ke Pemain saya; mengubah data di tim ikut memperbarui Pemain saya.
+- Menu **Pemain** (`/portal/#pemain`): simpan pemain & pelatih/official kapan saja (tanpa tim), lengkap dengan foto/akta/rapor. Data milik akun, berlaku seterusnya.
+- Halaman tim: "Ambil dari Pemain" (pemain di luar batas umur tidak bisa dipilih). Pemain/official baru di tim otomatis tersimpan ke Pemain; mengubah data di tim ikut memperbarui Pemain.
 - Admin: Pendaftaran → **Semua akun tim** (daftar akun, jumlah tersimpan, riwayat ikut) → detail berisi pemain & official dengan dokumen.
 - Database: `supabase/patch-pemain-saya.sql` (tabel `anggota` + kolom `anggota_id`, isi awal dari data pemain lama). Tidak mengubah status pemain.
 

@@ -122,6 +122,14 @@
   const fmtDate = (d) => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
   // Teks pengumuman: aman (di-escape), baris baru → <br>, tautan https jadi link.
   const teks = (t) => esc(t || "").replace(/(https?:\/\/[^\s<]+?)(?=&quot;|&#39;|[.,;:!?)\]]*(?:\s|<|$))/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>");
+  // Tombol dokumen: ikon + nama berkas. href kosong = belum diunggah.
+  const IC_IMG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>';
+  const IC_DOC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  const docChip = (label, href, img) => {
+    const ic = (img ?? /foto|logo/i.test(label)) ? IC_IMG : IC_DOC;
+    return href ? `<a class="doc" href="${esc(href)}" target="_blank" rel="noopener" title="Buka ${esc(label)}"><i>${ic}</i><span>${esc(label)}</span><em aria-hidden="true">↗</em></a>`
+      : `<span class="doc miss" title="${esc(label)} belum diunggah"><i>${ic}</i><span>${esc(label)}</span><em>belum ada</em></span>`;
+  };
   const fmtWaktu = (d) => d ? new Date(d).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(/\./g, ":") : "-";
   const umur = (d) => { if (!d) return ""; const b = new Date(d + "T00:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
 
@@ -159,5 +167,5 @@
   }
 
   window.SFLX = { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signed, signedMany, fname, isPdf, checkFile,
-    ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN, qrUrl, qrSvg, teks, fmtWaktu };
+    ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN, qrUrl, qrSvg, teks, fmtWaktu, docChip };
 })();

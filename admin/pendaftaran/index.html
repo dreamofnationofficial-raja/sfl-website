@@ -189,7 +189,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       const q = (S.aq || "").toLowerCase();
       const rows = sc.data.filter((x) => !q || (x.nama + " " + x.kota + " " + x.pic_nama).toLowerCase().includes(q));
       app.innerHTML = `<a class="backlink" href="#"><i aria-hidden="true"></i><span><small>Kembali</small>Pendaftaran</span></a><div class="spread"><h1>Akun tim</h1></div>
-        <p class="muted">Semua akun yang pernah dibuat di sfliga.com/portal, beserta data pemain & pelatih yang mereka simpan di “Pemain saya”.${an.error ? ` <b>Tabel “Pemain saya” belum aktif di database.</b>` : ""}</p>
+        <p class="muted">Semua akun yang pernah dibuat di sfliga.com/portal, beserta data pemain & pelatih yang mereka simpan di menu “Pemain”.${an.error ? ` <b>Tabel “Pemain” belum aktif di database.</b>` : ""}</p>
         <div class="filters"><input id="aq" type="search" placeholder="Cari sekolah / kota / PIC" value="${esc(S.aq || "")}" aria-label="Cari akun"></div>
         <div class="card" style="padding:0"><div class="tbl" style="margin:0"><table>
         <thead><tr><th>Sekolah / tim</th><th>Kota</th><th>PIC</th><th>Tersimpan</th><th>Ikut SFL</th><th></th></tr></thead>
@@ -207,20 +207,20 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     if (!x) { app.innerHTML = `<a class="backlink" href="#akun"><i aria-hidden="true"></i><span><small>Kembali</small>Akun tim</span></a><p class="note bad">Akun tidak ditemukan.</p>`; return; }
     const a = A.filter((y) => y.school_id === id), ts = T.filter((t) => t.school_id === id);
     const url = await signedMany(a.flatMap((y) => [y.foto_path, y.akta_path, y.raport_path]));
-    const doc = (lab, p) => p ? `<a href="${url(p) || "#"}" target="_blank" rel="noopener">${lab}</a>` : `<span class="tiny" style="color:var(--bad)">${lab} ✗</span>`;
+    const doc = (lab, p) => window.SFLX.docChip(lab, p ? (url(p) || "#") : null);
     const tbl = (jenis) => {
       const r = a.filter((y) => y.jenis === jenis);
       if (!r.length) return `<p class="muted">Belum ada.</p>`;
       return `<div class="tbl"><table><thead><tr><th></th><th>Nama</th>${jenis === "pemain" ? "<th>Lahir</th><th>No</th><th>Dokumen</th>" : "<th>Peran</th><th>WhatsApp</th><th>Foto</th>"}</tr></thead><tbody>${r.map((y) => `<tr>
         <td>${y.foto_path && url(y.foto_path) ? `<img src="${url(y.foto_path)}" alt="" style="width:40px;height:50px;object-fit:cover;border-radius:6px">` : ""}</td>
         <td><b>${esc(y.nama)}</b></td>
-        ${jenis === "pemain" ? `<td>${fmtDate(y.tgl_lahir)} · ${umur(y.tgl_lahir)} th</td><td>${y.no_punggung || "-"}</td><td>${doc("Foto", y.foto_path)} · ${doc("Akta", y.akta_path)} · ${doc("Rapor", y.raport_path)}</td>`
-          : `<td>${esc(PERAN[y.peran] || y.peran)}</td><td>${esc(y.wa || "-")}</td><td>${doc("Foto", y.foto_path)}</td>`}</tr>`).join("")}</tbody></table></div>`;
+        ${jenis === "pemain" ? `<td>${fmtDate(y.tgl_lahir)} · ${umur(y.tgl_lahir)} th</td><td>${y.no_punggung || "-"}</td><td><div class="docs">${doc("Foto", y.foto_path)}${doc("Akta", y.akta_path)}${doc("Rapor", y.raport_path)}</div></td>`
+          : `<td>${esc(PERAN[y.peran] || y.peran)}</td><td>${esc(y.wa || "-")}</td><td><div class="docs">${doc("Foto", y.foto_path)}</div></td>`}</tr>`).join("")}</tbody></table></div>`;
     };
     app.innerHTML = `<a class="backlink" href="#akun"><i aria-hidden="true"></i><span><small>Kembali</small>Akun tim</span></a><h1>${esc(x.nama)}</h1>
       <p class="muted">${esc(x.kota || "")}${x.alamat ? " · " + esc(x.alamat) : ""} · PIC ${esc(x.pic_nama || "-")} (${esc(x.pic_wa || "-")})</p>
       <div class="card"><h2>Tim yang pernah didaftarkan</h2>${ts.length ? ts.sort((p, q) => (q.season - p.season) || p.kategori.localeCompare(q.kategori)).map((t) => `<div class="spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(t.kategori)}</b> SFL ${t.season} · ${esc(t.kota || "")}</span><span>${badge(TEAM_STATUS, t.status)} ${t.season === CFG.season ? `<a class="btn sm" href="#tim/${t.id}">Periksa</a>` : ""}</span></div>`).join("") : `<p class="muted">Belum pernah mendaftarkan tim.</p>`}</div>
-      <div class="card"><h2>Pemain saya (${a.filter((y) => y.jenis === "pemain").length})</h2>${tbl("pemain")}</div>
+      <div class="card"><h2>Pemain (${a.filter((y) => y.jenis === "pemain").length})</h2>${tbl("pemain")}</div>
       <div class="card"><h2>Pelatih & official (${a.filter((y) => y.jenis === "official").length})</h2>${tbl("official")}</div>
       <p class="tiny">Data ini milik akun sekolah. Panitia hanya melihat; perubahan dilakukan sekolah dari akunnya.</p>`;
   }

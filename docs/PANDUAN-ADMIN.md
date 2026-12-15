@@ -159,7 +159,7 @@ Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & k
 - Kalau ada pesan merah, baca isinya. Pesan itu selalu menjelaskan apa yang kurang.
 
 ## Akun tim (data tersimpan tiap sekolah)
-Tab **Pendaftaran** → tombol **Semua akun tim**. Isinya semua akun yang pernah dibuat di sfliga.com/portal, jumlah pemain & official yang mereka simpan di "Pemain saya", dan musim/kategori yang pernah diikuti. Klik **Lihat** untuk melihat pemain, pelatih, dan dokumennya. Panitia hanya melihat; perubahan dilakukan sekolah dari akunnya.
+Tab **Pendaftaran** → tombol **Semua akun tim**. Isinya semua akun yang pernah dibuat di sfliga.com/portal, jumlah pemain & official yang mereka simpan di "Pemain", dan musim/kategori yang pernah diikuti. Klik **Lihat** untuk melihat pemain, pelatih, dan dokumennya. Panitia hanya melihat; perubahan dilakukan sekolah dari akunnya.
 
 ## Kalender event (membuka pendaftaran)
 Tab **Pendaftaran** → **Kalender event**.
