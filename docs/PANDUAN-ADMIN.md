@@ -174,3 +174,11 @@ Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & k
 
 ## Akun tim (data tersimpan tiap sekolah)
 Tab **Pendaftaran** → tombol **Semua akun tim**. Isinya semua akun yang pernah dibuat di sfliga.com/portal, jumlah pemain & official yang mereka simpan di "Pemain saya", dan musim/kategori yang pernah diikuti. Klik **Lihat** untuk melihat pemain, pelatih, dan dokumennya. Panitia hanya melihat; perubahan dilakukan sekolah dari akunnya.
+
+## Kalender event (membuka pendaftaran)
+Tab **Pendaftaran** → **Kalender event**.
+1. Klik **Ubah** pada event untuk mengisi tanggal, venue, kuota per kategori, batas pendaftaran, dan biaya.
+2. Ganti status ke **Pendaftaran dibuka**. Sejak saat itu sekolah melihat tombol "Ikut U-8 / U-10 / U-12" di akunnya.
+3. Kolom **Terdaftar per kategori** menunjukkan tim yang sudah diajukan/disetujui dibanding kuota (draft ditulis terpisah). Kalau kuota penuh, sekolah lain tidak bisa ikut kategori itu.
+4. Setelah pendaftaran selesai, ganti status ke **Ditutup**; setelah event, **Selesai**. Grand Champions memakai status **Khusus tim lolos** (sekolah tidak mendaftar sendiri).
+5. Tombol **Tim** membuka daftar tim untuk event itu.

@@ -23,6 +23,30 @@
 .li .act{grid-column:1/-1;display:flex;gap:6px}
 .chip{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;background:#eef2f9;color:var(--soft)}
 .chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.k{background:#f3ffc4;color:#3d5200}
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.ev{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ev.buka{border-color:#9cc93a;box-shadow:0 0 0 2px #e9ffb0 inset}
+.ev.gc{border-color:#d9b54a}
+.ev h3{margin:0;font:400 22px/1.1 "Bagel Fat One",Archivo,sans-serif;color:var(--navy)}
+.ev .meta{display:grid;gap:3px;font-size:14px;color:var(--soft)}
+.ev .meta b{color:var(--ink)}
+.ev .kat{display:grid;gap:6px}
+.ev .kr{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.ev .kr .tiny{display:block}
+.ev .kr .btn{flex:none;white-space:nowrap}
+.st{display:inline-block;border-radius:99px;padding:3px 10px;font:700 12px Archivo,sans-serif}
+.st.buka{background:#dcff7a;color:#2b3d00}.st.segera{background:#e6ecf7;color:var(--soft)}.st.tutup,.st.selesai{background:#f1f1f1;color:#666}.st.undangan{background:#fff1c7;color:#7a5600}
+.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 4px;padding:0;list-style:none}
+.prog li{font-size:12px;overflow-wrap:anywhere;font-weight:700;color:var(--mute);text-align:center;display:grid;gap:5px;justify-items:center;line-height:1.15}
+.prog li::before{content:"";display:block;width:100%;height:6px;border-radius:9px;background:#e3e9f4}
+.prog li.done{color:var(--ok)}.prog li.done::before{background:var(--ok)}
+.prog li.now{color:var(--navy)}.prog li.now::before{background:linear-gradient(90deg,var(--ok) 50%,#e3e9f4 50%)}
+.prog li.bad{color:var(--bad)}.prog li.bad::before{background:var(--bad)}
+.myt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.myt h3{margin:0;font-size:18px}
+.myt .next{font-size:14px}
+.myts{display:grid;gap:10px;margin-top:12px}
+@media(max-width:480px){.prog{gap:3px}.prog li{font-size:10.5px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
@@ -173,16 +197,20 @@
 
   /* ---------------- DATA ---------------- */
   async function load() {
-    const [s, t, p, o, a] = await Promise.all([
+    const [s, t, p, o, a, ag, kq] = await Promise.all([
       sb.from("schools").select("*").eq("id", S.user.id).maybeSingle(),
       sb.from("teams").select("*").eq("school_id", S.user.id).order("kategori"),
       sb.from("players").select("*").eq("school_id", S.user.id).order("created_at"),
       sb.from("officials").select("*").eq("school_id", S.user.id).order("created_at"),
-      sb.from("anggota").select("*").eq("school_id", S.user.id).order("nama")
+      sb.from("anggota").select("*").eq("school_id", S.user.id).order("nama"),
+      sb.from("agenda").select("*").eq("season", CFG.season),
+      sb.rpc("agenda_kuota", { p_season: CFG.season })
     ]);
     if (s.error || t.error || p.error) throw (s.error || t.error || p.error);
     S.school = s.data; S.teams = t.data || []; S.players = p.data || []; S.officials = o.error ? [] : (o.data || []);
     S.anggota = a.error ? [] : (a.data || []);   // tabel anggota ada setelah patch-pemain-saya.sql
+    S.agenda = ag.error ? null : (ag.data || []);  // tabel agenda ada setelah patch-kalender.sql
+    S.kuota = kq.error ? [] : (kq.data || []);
   }
 
   /* ---------------- PEMAIN SAYA (tersimpan di akun) ---------------- */
@@ -258,35 +286,98 @@
     return { ps, docsOk, enough: ps.length >= CFG.minPemain };
   }
 
+  /* ---------------- KALENDER EVENT & STATUS ---------------- */
+  const AG_ST = { buka: "Pendaftaran dibuka", segera: "Segera dibuka", tutup: "Pendaftaran ditutup", undangan: "Khusus tim lolos", selesai: "Selesai" };
+  const agendaOf = (t) => (S.agenda || []).find((a) => a.id === t.agenda_id);
+  const evName = (t) => agendaOf(t)?.nama || `${t.kompetisi} ${t.kota}`;
+  const terisi = (a, k) => S.kuota.find((x) => x.agenda_id === a.id && x.kategori === k)?.terisi || 0;
+  const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const tgl = (a) => {
+    if (!a.tgl_mulai) return "Tanggal diumumkan";
+    const d = new Date(a.tgl_mulai + "T00:00:00");
+    return `${HARI[d.getDay()]}, ${fmtDate(a.tgl_mulai)}${a.tgl_selesai && a.tgl_selesai !== a.tgl_mulai ? ` – ${fmtDate(a.tgl_selesai)}` : ""}`;
+  };
+  const lewat = (a) => a.batas_daftar && a.batas_daftar < new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  const RANK = { buka: 0, segera: 1, undangan: 2, tutup: 3, selesai: 4 };
+  const urutAgenda = () => [...(S.agenda || [])].sort((x, y) => (RANK[x.status] - RANK[y.status])
+    || ((x.tgl_mulai || "9999") .localeCompare(y.tgl_mulai || "9999")) || x.nama.localeCompare(y.nama));
+
+  // 5 langkah: Data lengkap → Diajukan → Diverifikasi → Lunas → Siap main, plus "langkah berikutnya"
+  function teamSteps(t) {
+    const { ps, docsOk, enough } = teamProgress(t);
+    const lengkap = enough && ps.length <= CFG.maxPemain && docsOk && !!t.surat_path && t.persetujuan_ortu && !!S.school.logo_path;
+    const aju = ["diajukan", "disetujui"].includes(t.status), ok = t.status === "disetujui", lunas = t.status_bayar === "lunas";
+    const done = [lengkap || aju || ok, aju || ok, ok, lunas, ok && lunas];
+    const kurang = [];
+    if (ps.length < CFG.minPemain) kurang.push(`${CFG.minPemain - ps.length} pemain lagi`);
+    const tdk = ps.filter((p) => !(p.foto_path && p.akta_path && p.raport_path && p.no_punggung)).length;
+    if (tdk) kurang.push(`dokumen ${tdk} pemain`);
+    if (!t.surat_path) kurang.push("surat sekolah"); if (!t.persetujuan_ortu) kurang.push("centang persetujuan orang tua");
+    if (!S.school.logo_path) kurang.push("logo sekolah");
+    let next, cls = "info";
+    if (t.status === "perlu_perbaikan") { next = `Panitia minta perbaikan: ${t.catatan_admin || "lihat catatan di pemain"}.`; cls = "bad"; }
+    else if (t.status === "draft") next = lengkap ? "Data lengkap. Tekan <b>Ajukan verifikasi</b> di halaman tim." : `Masih kurang: ${kurang.join(", ")}.`;
+    else if (t.status === "diajukan") next = "Data sedang diperiksa panitia.";
+    else if (t.status_bayar === "ditolak") { next = "Bukti bayar ditolak. Upload ulang bukti yang benar."; cls = "bad"; }
+    else if (t.status_bayar === "belum") next = "Disetujui! Tinggal transfer biaya & upload bukti bayar.";
+    else if (t.status_bayar === "menunggu_cek") next = "Bukti bayar sedang dicek panitia.";
+    else { next = "Siap main! ID card dicetak panitia, bawa saat registrasi."; cls = "ok"; }
+    const now = done.indexOf(false);
+    return { done, now, next, cls, bad: t.status === "perlu_perbaikan" || t.status_bayar === "ditolak" };
+  }
+  const progHtml = (t) => {
+    const st = teamSteps(t), L = ["Lengkap", "Diajukan", "Disetujui", "Lunas", "Siap main"];
+    return `<ol class="prog" aria-label="Status pendaftaran">${L.map((l, i) => `<li class="${st.done[i] ? "done" : i === st.now ? (st.bad ? "bad" : "now") : ""}">${l}</li>`).join("")}</ol>
+      <span class="next" style="color:var(--${st.cls === "bad" ? "bad" : st.cls === "ok" ? "ok" : "soft"})">${st.next}</span>`;
+  };
+
   function renderDash() {
     const sc = S.school;
     $("#who").innerHTML = `${esc(sc.nama)}<br><span style="color:#8ea0c4">${esc(S.user.email)}</span>`;
-    const cats = Object.keys(CFG.kategori);
-    const cards = cats.map((k) => {
-      const t = thisSeason().find((x) => x.kategori === k);
-      if (!t) return `<button class="team empty" type="button" data-new="${k}"><span class="k">${k}</span><span class="muted">Belum didaftarkan</span><span class="btn sm">+ Daftarkan tim ${k}</span></button>`;
-      const { ps } = teamProgress(t);
-      return `<button class="team" type="button" data-team="${t.id}"><div class="spread"><span class="k">${k}</span>${badge(TEAM_STATUS, t.status)}</div>
-        <span class="muted small">${esc(t.kompetisi)} ${esc(t.kota)} · ${ps.length} pemain</span>
-        <span>${badge(PAY_STATUS, t.status_bayar)}</span>
-        ${t.status === "perlu_perbaikan" ? `<span class="small" style="color:var(--bad)">Ada catatan dari panitia, buka untuk melihat.</span>` : ""}</button>`;
-    }).join("");
+    const mine = thisSeason().sort((x, y) => evName(x).localeCompare(evName(y)) || x.kategori.localeCompare(y.kategori));
+    const myTeams = mine.map((t) => `<button class="myt team" type="button" data-team="${t.id}" style="cursor:pointer">
+        <div class="spread"><h3>${esc(t.kategori)} · ${esc(evName(t))}</h3><span class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</span></div>
+        <span class="tiny">${agendaOf(t) ? tgl(agendaOf(t)) + " · " : ""}${teamProgress(t).ps.length} pemain</span>
+        ${progHtml(t)}</button>`).join("");
+    const evs = S.agenda === null ? `<p class="note info">Kalender event sedang disiapkan panitia.</p>`
+      : !S.agenda.length ? `<p class="muted">Belum ada event musim ${CFG.season}.</p>`
+      : `<div class="evs">${urutAgenda().map((a) => {
+        const st = a.status === "buka" && lewat(a) ? "tutup" : a.status;
+        const kat = a.kategori.map((k) => {
+          const t = mine.find((x) => x.agenda_id === a.id && x.kategori === k), n = terisi(a, k), penuh = a.kuota && n >= a.kuota;
+          const sisa = a.kuota ? (penuh ? `<span style="color:var(--bad)">Kuota penuh (${a.kuota} tim)</span>` : `Sisa ${a.kuota - n} dari ${a.kuota} slot`) : "Tanpa batas kuota";
+          const aksi = t ? `<button class="btn ghost sm" type="button" data-team="${t.id}">Tim kamu →</button>`
+            : st === "buka" && !penuh ? `<button class="btn gold sm" type="button" data-ikut="${a.id}|${k}">Ikut ${k}</button>` : "";
+          return `<div class="kr"><span><b>${k}</b><span class="tiny">${CFG.kategori[k] ? `Lahir ${CFG.kategori[k].lahirMin.slice(0, 4)}–${CFG.kategori[k].lahirMax.slice(0, 4)} · ` : ""}${sisa}</span></span>${aksi}</div>`;
+        }).join("");
+        return `<article class="ev ${st}${a.kompetisi === "Grand Champions" ? " gc" : ""}">
+          <div class="spread" style="align-items:flex-start"><h3>${esc(a.nama)}</h3><span class="st ${st}">${AG_ST[st]}</span></div>
+          <div class="meta"><span>📅 <b>${tgl(a)}</b></span><span>📍 ${a.venue ? esc(a.venue) : "Lokasi diumumkan kemudian"}</span>
+            ${a.batas_daftar && st === "buka" ? `<span>⏳ Daftar paling lambat <b>${fmtDate(a.batas_daftar)}</b></span>` : ""}
+            ${st === "buka" || a.biaya ? `<span>💳 ${esc(a.biaya || CFG.biayaPendaftaran || "Biaya diumumkan panitia")}</span>` : ""}
+            ${a.keterangan ? `<span>${esc(a.keterangan)}</span>` : ""}</div>
+          ${a.kategori.length ? `<div class="kat">${kat}</div>` : ""}
+          ${st === "segera" ? `<span class="tiny">Pendaftaran belum dibuka. Simpan dulu pemainmu di Pemain saya supaya nanti tinggal pilih.</span>` : ""}
+          ${st === "undangan" ? `<span class="tiny">Tidak perlu mendaftar: tim yang lolos dihubungi panitia.</span>` : ""}</article>`;
+      }).join("")}</div>`;
     const rek = CFG.rekening || {};
     const wa = waLink(`Halo panitia SFL, saya dari ${sc.nama} (akun ${S.user.email}). Saya mau bertanya soal pendaftaran SFL ${CFG.season}.`);
-    app.innerHTML = `${pnav("dash")}<div class="hero-mini"><h1>${esc(sc.nama)}</h1><p>${esc(CFG.kompetisi)} ${esc(sc.kota)} · SFL ${CFG.season}</p></div>
+    app.innerHTML = `${pnav("dash")}<div class="hero-mini"><h1>${esc(sc.nama)}</h1><p>Akun tim SFL · ${esc(sc.kota || "")} · Musim ${CFG.season}</p></div>
       <div class="card"><div class="spread" style="align-items:flex-start"><div><h2>Profil sekolah</h2>
           <p class="muted small" style="margin:2px 0 0">Logo dipakai di website, bagan, dan konten Instagram SFL. <b>Wajib</b> sebelum mengajukan verifikasi.</p>
           <p class="tiny" style="margin:4px 0 0">PNG/JPG maks 2 MB, sebaiknya PNG latar transparan berbentuk persegi.</p></div>
           <div class="row">${sc.logo_path ? `<img src="${logoUrl(sc.logo_path)}" alt="Logo ${esc(sc.nama)}" style="width:84px;height:84px;object-fit:contain;background:#f2f5fb;border:1px solid var(--line);border-radius:12px;padding:6px">`
             : `<span class="badge bad">Logo belum diupload</span>`}
             <label class="btn ${sc.logo_path ? "ghost sm" : "gold"}" style="display:inline-flex">${sc.logo_path ? "Ganti logo" : "Upload logo sekolah"}<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div></div></div>
-      <div class="card"><h2>Tim sekolahmu</h2><p class="muted small" style="margin:0">Satu tim per kategori umur. Klik tim untuk mengisi pemain dan dokumen.</p>
+      <div class="card"><h2>Tim saya · ${CFG.season}</h2>
+        ${mine.length ? `<div class="myts">${myTeams}</div>` : `<p class="muted small" style="margin:4px 0 0">Belum ada tim. Pilih event di <b>Kalender event</b> di bawah, lalu tekan “Ikut”.</p>`}
         ${libP().length || libO().length ? `<p class="note ok">✓ ${libP().length} pemain & ${libO().length} pelatih/official tersimpan di <a href="#pemain"><b>Pemain saya</b></a>. Di halaman tim, tekan <b>“Ambil dari Pemain saya”</b>, tidak perlu input ulang.</p>`
-          : `<p class="note info">Tips: simpan dulu semua pemain & pelatih di <a href="#pemain"><b>Pemain saya</b></a>. Setelah itu mendaftarkan tim tinggal pilih.</p>`}
-        <div class="teams">${cards}</div></div>
+          : `<p class="note info">Tips: simpan dulu semua pemain & pelatih di <a href="#pemain"><b>Pemain saya</b></a>. Setelah itu mendaftarkan tim tinggal pilih.</p>`}</div>
+      <div class="card" id="kalender"><h2>Kalender event SFL ${CFG.season}</h2>
+        <p class="muted small" style="margin:2px 0 0">Satu sekolah boleh ikut lebih dari satu event. Satu tim per kategori umur di tiap event.</p>${evs}</div>
       <div class="grid g2">
         <div class="card"><h3>Alur pendaftaran</h3><ol class="steps">
-          <li class="${sc.logo_path ? "done" : ""}"><i>${sc.logo_path ? "✓" : "0"}</i>Upload logo sekolah</li><li><i>1</i>Daftarkan tim per kategori</li><li><i>2</i>Isi data pemain + upload foto, akta, rapor</li>
+          <li class="${sc.logo_path ? "done" : ""}"><i>${sc.logo_path ? "✓" : "0"}</i>Upload logo sekolah</li><li><i>1</i>Pilih event & kategori di kalender, tekan “Ikut”</li><li><i>2</i>Isi pemain (ambil dari Pemain saya) + foto, akta, rapor</li>
           <li><i>3</i>Upload surat keterangan sekolah (ttd kepala sekolah & head coach)</li><li><i>4</i>Ajukan verifikasi ke panitia</li>
           <li><i>5</i>Transfer biaya & upload bukti bayar</li><li><i>6</i>Panitia menyetujui → ID card pemain dicetak</li></ol></div>
         <div class="card"><h3>Pembayaran</h3>
@@ -306,15 +397,17 @@
         sc.logo_path = path; toast("Logo sekolah tersimpan."); renderDash();
       } catch (x) { toast(errMsg(x), true); }
     };
-    $$("[data-team]").forEach((b) => b.onclick = () => go(`#tim/${b.dataset.team}`));
-    $$("[data-new]").forEach((b) => b.onclick = () => newTeam(b.dataset.new));
+    $$("[data-team]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); go(`#tim/${b.dataset.team}`); });
+    $$("[data-ikut]").forEach((b) => b.onclick = () => { const [id, k] = b.dataset.ikut.split("|"); newTeam(S.agenda.find((a) => a.id === id), k, b); });
   }
 
-  async function newTeam(kategori) {
-    if (!confirm(`Daftarkan tim ${kategori} untuk ${CFG.kompetisi} ${S.school.kota}?`)) return;
-    const { data, error } = await sb.from("teams").insert({ school_id: S.user.id, kategori, kota: S.school.kota, season: CFG.season }).select().single();
-    if (error) return toast(errMsg(error), true);
-    S.teams.push(data); toast(`Tim ${kategori} dibuat.`); go(`#tim/${data.id}`);
+  async function newTeam(a, kategori, btn) {
+    if (!confirm(`Daftarkan tim ${kategori} ${S.school.nama} ke ${a.nama}?\n${tgl(a)}`)) return;
+    btn.disabled = true;
+    const { data, error } = await sb.from("teams").insert({ school_id: S.user.id, agenda_id: a.id, kategori, kota: a.kota || S.school.kota || "-", season: a.season, kompetisi: a.kompetisi }).select().single();
+    btn.disabled = false;
+    if (error) return toast(/teams_agenda_kat_uq|duplicate/.test(error.message) ? `Sekolahmu sudah punya tim ${kategori} di event ini.` : errMsg(error), true);
+    S.teams.push(data); toast(`Tim ${kategori} untuk ${a.nama} dibuat. Lanjut isi pemain.`); go(`#tim/${data.id}`);
   }
 
   /* ---------------- TEAM PAGE ---------------- */
@@ -348,9 +441,10 @@
       disetujui: ["ok", "Tim sudah <b>disetujui</b>. ID card pemain akan dicetak panitia."]
     }[t.status];
 
-    app.innerHTML = `<div class="noprint"><button class="btn ghost sm" type="button" id="back">← Semua tim</button></div>
-      <div class="card"><div class="spread"><div><h1>Tim ${esc(t.kategori)}</h1><p class="muted" style="margin:2px 0 0">${esc(S.school.nama)} · ${esc(t.kompetisi)} ${esc(t.kota)}</p></div>
+    app.innerHTML = `<div class="noprint"><button class="btn ghost sm" type="button" id="back">← Tim saya & kalender</button></div>
+      <div class="card"><div class="spread"><div><h1>Tim ${esc(t.kategori)}</h1><p class="muted" style="margin:2px 0 0">${esc(S.school.nama)} · ${esc(evName(t))}${agendaOf(t) ? ` · ${tgl(agendaOf(t))}` : ""}</p></div>
         <div class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</div></div>
+        ${progHtml(t)}
         <p class="note ${statusNote[0]}">${statusNote[1]}</p></div>
 
       <div class="card"><h2>1. Data tim</h2>
@@ -395,7 +489,7 @@
           ${t.status === "draft" && t.status_bayar === "belum" ? `<button class="btn ghost sm" type="button" id="delTeam">Hapus tim</button>` : ""}</div>`}</div>
 
       <div class="card"><h2>6. Bukti pembayaran</h2>
-        ${CFG.biayaPendaftaran ? `<p style="margin:4px 0"><b>${esc(CFG.biayaPendaftaran)}</b>${CFG.rekening?.nomor ? ` · ${esc(CFG.rekening.bank)} ${esc(CFG.rekening.nomor)} a.n. ${esc(CFG.rekening.atasNama)}` : ""}</p>` : ""}
+        ${agendaOf(t)?.biaya || CFG.biayaPendaftaran ? `<p style="margin:4px 0"><b>${esc(agendaOf(t)?.biaya || CFG.biayaPendaftaran)}</b>${CFG.rekening?.nomor ? ` · ${esc(CFG.rekening.bank)} ${esc(CFG.rekening.nomor)} a.n. ${esc(CFG.rekening.atasNama)}` : ""}</p>` : ""}
         <div class="row" style="margin-top:8px">${badge(PAY_STATUS, t.status_bayar)} ${docLink(t.bukti_bayar_path, "Bukti transfer")}
           ${t.status_bayar === "lunas" ? "" : `<label class="btn ghost sm" style="display:inline-flex">${t.bukti_bayar_path ? "Ganti bukti" : "Upload bukti transfer"}<input type="file" id="bayarFile" accept="image/*,application/pdf" class="hide"></label>`}</div>
         ${t.status_bayar === "ditolak" ? `<p class="note bad">Bukti transfer ditolak panitia${t.catatan_admin ? `: ${esc(t.catatan_admin)}` : ""}. Upload ulang bukti yang benar.</p>` : ""}</div>`;

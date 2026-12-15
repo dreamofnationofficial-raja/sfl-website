@@ -119,3 +119,12 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - Halaman tim: "Ambil dari Pemain saya" (pemain di luar batas umur tidak bisa dipilih). Pemain/official baru di tim otomatis tersimpan ke Pemain saya; mengubah data di tim ikut memperbarui Pemain saya.
 - Admin: Pendaftaran → **Semua akun tim** (daftar akun, jumlah tersimpan, riwayat ikut) → detail berisi pemain & official dengan dokumen.
 - Database: `supabase/patch-pemain-saya.sql` (tabel `anggota` + kolom `anggota_id`, isi awal dari data pemain lama). Tidak mengubah status pemain.
+
+## Kalender event & status pendaftaran (15 Des 2026)
+- Akun tim: bagian **Kalender event SFL 2027** (Regional Jakarta/Bogor/Depok/Tangerang, GCS, Parent Cup, Grand Champions). Tiap event: tanggal, venue, batas daftar, biaya, sisa kuota per kategori, tombol "Ikut U-x". Satu sekolah boleh ikut beberapa event; satu tim per kategori per event.
+- **Tim saya**: garis 5 langkah (Lengkap → Diajukan → Disetujui → Lunas → Siap main) + kalimat "langkah berikutnya" (apa yang masih kurang).
+- Admin: Pendaftaran → **Kalender event**: tambah/ubah event, status (Segera dibuka / Pendaftaran dibuka / Ditutup / Khusus tim lolos / Selesai), kuota, jumlah terdaftar per kategori. Event yang sudah punya tim tidak bisa dihapus. Daftar tim punya kolom & filter Event.
+- Kuota dihitung dari tim yang sudah diajukan/disetujui (draft tidak). Dicek saat "Ikut" dan saat mengajukan verifikasi.
+- Semua event awal berstatus "Segera dibuka" (Grand Champions = undangan). Admin yang membuka pendaftaran.
+- Tab Pertandingan: calon tim diambil dari kompetisi yang sama (Grand Champions mengambil dari Regional Series).
+- Database: `supabase/patch-kalender.sql`.

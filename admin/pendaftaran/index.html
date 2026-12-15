@@ -72,7 +72,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
   async function load() {
     // hanya musim berjalan (data musim lalu tetap tersimpan untuk dipakai ulang sekolah)
     const [t, p, o] = await Promise.all([
-      sb.from("teams").select("*, schools(*)").eq("season", CFG.season).order("submitted_at", { ascending: true, nullsFirst: false }),
+      sb.from("teams").select("*, schools(*), agenda(nama)").eq("season", CFG.season).order("submitted_at", { ascending: true, nullsFirst: false }),
       sb.from("players").select("*, teams!inner(season)").eq("teams.season", CFG.season).order("created_at"),
       sb.from("officials").select("*, teams!inner(season)").eq("teams.season", CFG.season).order("created_at")
     ]);
@@ -88,11 +88,11 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     const T = S.teams;
     const k = (fn) => T.filter(fn).length;
     const list = T.filter((t) => (!f.kota || t.kota === f.kota) && (!f.kategori || t.kategori === f.kategori)
-      && (!f.status || t.status === f.status) && (!f.bayar || t.status_bayar === f.bayar)
+      && (!f.ev || (t.agenda_id || "") === f.ev) && (!f.status || t.status === f.status) && (!f.bayar || t.status_bayar === f.bayar)
       && (!f.q || (t.schools?.nama || "").toLowerCase().includes(f.q.toLowerCase())));
     const opt = (arr, v) => arr.map(([val, lab]) => `<option value="${esc(val)}" ${v === val ? "selected" : ""}>${esc(lab)}</option>`).join("");
     app.innerHTML = `<div class="spread"><h1>Pendaftaran SFL ${CFG.season}</h1>
-        <div class="row"><a class="btn ghost sm" href="#akun">Semua akun tim</a><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button><button class="btn gold sm" id="printAll" type="button">Cetak ID card (filter ini)</button></div></div>
+        <div class="row"><a class="btn sm" href="#event">Kalender event</a><a class="btn ghost sm" href="#akun">Semua akun tim</a><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button><button class="btn gold sm" id="printAll" type="button">Cetak ID card (filter ini)</button></div></div>
       <div class="kpis">
         <div class="kpi"><b>${new Set(T.map((t) => t.school_id)).size}</b><span>Sekolah</span></div>
         <div class="kpi"><b>${T.length}</b><span>Tim · ${S.players.length} pemain · ${S.officials.length} official</span></div>
@@ -102,17 +102,18 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       </div>
       <div class="filters">
         <input id="q" type="search" placeholder="Cari nama sekolah" value="${esc(f.q)}" aria-label="Cari sekolah">
+        <select data-f="ev" aria-label="Event"><option value="">Semua event</option>${opt([...new Map(T.filter((t) => t.agenda_id).map((t) => [t.agenda_id, t.agenda?.nama || "-"])).entries()], f.ev)}</select>
         <select data-f="kota" aria-label="Kota"><option value="">Semua kota</option>${opt(CFG.kota.map((x) => [x, x]), f.kota)}</select>
         <select data-f="kategori" aria-label="Kategori"><option value="">Semua kategori</option>${opt(Object.keys(CFG.kategori).map((x) => [x, x]), f.kategori)}</select>
         <select data-f="status" aria-label="Status"><option value="">Semua status</option>${opt(Object.entries(TEAM_STATUS).map(([a, b]) => [a, b[0]]), f.status)}</select>
         <select data-f="bayar" aria-label="Pembayaran"><option value="">Semua pembayaran</option>${opt(Object.entries(PAY_STATUS).map(([a, b]) => [a, b[0]]), f.bayar)}</select>
       </div>
       <div class="card" style="padding:0"><div class="tbl" style="margin:0"><table>
-        <thead><tr><th>Sekolah</th><th>Kategori</th><th>Kota</th><th>Pemain</th><th>Status</th><th>Bayar</th><th>Diajukan</th><th></th></tr></thead>
+        <thead><tr><th>Sekolah</th><th>Kategori</th><th>Event</th><th>Pemain</th><th>Status</th><th>Bayar</th><th>Diajukan</th><th></th></tr></thead>
         <tbody>${list.map((t) => {
           const ps = playersOf(t.id), bad = ps.filter((p) => ageIssue(p.tgl_lahir, t.kategori)).length;
           return `<tr><td><b>${esc(t.schools?.nama)}</b><br><span class="tiny">${esc(t.schools?.pic_nama)} · ${esc(t.schools?.pic_wa)}</span></td>
-            <td>${esc(t.kategori)}</td><td>${esc(t.kota)}</td>
+            <td>${esc(t.kategori)}</td><td>${esc(t.agenda?.nama || t.kompetisi + " " + t.kota)}</td>
             <td>${ps.length}${bad ? ` <span class="badge bad">⚠ ${bad} umur</span>` : ""}</td>
             <td>${badge(TEAM_STATUS, t.status)}</td><td>${badge(PAY_STATUS, t.status_bayar)}</td>
             <td class="tiny">${t.submitted_at ? fmtDate(t.submitted_at.slice(0, 10)) : "-"}</td>
@@ -122,6 +123,80 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     $$("[data-f]").forEach((s) => s.onchange = () => { S.f[s.dataset.f] = s.value; renderList(); });
     $("#csv").onclick = () => exportCsv(list);
     $("#printAll").onclick = () => printCards(list.flatMap((t) => playersOf(t.id).filter((p) => p.status === "disetujui")), list.flatMap((t) => officialsOf(t.id).filter((o) => o.status === "disetujui")));
+  }
+
+  /* ---------------- KALENDER EVENT (agenda) ---------------- */
+  const AG_ST = { segera: "Segera dibuka", buka: "Pendaftaran dibuka", tutup: "Ditutup", undangan: "Khusus tim lolos (undangan)", selesai: "Selesai" };
+  async function renderEvent() {
+    app.innerHTML = `<p class="muted">Memuat…</p>`;
+    const { data: ag, error } = await sb.from("agenda").select("*").eq("season", CFG.season).order("tgl_mulai", { nullsFirst: false });
+    if (error) { app.innerHTML = `<p><a href="#">← Pendaftaran</a></p><p class="note bad">Kalender event belum aktif di database (jalankan patch-kalender.sql). ${esc(errMsg(error))}</p>`; return; }
+    const { data: tm } = await sb.from("teams").select("agenda_id, kategori, status, status_bayar").eq("season", CFG.season);
+    const T = tm || [];
+    app.innerHTML = `<p><a href="#">← Pendaftaran</a></p><div class="spread"><h1>Kalender event ${CFG.season}</h1><button class="btn gold sm" type="button" id="evNew">+ Tambah event</button></div>
+      <p class="muted">Event yang tampil di akun tim sekolah. Ubah status ke <b>Pendaftaran dibuka</b> supaya sekolah bisa menekan “Ikut”. Kuota dihitung dari tim yang sudah diajukan/disetujui.</p>
+      <div class="card" style="padding:0"><div class="tbl" style="margin:0"><table>
+      <thead><tr><th>Event</th><th>Tanggal</th><th>Status</th><th>Terdaftar per kategori</th><th></th></tr></thead>
+      <tbody>${ag.map((a) => {
+        const per = a.kategori.map((k) => {
+          const x = T.filter((t) => t.agenda_id === a.id && t.kategori === k), isi = x.filter((t) => t.status !== "draft").length;
+          return `<b>${k}</b> ${isi}${a.kuota ? "/" + a.kuota : ""}${x.length - isi ? ` <span class="tiny">(+${x.length - isi} draft)</span>` : ""}`;
+        }).join(" · ") || `<span class="tiny">Info saja (tanpa pendaftaran tim)</span>`;
+        return `<tr><td><b>${esc(a.nama)}</b><br><span class="tiny">${esc(a.kompetisi)}${a.kota ? " · " + esc(a.kota) : ""}${a.venue ? " · " + esc(a.venue) : ""}</span></td>
+          <td>${a.tgl_mulai ? fmtDate(a.tgl_mulai) : "<span class='tiny'>belum ada</span>"}${a.batas_daftar ? `<br><span class="tiny">Batas daftar ${fmtDate(a.batas_daftar)}</span>` : ""}</td>
+          <td><select data-st="${a.id}" aria-label="Status ${esc(a.nama)}">${Object.entries(AG_ST).map(([v, l]) => `<option value="${v}" ${a.status === v ? "selected" : ""}>${l}</option>`).join("")}</select></td>
+          <td>${per}</td><td><div class="row"><button class="btn sm" type="button" data-ed="${a.id}">Ubah</button><a class="btn ghost sm" href="#" data-lihat="${a.id}">Tim</a></div></td></tr>`;
+      }).join("") || `<tr><td colspan="5" class="muted">Belum ada event.</td></tr>`}</tbody></table></div></div>`;
+    $("#evNew").onclick = () => evForm(null);
+    $$("[data-ed]").forEach((b) => b.onclick = () => evForm(ag.find((a) => a.id === b.dataset.ed)));
+    $$("[data-lihat]").forEach((b) => b.onclick = (e) => { e.preventDefault(); S.f = { ...S.f, ev: b.dataset.lihat }; location.hash = ""; });
+    $$("[data-st]").forEach((sel) => sel.onchange = async () => {
+      const { error } = await sb.from("agenda").update({ status: sel.value }).eq("id", sel.dataset.st);
+      if (error) return toast(errMsg(error), true);
+      toast(`Status diubah: ${AG_ST[sel.value]}.`);
+    });
+  }
+  function evForm(a) {
+    const d = document.createElement("dialog"); d.className = "dlg";
+    const K = Object.keys(CFG.kategori), KOMP = CFG.kompetisiEvent || ["Regional Series", "Gladiator Community Shield", "Parent Cup", "Grand Champions"];
+    d.innerHTML = `<form method="dialog" id="evF" style="display:grid;gap:10px;padding:18px 20px">
+      <div class="spread"><h2 style="margin:0">${a ? "Ubah event" : "Tambah event"}</h2><button class="btn ghost sm" type="button" data-x>Tutup</button></div>
+      <label>Nama event<input name="nama" required minlength="3" maxlength="80" value="${esc(a?.nama || "")}" placeholder="mis. Regional Series Jakarta"></label>
+      <div class="grid g2"><label>Kompetisi<select name="kompetisi">${KOMP.map((k) => `<option ${a?.kompetisi === k ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
+        <label>Kota (kosongkan bila bukan per kota)<select name="kota"><option value="">-</option>${CFG.kota.map((k) => `<option ${a?.kota === k ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
+        <label>Tanggal mulai<input name="tgl_mulai" type="date" value="${a?.tgl_mulai || ""}"></label>
+        <label>Tanggal selesai (opsional)<input name="tgl_selesai" type="date" value="${a?.tgl_selesai || ""}"></label>
+        <label>Venue<input name="venue" value="${esc(a?.venue || "")}" placeholder="Kosong = diumumkan kemudian"></label>
+        <label>Batas pendaftaran (opsional)<input name="batas_daftar" type="date" value="${a?.batas_daftar || ""}"></label>
+        <label>Kuota tim per kategori<input name="kuota" type="number" min="1" max="200" value="${a?.kuota ?? ""}" placeholder="Kosong = tanpa batas"></label>
+        <label>Status<select name="status">${Object.entries(AG_ST).map(([v, l]) => `<option value="${v}" ${(a?.status || "segera") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+      <fieldset style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"><legend class="tiny">Kategori yang dibuka (kosong = event info saja)</legend>
+        ${K.map((k) => `<label class="check" style="display:inline-flex;margin-right:14px"><input type="checkbox" name="kat" value="${k}" ${!a || a.kategori.includes(k) ? "checked" : ""}> ${k}</label>`).join("")}</fieldset>
+      <label>Biaya (opsional)<input name="biaya" value="${esc(a?.biaya || "")}" placeholder="${esc(CFG.biayaPendaftaran || "")}"></label>
+      <label>Keterangan (opsional)<input name="keterangan" value="${esc(a?.keterangan || "")}"></label>
+      <p class="note bad hide" id="evErr"></p>
+      <div class="row"><button class="btn gold" type="submit">Simpan</button>${a ? `<button class="btn ghost sm" type="button" data-del>Hapus event</button>` : ""}</div></form>`;
+    document.body.append(d); d.showModal();
+    const close = () => { d.close(); d.remove(); };
+    d.querySelector("[data-x]").onclick = close;
+    const err = (m) => { const e = d.querySelector("#evErr"); e.textContent = m; e.classList.remove("hide"); };
+    d.querySelector("#evF").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      const row = { season: CFG.season, nama: f.nama.value.trim(), kompetisi: f.kompetisi.value, kota: f.kota.value || null,
+        tgl_mulai: f.tgl_mulai.value || null, tgl_selesai: f.tgl_selesai.value || null, venue: f.venue.value.trim() || null,
+        batas_daftar: f.batas_daftar.value || null, kuota: f.kuota.value ? +f.kuota.value : null, status: f.status.value,
+        kategori: [...f.querySelectorAll("[name=kat]:checked")].map((x) => x.value), biaya: f.biaya.value.trim() || null, keterangan: f.keterangan.value.trim() || null };
+      const { error } = a ? await sb.from("agenda").update(row).eq("id", a.id) : await sb.from("agenda").insert(row);
+      if (error) return err(errMsg(error));
+      close(); toast("Event tersimpan."); renderEvent();
+    };
+    const del = d.querySelector("[data-del]");
+    if (del) del.onclick = async () => {
+      if (!confirm(`Hapus event ${a.nama}? Event yang sudah punya tim tidak bisa dihapus (ubah status ke Selesai/Ditutup).`)) return;
+      const { error } = await sb.from("agenda").delete().eq("id", a.id);
+      if (error) return err(/foreign key|violates/.test(error.message) ? "Event ini sudah punya tim terdaftar, jadi tidak bisa dihapus. Ubah statusnya saja." : errMsg(error));
+      close(); toast("Event dihapus."); renderEvent();
+    };
   }
 
   /* ---------------- AKUN TIM (data tersimpan tiap akun) ---------------- */
@@ -335,7 +410,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
   /* ---------------- ROUTER ---------------- */
   function route() {
     const m = location.hash.match(/^#tim\/(.+)$/), a = location.hash.match(/^#akun(?:\/(.+))?$/);
-    m ? renderTeam(m[1]) : a ? renderAkun(a[1]) : renderList(); window.scrollTo(0, 0);
+    m ? renderTeam(m[1]) : a ? renderAkun(a[1]) : location.hash === "#event" ? renderEvent() : renderList(); window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", () => S.user && route());
   $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };

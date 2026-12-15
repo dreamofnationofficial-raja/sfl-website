@@ -391,6 +391,8 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
     body.innerHTML = `<div class="loading" style="min-height:20vh">Memuat tim…</div>`;
     let q = sb.from("teams").select("id, kota, status, status_bayar, schools(nama)").eq("season", e.season).eq("kategori", e.kategori);
     if (e.kota) q = q.eq("kota", e.kota);
+    // tim dari event sejenis; Grand Champions memilih dari tim Regional Series (yang lolos)
+    q = e.kompetisi === "Grand Champions" ? q.in("kompetisi", ["Regional Series", "Grand Champions"]) : q.eq("kompetisi", e.kompetisi);
     const { data: cands, error } = await q;
     if (error) { body.innerHTML = `<p class="note bad">${esc(errMsg(error))}</p>`; return; }
     cands.sort((a, b) => String(a.schools?.nama).localeCompare(String(b.schools?.nama)));

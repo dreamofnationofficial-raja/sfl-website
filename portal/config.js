@@ -31,9 +31,13 @@ window.SFL_PORTAL = {
   // Kompetisi yang bisa dibuat di panel admin → Pertandingan. "kota: true" = per kota.
   kompetisiPertandingan: [
     { nama: "Regional Series", kota: true },
+    { nama: "Gladiator Community Shield", kota: false },
+    { nama: "Parent Cup", kota: false },
     { nama: "SFL Super Cup", kota: false },
     { nama: "Grand Champions", kota: false }
   ],
+  // Jenis event di Kalender event (akun tim)
+  kompetisiEvent: ["Regional Series", "Gladiator Community Shield", "Parent Cup", "Grand Champions"],
   // Nilai awal jadwal otomatis (bisa diubah per kompetisi). hari = 1 atau 2 hari; durasi = menit per laga termasuk jeda.
   jadwalDefault: { hari: 2, jam1: "07:30", jam2: "07:30", durasi: 25, lapangan: 2 }
 };
