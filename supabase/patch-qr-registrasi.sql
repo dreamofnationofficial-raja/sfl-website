@@ -161,6 +161,8 @@ begin
   select array_agg(e.kompetisi || coalesce(' ' || e.kota, '') || ' · ' || e.kategori order by e.kategori) into jadwal
     from public.event_teams et join public.events e on e.id = et.event_id
    where et.team_id = t.id and hari in (e.tgl_hari1, e.tgl_hari2);
+  -- hanya tim yang bertanding di event hari ini (mis. tim yang tidak lolos Grand Champions ditolak)
+  if jadwal is null then alasan := array_append(alasan, 'Timnya tidak bertanding di event hari ini'); end if;
   select min(created_at) into prev from public.checkins
    where tanggal = hari and (player_id = pl.id or official_id = ofc.id);
   if p_catat and prev is null and cardinality(alasan) = 0 then

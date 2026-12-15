@@ -59,11 +59,12 @@ Mengunduh data pemain sesuai filter, untuk arsip atau kebutuhan panitia.
 
 ## 3. Tab Registrasi (meja registrasi di venue)
 Dipakai di pintu masuk venue. Semua pemain dan official wajib scan ID card di sini sebelum masuk.
+0. **Wajib sebelum hari H:** di tab **Pertandingan**, kompetisi hari itu sudah punya **tanggal** dan **tim peserta**. Kartu hanya VALID untuk tim yang bertanding di event hari itu. Bagian atas tab Registrasi menampilkan event hari ini; kalau muncul kotak merah "Belum ada kompetisi bertanggal hari ini", semua kartu akan ditolak.
 1. Buka tab **Registrasi** di HP panitia, tekan **Mulai scan**, izinkan kamera.
 2. Arahkan kamera ke QR di ID card. Hasil langsung muncul dengan warna besar:
    - **Hijau, VALID**: boleh masuk. Kehadiran tercatat otomatis beserta jamnya.
    - **Oranye, SUDAH MASUK**: kartu ini sudah dipakai masuk hari ini (jamnya ditampilkan). Pastikan orangnya sama.
-   - **Merah, TIDAK VALID**: jangan izinkan masuk. Alasannya tertulis, misalnya belum diverifikasi, tim belum lunas, atau kartu musim lalu.
+   - **Merah, TIDAK VALID**: jangan izinkan masuk. Alasannya tertulis, misalnya belum diverifikasi, tim belum lunas, kartu musim lalu, atau **timnya tidak bertanding di event hari ini** (contoh: tim yang tidak lolos ke Grand Champions).
    - **Merah, TIDAK DIKENAL**: QR bukan dari SFL.
 3. **Cocokkan wajah orangnya dengan foto di layar HP**, bukan foto di kartu. Foto di layar diambil langsung dari database, jadi tidak bisa dipalsukan.
 4. Kamera bermasalah atau QR rusak? Ketik **No. ID** di kolom bawah kamera (contoh `SFL27-U10-0007`), lalu **Cek**.

@@ -101,3 +101,5 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **Tab Registrasi** + halaman **/cek/**. Validitas: orang disetujui + tim disetujui + lunas + kartu musim berjalan. Check-in sekali per orang per hari (tanggal WIB).
 - **Kebijakan privasi** diubah: data pemain disimpan lintas musim, bisa diminta dihapus, dihapus bila sekolah absen 2 musim berturut-turut (usulan, minta konfirmasi pemilik).
 - Uji: Postgres + PostgREST lokal dengan skema asli, alur portal → admin → cetak → scan kamera (video palsu berisi kartu) → /cek. Bug yang ketemu & diperbaiki: `text[] || 'teks'` di `sfl_scan` (pakai `array_append`).
+
+- **15 Des 2026:** `sfl_scan` kini menolak kartu bila tim tidak ada di `event_teams` event bertanggal hari ini (`supabase/patch-scan-event.sql`, sudah digabung ke `schema.sql`). Alasan: pemain Regional yang timnya tidak lolos tidak boleh masuk Grand Champions. Tab Registrasi menampilkan event hari ini dan hanya menghitung kehadiran tim yang bertanding.
