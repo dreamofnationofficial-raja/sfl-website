@@ -136,7 +136,7 @@ if (window.top === window.self) location.replace("/admin/#registrasi"); else doc
     const el = $("#res");
     if (!r.found) {
       beep(false);
-      el.innerHTML = `<div class="res bad"><div class="ph"></div><div><div class="st">✗ TIDAK DIKENAL</div><p>QR/kode <b>${esc(String(kode).slice(0, 40))}</b> tidak terdaftar di SFL. Jangan izinkan masuk, hubungi koordinator.</p></div></div>`;
+      el.innerHTML = `<div class="res bad"><div class="ph"></div><div><div class="st">✗ TIDAK DIKENAL</div><p>QR/kode <b>${esc(String(kode).slice(0, 40))}</b> tidak terdaftar di SFL, atau kartu lama yang QR-nya sudah diganti panitia. Jangan izinkan masuk, hubungi koordinator.</p></div></div>`;
       return;
     }
     const dup = r.valid && r.sudah_masuk;

@@ -167,7 +167,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
               ${ai ? `<br><span class="small" style="color:var(--bad);font-weight:700">⚠ ${esc(ai)}</span>` : ""}
               ${p.catatan_admin ? `<br><span class="small" style="color:var(--bad)">Catatan: ${esc(p.catatan_admin)}</span>` : ""}</div>
               <div class="row">${p.status === "disetujui"
-                ? `<span class="done-ok">✓ Sudah disetujui</span><button class="btn ghost sm" data-undo="${p.id}" type="button">Batalkan</button>`
+                ? `<span class="done-ok">✓ Sudah disetujui</span><button class="btn ghost sm" data-undo="${p.id}" type="button">Batalkan</button><button class="btn ghost sm" data-reqr="p:${p.id}" type="button" title="Kartu hilang / difotokopi: QR lama dimatikan">Ganti QR</button>`
                 : p.status === "ditolak"
                 ? `<span class="done-bad">✗ Ditolak</span><button class="btn ghost sm" data-ok="${p.id}" type="button">Setujui ulang</button>`
                 : `<button class="btn green sm" data-ok="${p.id}" type="button">Setujui</button><button class="btn red sm" data-no="${p.id}" type="button">Tolak</button>`}</div></div>
@@ -180,7 +180,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
             <br><span class="small">${esc(PERAN[o.peran] || o.peran)}${o.wa ? ` · <a href="${wa(o.wa)}" target="_blank" rel="noopener">${esc(o.wa)}</a>` : ""}</span>
             ${o.catatan_admin ? `<br><span class="small" style="color:var(--bad)">Catatan: ${esc(o.catatan_admin)}</span>` : ""}</div></div>
           <div class="row">${o.status === "disetujui"
-            ? `<span class="done-ok">✓ Disetujui</span><button class="btn ghost sm" data-oundo="${o.id}" type="button">Batalkan</button>`
+            ? `<span class="done-ok">✓ Disetujui</span><button class="btn ghost sm" data-oundo="${o.id}" type="button">Batalkan</button><button class="btn ghost sm" data-reqr="o:${o.id}" type="button" title="Kartu hilang / difotokopi: QR lama dimatikan">Ganti QR</button>`
             : o.status === "ditolak" ? `<span class="done-bad">✗ Ditolak</span><button class="btn ghost sm" data-ook="${o.id}" type="button">Setujui ulang</button>`
             : `<button class="btn green sm" data-ook="${o.id}" type="button">Setujui</button><button class="btn red sm" data-ono="${o.id}" type="button">Tolak</button>`}</div></div></div>`).join("") || `<p class="muted small">Sekolah tidak mengisi official.</p>`}</div>`;
 
@@ -199,6 +199,16 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       const note = prompt(`Alasan menolak ${p.nama} (akan dilihat sekolah):`, "Dokumen tidak terbaca / tidak sesuai");
       if (note === null) return;
       upd("players", { id: p.id }, { status: "ditolak", catatan_admin: note.trim() || null }, `${p.nama} ditolak.`);
+    });
+    // Kartu hilang / difotokopi: buat QR baru. QR lama (dan semua fotokopinya) langsung ditolak saat discan.
+    $$("[data-reqr]").forEach((b) => b.onclick = async () => {
+      const [k, id] = b.dataset.reqr.split(":"), x = (k === "p" ? ps : ofs).find((y) => y.id === id);
+      if (!confirm(`Ganti QR kartu ${x.nama}?\n\nKartu lama (dan fotokopinya) langsung TIDAK BISA dipakai lagi. Setelah ini kartu baru dicetak.`)) return;
+      const tok = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, "0")).join("");
+      const { data, error } = await sb.from(k === "p" ? "players" : "officials").update({ qr_token: tok }).eq("id", id).select().single();
+      if (error) return toast(errMsg(error), true);
+      Object.assign(x, data); toast(`QR ${x.nama} sudah diganti. Kartu lama tidak berlaku.`);
+      if (confirm(`Cetak kartu baru ${x.nama} sekarang?`)) printCards(k === "p" ? [x] : [], k === "o" ? [x] : []);
     });
     $$("[data-undo]").forEach((b) => b.onclick = () => {
       const p = ps.find((x) => x.id === b.dataset.undo);

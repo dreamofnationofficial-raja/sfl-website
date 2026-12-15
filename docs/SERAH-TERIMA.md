@@ -103,3 +103,4 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - Uji: Postgres + PostgREST lokal dengan skema asli, alur portal → admin → cetak → scan kamera (video palsu berisi kartu) → /cek. Bug yang ketemu & diperbaiki: `text[] || 'teks'` di `sfl_scan` (pakai `array_append`).
 
 - **15 Des 2026:** `sfl_scan` kini menolak kartu bila tim tidak ada di `event_teams` event bertanggal hari ini (`supabase/patch-scan-event.sql`, sudah digabung ke `schema.sql`). Alasan: pemain Regional yang timnya tidak lolos tidak boleh masuk Grand Champions. Tab Registrasi menampilkan event hari ini dan hanya menghitung kehadiran tim yang bertanding.
+- **Ganti QR** (admin Pendaftaran, pemain/official disetujui): set `qr_token` acak baru dari browser admin; QR lama tidak ditemukan lagi oleh `sfl_scan`. `kode_id` tetap.

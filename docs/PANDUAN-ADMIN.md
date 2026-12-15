@@ -51,6 +51,7 @@ Pemain yang **diambil dari musim lalu** muncul seperti pemain biasa dengan statu
 - Isi kartu: foto, nama, sekolah, kategori, nomor ID, tanggal lahir/nomor punggung (pemain) atau peran (official), dan **QR code** di pojok kanan bawah.
 - Hanya pemain/official yang sudah **disetujui** yang dicetak. Cetak di kertas tebal, sebaiknya dilaminasi.
 - QR hanya berisi kode acak. Kalau orang luar memindainya, yang muncul cuma tulisan "Khusus panitia SFL".
+- **Kartu hilang atau ketahuan difotokopi:** buka tim → di pemain/official itu klik **Ganti QR** → konfirmasi → cetak kartu baru. QR lama dan semua fotokopinya langsung ditolak saat discan ("TIDAK DIKENAL"). Nomor ID tidak berubah.
 
 ### Export CSV pemain
 Mengunduh data pemain sesuai filter, untuk arsip atau kebutuhan panitia.

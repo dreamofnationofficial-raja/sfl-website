@@ -47,7 +47,7 @@ body{background:radial-gradient(60% 50% at 50% 0%,rgba(212,255,26,.18),transpare
   async function cek(catat) {
     const { data: r, error } = await sb.rpc("sfl_scan", { p_kode: token, p_catat: catat, p_season: CFG.season });
     if (error) throw error;
-    if (!r.found) { app.innerHTML = `<div class="res bad"><div class="st">✗ TIDAK DIKENAL</div><p>QR ini tidak terdaftar di SFL.</p></div>`; return; }
+    if (!r.found) { app.innerHTML = `<div class="res bad"><div class="st">✗ TIDAK DIKENAL</div><p>QR ini tidak terdaftar di SFL, atau kartu lama yang QR-nya sudah diganti panitia.</p></div>`; return; }
     const dup = r.valid && r.sudah_masuk, cls = !r.valid ? "bad" : dup ? "dup" : "ok";
     const jam = (t) => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
     const foto = r.foto_path ? await signed(r.foto_path) : null;
