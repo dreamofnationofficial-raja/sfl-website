@@ -492,7 +492,7 @@
     const os = S.officials.filter((o) => o.team_id === t.id && o.status === "disetujui" && o.kode_id);
     const url = await signedMany([...os, ...ps].map((p) => p.foto_path));
     return [...os.map((o) => ({ ...o, _of: 1 })), ...ps].map((p) => ({ nama: p.nama, sekolah: S.school.nama, kategori: t.kategori, event: evName(t), season: t.season,
-      foto: url(p.foto_path), peran: p._of ? p.peran : null, no: p.no_punggung, kode: p.kode_id, qr: p.qr_token }));
+      foto: url(p.foto_path), logo: logoUrl(S.school.logo_path), peran: p._of ? p.peran : null, no: p.no_punggung, kode: p.kode_id, qr: p.qr_token }));
   }
 
   /* ---------------- TEAM PAGE ---------------- */
