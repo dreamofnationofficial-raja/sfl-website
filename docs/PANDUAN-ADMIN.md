@@ -2,7 +2,7 @@
 
 Untuk panitia SFL. Semua dikerjakan di **sfliga.com/admin**, bisa dari laptop atau HP. Login sekali, lalu pilih salah satu tab di bagian atas.
 
-Alur satu musim: **Daftar Tunggu** (sekolah tertarik) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar, cetak ID card) → **Registrasi** (scan ID card di pintu masuk venue) → **Pertandingan** (hari H).
+Alur satu musim: **Daftar Tunggu** (sekolah tertarik) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar; sekolah mencetak ID card sendiri) → **Registrasi** (scan ID card di pintu masuk venue) → **Pertandingan** (hari H).
 
 Semua langkah di panduan ini sudah diuji dari awal sampai akhir dengan data percobaan (13 Desember 2026).
 
@@ -45,13 +45,11 @@ Sekolah mendaftar lewat **sfliga.com/portal**: membuat akun, mengisi tim per kat
 
 Pemain yang **diambil dari musim lalu** muncul seperti pemain biasa dengan status "menunggu". Tetap periksa ulang foto dan rapor, karena bisa saja sudah tidak terbaru.
 
-### Cetak ID card
-- **Cetak ID card tim ini** (di halaman tim) atau **Cetak ID card (filter ini)** (di daftar, untuk banyak tim sekaligus).
-- Ukuran kartu ATM, urut per sekolah: official dulu (kartu **hijau lime**), lalu pemain menurut nomor punggung (kartu **biru**).
-- Isi kartu: foto, nama, sekolah, kategori, nomor ID, tanggal lahir/nomor punggung (pemain) atau peran (official), dan **QR code** di pojok kanan bawah.
-- Hanya pemain/official yang sudah **disetujui** yang dicetak. Cetak di kertas tebal, sebaiknya dilaminasi.
+### ID card
+- Panitia tidak mencetak ID card. Begitu pemain/official disetujui, sekolah bisa mengunduh & mencetak kartunya sendiri dari Akun Tim (desain depan-belakang, QR di sisi belakang).
+- Hanya pemain/official yang sudah **disetujui** yang mendapat kartu. Kartu dicetak sekolah sendiri dari Akun Tim (panitia tidak mencetak).
 - QR hanya berisi kode acak. Kalau orang luar memindainya, yang muncul cuma tulisan "Khusus panitia SFL".
-- **Kartu hilang atau ketahuan difotokopi:** buka tim → di pemain/official itu klik **Ganti QR** → konfirmasi → cetak kartu baru. QR lama dan semua fotokopinya langsung ditolak saat discan ("TIDAK DIKENAL"). Nomor ID tidak berubah.
+- **Kartu hilang atau ketahuan difotokopi:** buka tim → di pemain/official itu klik **Ganti QR** → konfirmasi → minta sekolah unduh & cetak ulang kartunya dari Akun Tim. QR lama dan semua fotokopinya langsung ditolak saat discan ("TIDAK DIKENAL"). Nomor ID tidak berubah.
 
 ### Export CSV pemain
 Mengunduh data pemain sesuai filter, untuk arsip atau kebutuhan panitia.
@@ -183,8 +181,8 @@ Tab **Pendaftaran** → **Kalender event**.
 4. Setelah pendaftaran selesai, ganti status ke **Ditutup**; setelah event, **Selesai**. Grand Champions memakai status **Khusus tim lolos** (sekolah tidak mendaftar sendiri).
 5. Tombol **Tim** membuka daftar tim untuk event itu.
 
-## Cetak ID card fisik
-- Desain baru: depan (foto, nama, sekolah, kategori, event, nomor punggung) dan belakang (QR untuk scan). Pemain biru, pelatih/asisten lime.
-- Di jendela cetak: kertas A4, skala **100%** (jangan "fit to page"), cetak **bolak-balik, balik di sisi panjang** (long edge). Kalau printer tidak bisa bolak-balik: cetak halaman depan dulu, masukkan lagi kertasnya, lalu cetak halaman belakang.
-- Satu lembar A4 = 9 kartu. Gunting mengikuti garis putus-putus, pakai kertas tebal/art carton, lalu laminasi supaya QR tetap mudah discan.
-- Sekolah juga bisa mengunduh/cetak kartunya sendiri dari Akun Tim setelah tim disetujui.
+## ID card fisik (dicetak sekolah, bukan panitia)
+- Panitia **tidak** mencetak ID card. Sekolah mengunduh/mencetak sendiri dari Akun Tim → halaman tim → "7. ID card", setelah tim disetujui.
+- Kartu berlaku **seluruh musim** untuk semua event yang diikuti tim, jadi tidak mencantumkan nama event.
+- Desain diatur di `portal/config.js` → `idcardDesain`: "lanskap" (mendatar seperti KTP, 8 kartu per A4) atau "potret" (tegak, 9 kartu per A4).
+- Kartu hilang/difotokopi: panitia klik **Ganti QR**, lalu minta sekolah mengunduh & mencetak ulang kartunya.

@@ -59,8 +59,8 @@
 .kl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.kl th,.kl td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center}
 .kl th:nth-child(2),.kl td:nth-child(2){text-align:left}.kl tr.me td{background:#f3ffc4;font-weight:800}
 .kl-wrap{overflow-x:auto}
-.cardprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0;zoom:1.6}
-@media(max-width:600px){.cardprev{zoom:1.15}.mt{grid-template-columns:52px minmax(0,1fr) auto}}
+.cardprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0;zoom:1.6}.cardprev.ls{zoom:1.25}
+@media(max-width:600px){.cardprev{zoom:1.15}.cardprev.ls{zoom:1}.mt{grid-template-columns:52px minmax(0,1fr) auto}}
 @media(max-width:480px){.prog{gap:3px}.prog li{font-size:10.5px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -580,8 +580,8 @@
         ${t.status_bayar === "ditolak" ? `<p class="note bad">Bukti transfer ditolak panitia${t.catatan_admin ? `: ${esc(t.catatan_admin)}` : ""}. Upload ulang bukti yang benar.</p>` : ""}</div>
       <div class="card" id="idcardBox"><h2>7. ID card</h2>
         ${t.status === "disetujui" && [...ps, ...ofs].some((x) => x.status === "disetujui" && x.kode_id)
-          ? `<p class="muted small" style="margin:2px 0 0">Kartu wajib dipakai pemain & official di venue dan discan di meja registrasi. Ukuran standar ID card 54 × 85,6 mm (depan & belakang).</p>
-             <div class="cardprev" id="cardPrev"></div>
+          ? `<p class="muted small" style="margin:2px 0 0">Kartu wajib dipakai pemain & official di venue dan discan di meja registrasi. Ukuran standar ID card ${window.SFLCARD.desain() === "potret" ? "54 × 85,6" : "85,6 × 54"} mm (depan & belakang). Kartu berlaku <b>seluruh musim</b> untuk semua event yang diikuti tim, jadi cukup dicetak sekali.</p>
+             <div class="cardprev ${window.SFLCARD.desain() === "potret" ? "" : "ls"}" id="cardPrev"></div>
              <div class="row"><button class="btn gold" type="button" id="printCards">Unduh / cetak ID card (${[...ps, ...ofs].filter((x) => x.status === "disetujui" && x.kode_id).length} kartu)</button></div>
              <p class="tiny" style="margin-top:8px">Di jendela cetak pilih <b>Simpan sebagai PDF</b> untuk mengunduh, atau langsung cetak. Cetak <b>bolak-balik, balik di sisi panjang</b>, skala 100% (jangan “fit to page”). Gunakan kertas tebal/art carton lalu laminasi supaya QR mudah discan.</p>`
           : `<p class="muted small" style="margin:2px 0 0">ID card bisa diunduh di sini setelah tim <b>disetujui</b> panitia. Hanya pemain & official yang disetujui yang mendapat kartu.</p>`}</div>`;
@@ -589,7 +589,7 @@
     $("#back").onclick = () => go("#");
     if ($("#printCards")) {
       cardItems(t).then((it) => { if (it[0] && $("#cardPrev")) $("#cardPrev").innerHTML = (window.SFLCARD.css(), window.SFLCARD.front(it.find((x) => !x.peran) || it[0]) + window.SFLCARD.back(it.find((x) => !x.peran) || it[0])); });
-      $("#printCards").onclick = async () => { toast("Menyiapkan ID card…"); await window.SFLCARD.print(await cardItems(t), null, `${S.school.nama} · ${t.kategori} · ${evName(t)}`); };
+      $("#printCards").onclick = async () => { toast("Menyiapkan ID card…"); await window.SFLCARD.print(await cardItems(t), null, `${S.school.nama} · ${t.kategori} · SFL ${t.season}`); };
     }
     $("#toLogo") && ($("#toLogo").onclick = (e) => { e.preventDefault(); go("#"); });
     const fTeam = $("#fTeam");

@@ -8,6 +8,8 @@ window.SFL_PORTAL = {
   supabaseAnonKey: "sb_publishable_Ec-_IoAdGQuc4M0nq3erxA_L2opEfuh",
 
   season: 2027,
+  // Desain ID card: "lanskap" (mendatar seperti KTP) atau "potret" (tegak). Kartu berlaku satu musim.
+  idcardDesain: "lanskap",
   kompetisi: "Regional Series",
   kota: ["Jakarta", "Bogor", "Depok", "Tangerang"],
 

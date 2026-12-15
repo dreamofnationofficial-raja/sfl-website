@@ -13,15 +13,11 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/portal/portal.css">
 <style>
-/* ID card ukuran kartu ATM (85,6 × 54 mm) — QR di pojok kanan bawah untuk registrasi di venue */
-#print{display:none}
-@media print{@page{size:A4;margin:8mm} body>*:not(#print){display:none!important} #print{display:block!important} .idgrid{padding:0;gap:5mm}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
 <script src="/portal/vendor/qrcode.min.js"></script>
 <script src="/portal/lib.js"></script>
-<script src="/portal/idcard.js"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -30,7 +26,6 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
   <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
 </div></header>
 <main id="app"><div class="loading">Memuat…</div></main>
-<div id="print"></div>
 
 <script>
 (() => {
@@ -74,7 +69,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       && (!f.q || (t.schools?.nama || "").toLowerCase().includes(f.q.toLowerCase())));
     const opt = (arr, v) => arr.map(([val, lab]) => `<option value="${esc(val)}" ${v === val ? "selected" : ""}>${esc(lab)}</option>`).join("");
     app.innerHTML = `<div class="spread"><h1>Pendaftaran SFL ${CFG.season}</h1>
-        <div class="row"><a class="btn sm" href="#event">Kalender event</a><a class="btn ghost sm" href="#akun">Semua akun tim</a><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button><button class="btn gold sm" id="printAll" type="button">Cetak ID card (filter ini)</button></div></div>
+        <div class="row"><a class="btn sm" href="#event">Kalender event</a><a class="btn ghost sm" href="#akun">Semua akun tim</a><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button></div></div>
       <div class="kpis">
         <div class="kpi"><b>${new Set(T.map((t) => t.school_id)).size}</b><span>Sekolah</span></div>
         <div class="kpi"><b>${T.length}</b><span>Tim · ${S.players.length} pemain · ${S.officials.length} official</span></div>
@@ -104,7 +99,6 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     $("#q").oninput = (e) => { S.f.q = e.target.value; clearTimeout(S.qt); S.qt = setTimeout(() => { renderList(); const q = $("#q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); };
     $$("[data-f]").forEach((s) => s.onchange = () => { S.f[s.dataset.f] = s.value; renderList(); });
     $("#csv").onclick = () => exportCsv(list);
-    $("#printAll").onclick = () => printCards(list.flatMap((t) => playersOf(t.id).filter((p) => p.status === "disetujui")), list.flatMap((t) => officialsOf(t.id).filter((o) => o.status === "disetujui")));
   }
 
   /* ---------------- KALENDER EVENT (agenda) ---------------- */
@@ -254,7 +248,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
           ${t.status === "disetujui" ? `<span class="done-ok">✓ Tim sudah disetujui</span>` : `<button class="btn green" id="approve" type="button">Setujui tim</button>`}
           <button class="btn ${t.status === "disetujui" ? "ghost sm" : "red"}" id="revise" type="button">Minta perbaikan</button>
           ${t.status !== "draft" ? `<button class="btn ghost sm" id="toDraft" type="button">Buka kunci (kembali ke draft)</button>` : ""}
-          <button class="btn ghost sm" id="printTeam" type="button">Cetak ID card tim ini</button></div></div>
+</div></div>
 
       <div class="grid g2">
         <div class="card"><h3>Surat keterangan sekolah</h3><div class="preview" style="grid-template-columns:minmax(0,1fr);max-width:220px;margin-top:8px">${fig(t.surat_path, "Surat")}</div></div>
@@ -280,7 +274,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
                 : `<button class="btn green sm" data-ok="${p.id}" type="button">Setujui</button><button class="btn red sm" data-no="${p.id}" type="button">Tolak</button>`}</div></div>
             <div class="preview" style="margin-top:10px;max-width:520px">${fig(p.foto_path, "Foto")}${fig(p.akta_path, "Akta")}${fig(p.raport_path, "Rapor")}</div></div>`; }).join("") || `<p class="muted">Belum ada pemain.</p>`}</div>
 
-      <div class="card"><h2>Official tim (${ofs.length})</h2><p class="tiny" style="margin:2px 0 0">Opsional. Hanya official yang diisi sekolah & disetujui yang dicetak ID card-nya.</p>
+      <div class="card"><h2>Official tim (${ofs.length})</h2><p class="tiny" style="margin:2px 0 0">Opsional. Hanya official yang diisi sekolah & disetujui yang mendapat ID card-nya.</p>
         ${ofs.map((o, i) => `<div style="border-top:1px solid var(--line);padding:14px 0;margin-top:${i ? 0 : 10}px"><div class="spread">
           <div class="row" style="align-items:flex-start"><div class="preview" style="grid-template-columns:minmax(0,1fr);width:110px">${fig(o.foto_path, "Foto")}</div>
             <div><b>${esc(o.nama)}</b> ${badge(PLAYER_STATUS, o.status)} ${o.kode_id ? `<span class="badge info">${esc(o.kode_id)}</span>` : ""}
@@ -310,12 +304,11 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     // Kartu hilang / difotokopi: buat QR baru. QR lama (dan semua fotokopinya) langsung ditolak saat discan.
     $$("[data-reqr]").forEach((b) => b.onclick = async () => {
       const [k, id] = b.dataset.reqr.split(":"), x = (k === "p" ? ps : ofs).find((y) => y.id === id);
-      if (!confirm(`Ganti QR kartu ${x.nama}?\n\nKartu lama (dan fotokopinya) langsung TIDAK BISA dipakai lagi. Setelah ini kartu baru dicetak.`)) return;
+      if (!confirm(`Ganti QR kartu ${x.nama}?\n\nKartu lama (dan fotokopinya) langsung TIDAK BISA dipakai lagi. Sekolah lalu mengunduh & mencetak ulang kartunya dari Akun Tim.`)) return;
       const tok = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, "0")).join("");
       const { data, error } = await sb.from(k === "p" ? "players" : "officials").update({ qr_token: tok }).eq("id", id).select().single();
       if (error) return toast(errMsg(error), true);
-      Object.assign(x, data); toast(`QR ${x.nama} sudah diganti. Kartu lama tidak berlaku.`);
-      if (confirm(`Cetak kartu baru ${x.nama} sekarang?`)) printCards(k === "p" ? [x] : [], k === "o" ? [x] : []);
+      Object.assign(x, data); toast(`QR ${x.nama} sudah diganti. Kartu lama tidak berlaku — minta sekolah unduh & cetak ulang kartunya dari Akun Tim.`);
     });
     $$("[data-undo]").forEach((b) => b.onclick = () => {
       const p = ps.find((x) => x.id === b.dataset.undo);
@@ -354,7 +347,6 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       if (note === null) return;
       upd("teams", { id: t.id }, { status_bayar: "ditolak", catatan_admin: note.trim() || t.catatan_admin }, "Bukti bayar ditolak.");
     });
-    $("#printTeam").onclick = () => printCards(ps.filter((p) => p.status === "disetujui"), ofs.filter((o) => o.status === "disetujui"));
   }
 
   /* ---------------- EXPORT & ID CARD ---------------- */
@@ -367,21 +359,6 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = `sfl-${CFG.season}-pemain-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }
-
-  async function printCards(players, officials = []) {
-    if (!players.length && !officials.length) return toast("Belum ada pemain/official berstatus disetujui untuk dicetak.", true);
-    toast("Menyiapkan ID card…");
-    const url = await signedMany([...players, ...officials].map((p) => p.foto_path));
-    const team = (p) => S.teams.find((t) => t.id === p.team_id) || {};
-    const sch = (p) => team(p).schools?.nama || "";
-    // urut per sekolah & kategori: official dulu, lalu pemain menurut nomor punggung (memudahkan membagikan kartu)
-    const all = [...officials.map((o) => ({ ...o, _of: 1 })), ...players].sort((a, b) => sch(a).localeCompare(sch(b))
-      || (team(a).kategori || "").localeCompare(team(b).kategori || "") || (b._of || 0) - (a._of || 0) || (a.no_punggung ?? 999) - (b.no_punggung ?? 999));
-    const items = all.map((p) => { const t = team(p);
-      return { nama: p.nama, sekolah: sch(p), kategori: t.kategori, event: t.agenda?.nama || `${t.kompetisi || ""} ${t.kota || ""}`.trim(), season: t.season || CFG.season,
-        foto: url(p.foto_path), peran: p._of ? p.peran : null, no: p.no_punggung, kode: p.kode_id, qr: p.qr_token }; });
-    await window.SFLCARD.print(items, $("#print"), `ID card ${items.length} kartu`);
   }
 
   /* ---------------- ROUTER ---------------- */
