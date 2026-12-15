@@ -92,7 +92,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       && (!f.q || (t.schools?.nama || "").toLowerCase().includes(f.q.toLowerCase())));
     const opt = (arr, v) => arr.map(([val, lab]) => `<option value="${esc(val)}" ${v === val ? "selected" : ""}>${esc(lab)}</option>`).join("");
     app.innerHTML = `<div class="spread"><h1>Pendaftaran SFL ${CFG.season}</h1>
-        <div class="row"><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button><button class="btn gold sm" id="printAll" type="button">Cetak ID card (filter ini)</button></div></div>
+        <div class="row"><a class="btn ghost sm" href="#akun">Semua akun tim</a><button class="btn ghost sm" id="csv" type="button">Export CSV pemain</button><button class="btn gold sm" id="printAll" type="button">Cetak ID card (filter ini)</button></div></div>
       <div class="kpis">
         <div class="kpi"><b>${new Set(T.map((t) => t.school_id)).size}</b><span>Sekolah</span></div>
         <div class="kpi"><b>${T.length}</b><span>Tim · ${S.players.length} pemain · ${S.officials.length} official</span></div>
@@ -122,6 +122,56 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
     $$("[data-f]").forEach((s) => s.onchange = () => { S.f[s.dataset.f] = s.value; renderList(); });
     $("#csv").onclick = () => exportCsv(list);
     $("#printAll").onclick = () => printCards(list.flatMap((t) => playersOf(t.id).filter((p) => p.status === "disetujui")), list.flatMap((t) => officialsOf(t.id).filter((o) => o.status === "disetujui")));
+  }
+
+  /* ---------------- AKUN TIM (data tersimpan tiap akun) ---------------- */
+  async function renderAkun(id) {
+    app.innerHTML = `<p class="muted">Memuat…</p>`;
+    const [sc, an, tm] = await Promise.all([
+      sb.from("schools").select("*").order("nama"),
+      sb.from("anggota").select("*").order("nama"),
+      sb.from("teams").select("id, school_id, season, kategori, kota, status")
+    ]);
+    if (sc.error) { app.innerHTML = `<p class="note bad">${esc(errMsg(sc.error))}</p>`; return; }
+    const A = an.error ? [] : an.data, T = tm.data || [];
+    if (!id) {
+      const q = (S.aq || "").toLowerCase();
+      const rows = sc.data.filter((x) => !q || (x.nama + " " + x.kota + " " + x.pic_nama).toLowerCase().includes(q));
+      app.innerHTML = `<p><a href="#">← Pendaftaran</a></p><div class="spread"><h1>Akun tim</h1></div>
+        <p class="muted">Semua akun yang pernah dibuat di sfliga.com/portal, beserta data pemain & pelatih yang mereka simpan di “Pemain saya”.${an.error ? ` <b>Tabel “Pemain saya” belum aktif di database.</b>` : ""}</p>
+        <div class="filters"><input id="aq" type="search" placeholder="Cari sekolah / kota / PIC" value="${esc(S.aq || "")}" aria-label="Cari akun"></div>
+        <div class="card" style="padding:0"><div class="tbl" style="margin:0"><table>
+        <thead><tr><th>Sekolah / tim</th><th>Kota</th><th>PIC</th><th>Tersimpan</th><th>Ikut SFL</th><th></th></tr></thead>
+        <tbody>${rows.map((x) => {
+          const a = A.filter((y) => y.school_id === x.id), ts = T.filter((t) => t.school_id === x.id);
+          return `<tr><td><b>${esc(x.nama)}</b></td><td>${esc(x.kota || "-")}</td><td class="tiny">${esc(x.pic_nama || "")}<br>${esc(x.pic_wa || "")}</td>
+            <td>${a.filter((y) => y.jenis === "pemain").length} pemain · ${a.filter((y) => y.jenis === "official").length} official</td>
+            <td class="tiny">${[...new Set(ts.map((t) => t.kategori + " " + t.season))].join(", ") || "-"}</td>
+            <td><a class="btn sm" href="#akun/${x.id}">Lihat</a></td></tr>`; }).join("") || `<tr><td colspan="6" class="muted">Tidak ada akun.</td></tr>`}</tbody></table></div></div>
+        <p class="tiny">${rows.length} akun.</p>`;
+      $("#aq").oninput = (e) => { S.aq = e.target.value; clearTimeout(S.qt); S.qt = setTimeout(() => { renderAkun(); }, 300); };
+      return;
+    }
+    const x = sc.data.find((y) => y.id === id);
+    if (!x) { app.innerHTML = `<p><a href="#akun">← Akun tim</a></p><p class="note bad">Akun tidak ditemukan.</p>`; return; }
+    const a = A.filter((y) => y.school_id === id), ts = T.filter((t) => t.school_id === id);
+    const url = await signedMany(a.flatMap((y) => [y.foto_path, y.akta_path, y.raport_path]));
+    const doc = (lab, p) => p ? `<a href="${url(p) || "#"}" target="_blank" rel="noopener">${lab}</a>` : `<span class="tiny" style="color:var(--bad)">${lab} ✗</span>`;
+    const tbl = (jenis) => {
+      const r = a.filter((y) => y.jenis === jenis);
+      if (!r.length) return `<p class="muted">Belum ada.</p>`;
+      return `<div class="tbl"><table><thead><tr><th></th><th>Nama</th>${jenis === "pemain" ? "<th>Lahir</th><th>No</th><th>Dokumen</th>" : "<th>Peran</th><th>WhatsApp</th><th>Foto</th>"}</tr></thead><tbody>${r.map((y) => `<tr>
+        <td>${y.foto_path && url(y.foto_path) ? `<img src="${url(y.foto_path)}" alt="" style="width:40px;height:50px;object-fit:cover;border-radius:6px">` : ""}</td>
+        <td><b>${esc(y.nama)}</b></td>
+        ${jenis === "pemain" ? `<td>${fmtDate(y.tgl_lahir)} · ${umur(y.tgl_lahir)} th</td><td>${y.no_punggung || "-"}</td><td>${doc("Foto", y.foto_path)} · ${doc("Akta", y.akta_path)} · ${doc("Rapor", y.raport_path)}</td>`
+          : `<td>${esc(PERAN[y.peran] || y.peran)}</td><td>${esc(y.wa || "-")}</td><td>${doc("Foto", y.foto_path)}</td>`}</tr>`).join("")}</tbody></table></div>`;
+    };
+    app.innerHTML = `<p><a href="#akun">← Akun tim</a></p><h1>${esc(x.nama)}</h1>
+      <p class="muted">${esc(x.kota || "")}${x.alamat ? " · " + esc(x.alamat) : ""} · PIC ${esc(x.pic_nama || "-")} (${esc(x.pic_wa || "-")})</p>
+      <div class="card"><h2>Tim yang pernah didaftarkan</h2>${ts.length ? ts.sort((p, q) => (q.season - p.season) || p.kategori.localeCompare(q.kategori)).map((t) => `<div class="spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(t.kategori)}</b> SFL ${t.season} · ${esc(t.kota || "")}</span><span>${badge(TEAM_STATUS, t.status)} ${t.season === CFG.season ? `<a class="btn sm" href="#tim/${t.id}">Periksa</a>` : ""}</span></div>`).join("") : `<p class="muted">Belum pernah mendaftarkan tim.</p>`}</div>
+      <div class="card"><h2>Pemain saya (${a.filter((y) => y.jenis === "pemain").length})</h2>${tbl("pemain")}</div>
+      <div class="card"><h2>Pelatih & official (${a.filter((y) => y.jenis === "official").length})</h2>${tbl("official")}</div>
+      <p class="tiny">Data ini milik akun sekolah. Panitia hanya melihat; perubahan dilakukan sekolah dari akunnya.</p>`;
   }
 
   /* ---------------- PERIKSA TIM ---------------- */
@@ -283,7 +333,10 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
   }
 
   /* ---------------- ROUTER ---------------- */
-  function route() { const m = location.hash.match(/^#tim\/(.+)$/); m ? renderTeam(m[1]) : renderList(); window.scrollTo(0, 0); }
+  function route() {
+    const m = location.hash.match(/^#tim\/(.+)$/), a = location.hash.match(/^#akun(?:\/(.+))?$/);
+    m ? renderTeam(m[1]) : a ? renderAkun(a[1]) : renderList(); window.scrollTo(0, 0);
+  }
   window.addEventListener("hashchange", () => S.user && route());
   $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
