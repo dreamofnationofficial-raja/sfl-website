@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07142e">
+<title>Panel LO · SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<style>
+main{max-width:720px}
+.pinbox{max-width:420px;margin:6vh auto 0;text-align:center}
+.pinbox img{width:150px;height:auto}
+.pinbox h1{font:400 34px/1.05 "Bagel Fat One","Archivo Black",sans-serif;margin:10px 0 6px}
+.pin{font:800 40px "Archivo Black",Archivo,sans-serif;text-align:center;letter-spacing:10px;min-height:68px}
+.hdr{display:flex;justify-content:space-between;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.hdr h1{font:400 30px/1.05 "Bagel Fat One","Archivo Black",sans-serif;margin:0}
+.hdr p{margin:2px 0 0;color:var(--soft);font-weight:600}
+.board{background:linear-gradient(135deg,#173f9a,#07142e);color:#fff;border-radius:18px;padding:16px;margin-top:14px}
+.board .info{font-size:13px;color:#b9c6e0;text-align:center;line-height:1.35}
+.board .info b{color:#fff}
+.board .sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center;margin-top:10px}
+.board .nm{font:800 19px/1.1 "Archivo Black",Archivo,sans-serif;overflow-wrap:anywhere}
+.board .nm small{display:block;font:600 12px Archivo,sans-serif;color:#b9c6e0;margin-top:4px}
+.board .sc{font:800 64px/1 "Archivo Black",Archivo,sans-serif;letter-spacing:2px}
+.board .stt{text-align:center;margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;background:rgba(255,255,255,.14)}
+.pill.live{background:#e0392d;color:#fff}.pill.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+.pill.done{background:var(--gold);color:#14240a}
+@keyframes blink{50%{opacity:.25}}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.act .btn{min-height:64px;font-size:17px;line-height:1.15;padding:6px 10px}
+.act .full{grid-column:1/-1}
+.btn.card-y{background:#ffd31a;color:#2b2200}.btn.card-r{background:#d7261e;color:#fff}
+.log{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.log li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;background:#fff}
+.log li .x{flex:none;width:38px;height:38px;font-size:18px}
+.log .ic{display:inline-block;width:14px;height:18px;border-radius:3px;vertical-align:-3px;margin-right:4px}
+.log .ic.kuning{background:#ffd31a}.log .ic.merah{background:#d7261e}
+.side-a{border-left:5px solid var(--blue2)!important}.side-b{border-left:5px solid #9fc400!important}
+.ml{display:grid;gap:8px;margin-top:10px}
+.mr{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.mr[aria-current=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--gold) inset}
+.mr .t{font:800 19px/1 "Archivo Black",Archivo,sans-serif}.mr .t small{display:block;font:600 11px Archivo,sans-serif;color:var(--mute);margin-top:3px}
+.mr .tm{display:grid;gap:2px;font-weight:600;font-size:15px;min-width:0}.mr .tm span{display:flex;justify-content:space-between;gap:8px}
+.mr .tm span b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mr .tm i{font-style:normal;font-weight:800;min-width:18px;text-align:right}
+.mr .meta{font-size:12px;color:var(--mute)}
+.lbl{color:var(--mute);font-style:italic;font-weight:500}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.chips button{min-height:50px;border-radius:10px;border:1px solid var(--line);background:#f7f9fd;font:800 19px "Archivo Black",Archivo,sans-serif;cursor:pointer;line-height:1.05;padding:4px}
+.chips button small{display:block;font:600 11px Archivo,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff}.chips button[aria-pressed=true] small{color:#b9c6e0}
+.bigno{font:800 40px "Archivo Black",Archivo,sans-serif;text-align:center;min-height:64px}
+.who-prev{min-height:22px;font-weight:700}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:52px;border-radius:10px;border:2px solid var(--line);background:#fff;font:700 15px Archivo,sans-serif;cursor:pointer;padding:6px;line-height:1.15}
+.pick button[aria-pressed=true]{border-color:#9fc400;background:#f3ffc4}
+.pick button.y[aria-pressed=true]{border-color:#c9a400;background:#ffd31a}.pick button.r[aria-pressed=true]{border-color:#8e1b1b;background:#d7261e;color:#fff}
+.gl{background:#1a1300;color:#ffd84a;border-radius:6px;padding:2px 7px;font:800 11px Archivo,sans-serif;letter-spacing:.6px}
+/* registrasi */
+.cam [hidden]{display:none!important}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#07142e;aspect-ratio:4/3;margin-top:12px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:14%;border:4px solid #d4ff1a;border-radius:18px;box-shadow:0 0 0 999px rgba(7,20,46,.45);pointer-events:none}
+.cam .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#dbe5ff;padding:20px;gap:12px;align-content:center}
+.manual{display:flex;gap:8px;margin-top:12px}.manual input{flex:1;min-width:0;text-transform:uppercase}
+.res{border-radius:16px;padding:16px;color:#fff;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
+.res.ok{background:linear-gradient(135deg,#0f8a43,#0a6a33)}.res.bad{background:linear-gradient(135deg,#c62828,#8e1b1b)}.res.dup{background:linear-gradient(135deg,#d08700,#a86b00)}
+.res img,.res .ph{width:96px;height:124px;object-fit:cover;border-radius:12px;border:4px solid #fff;background:#dbe3f1}
+.res .ph{display:grid;place-items:center;color:#7a879e;font-size:12px;text-align:center;padding:6px;font-weight:700}
+.res .st{font:28px/1 "Bagel Fat One","Archivo Black",sans-serif;letter-spacing:.5px}
+.res .nm{font:20px/1.1 "Archivo Black",sans-serif;text-transform:uppercase;margin-top:8px;overflow-wrap:anywhere}
+.res p{margin:6px 0 0;font-size:15px}.res ul{margin:8px 0 0;padding-left:18px;font-weight:700}
+.res .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;margin:6px 6px 0 0}
+.count{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+<script src="/portal/match-lib.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/lo/"><span class="logo">SFL</span><div><b>Panel LO</b><span id="sub">Petugas lapangan & registrasi</span></div></a>
+  <button class="btn ghost sm hide" id="out" type="button">Keluar</button>
+</div></header>
+<main id="app"><div class="loading">Memuat…</div></main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><form id="dlgForm" method="dialog">
+  <div class="hd"><h3 id="dlgTitle"></h3><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
+  <div class="bd" id="dlgBody"></div>
+  <div class="ft" id="dlgFoot"></div>
+</form></dialog>
+
+<script>
+(() => {
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, fmtDate, PERAN, notConfigured } = window.SFLX;
+  const M = window.SFLM;
+  const app = $("#app"), dlg = $("#dlg");
+  if (!configured()) { notConfigured(app); return; }
+  const token = decodeURIComponent(location.hash.slice(1)).replace(/[^a-zA-Z0-9]/g, "");
+  const KEY = "sfl_lo_" + token;
+  const S = { pin: localStorage.getItem(KEY) || "", d: null, cur: null, busy: false, timer: null };
+  const jam = (t) => (t ? String(t).slice(0, 5) : "--:--");
+  const tglPanjang = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
+
+  function openDlg(title, body, foot, onOpen) {
+    $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = body; $("#dlgFoot").innerHTML = foot;
+    $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
+    $("#dlgForm").onsubmit = (ev) => { ev.preventDefault(); $("#dlgFoot .btn.gold")?.click(); };
+    dlg.showModal(); onOpen && onOpen();
+  }
+
+  /* ---------- masuk ---------- */
+  function noLink() {
+    app.innerHTML = `<div class="pinbox card"><img src="/img/maskot/tetes-sapa.webp" alt="" onerror="this.remove()"><h1>Panel LO SFL</h1>
+      <p class="muted">Halaman ini khusus petugas SFL. Buka lewat <b>link</b> yang dikirim panitia (berisi kode akses), lalu masukkan PIN.</p></div>`;
+  }
+  function pinScreen(err) {
+    $("#out").classList.add("hide");
+    app.innerHTML = `<div class="pinbox card"><h1>Masuk Panel LO</h1>
+      <p class="muted">Masukkan PIN dari panitia.</p>
+      <form id="fp" class="grid" style="margin-top:14px"><input id="pin" class="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••" aria-label="PIN">
+      ${err ? `<p class="note bad" style="margin:0">${esc(err)}</p>` : ""}
+      <button class="btn gold">Masuk</button></form></div>`;
+    $("#pin").focus();
+    $("#fp").onsubmit = (e) => { e.preventDefault(); S.pin = $("#pin").value.replace(/\D/g, ""); load(true); };
+  }
+  function blocked(msg) {
+    localStorage.removeItem(KEY);
+    app.innerHTML = `<div class="pinbox card"><h1>Akses tidak aktif</h1><p class="note bad">${esc(msg)}</p><p class="muted small">Hubungi panitia SFL untuk link/PIN baru.</p></div>`;
+  }
+  $("#out").onclick = () => { if (!confirm("Keluar dari panel LO di HP ini?")) return; localStorage.removeItem(KEY); S.pin = ""; clearInterval(S.timer); pinScreen(); };
+
+  async function call(fn, args) {
+    const { data, error } = await sb.rpc(fn, { p_token: token, p_pin: S.pin, ...args });
+    if (error) throw error;
+    if (data && data.error) {
+      if (data.kode === "pin") { localStorage.removeItem(KEY); pinScreen(data.error); } else blocked(data.error);
+      return null;
+    }
+    return data;
+  }
+
+  async function load(first) {
+    if (!S.pin) return pinScreen();
+    try {
+      const d = await call("lo_data", {});
+      if (!d) return;
+      localStorage.setItem(KEY, S.pin);
+      S.d = d; $("#out").classList.remove("hide");
+      if (d.lo.peran === "registrasi") { if (first || !$("#regRoot")) renderReg(); else drawCount(); }
+      else renderLap();
+    } catch (e) { if (first) app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p><button class="btn" onclick="location.reload()">Coba lagi</button></div>`; else toast(errMsg(e), true); }
+  }
+
+  const notToday = () => S.d.lo.tanggal !== S.d.lo.hari_ini;
+  const dayNote = () => notToday() ? `<p class="note warn">Akses ini untuk <b>${esc(tglPanjang(S.d.lo.tanggal))}</b>. Hari ini hanya bisa melihat; ${S.d.lo.peran === "registrasi" ? "scan" : "skor"} baru bisa diisi pada hari pertandingan.</p>` : "";
+
+  /* ================= LO LAPANGAN ================= */
+  const tName = (id) => S.d.teams.find((t) => t.id === id)?.nama || "";
+  const side = (m, s) => m[s + "_team_id"] ? esc(tName(m[s + "_team_id"])) : `<span class="lbl">${esc(m[s + "_label"] || "Belum ditentukan")}</span>`;
+  const roster = (tid) => S.d.pemain.filter((p) => p.team_id === tid);
+  const pickCur = () => {
+    const ms = S.d.matches;
+    if (S.cur && ms.some((m) => m.id === S.cur)) return ms.find((m) => m.id === S.cur);
+    const m = ms.find((x) => x.status === "berlangsung") || ms.find((x) => x.status === "terjadwal") || ms[ms.length - 1];
+    S.cur = m?.id || null; return m;
+  };
+  const phase = (m) => m.fase === "grup" ? `Grup ${m.grup || ""}` : m.fase === "penentu" ? "Gladiator penentu" : m.kode === "F" ? "Final" : m.kode.startsWith("SF") ? "Semifinal" : "Babak gugur";
+  const needGlad = (m) => m.home_team_id && m.away_team_id && (m.fase === "penentu" || (m.fase === "gugur" && m.skor_home === m.skor_away) || m.glad_pemenang);
+
+  function renderLap() {
+    clearInterval(S.timer); S.timer = setInterval(() => { if (!dlg.open && !S.busy && !document.hidden) load(); }, 15000);
+    $("#sub").textContent = `Lapangan ${S.d.lo.lapangan}`;
+    const m = pickCur(), ms = S.d.matches;
+    const done = ms.filter((x) => x.status === "selesai").length;
+    let html = `<div class="hdr"><div><h1>Lapangan ${esc(S.d.lo.lapangan)}</h1><p>${esc(tglPanjang(S.d.lo.tanggal))} · ${esc(S.d.lo.nama)}</p></div>
+      <button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button></div>${dayNote()}`;
+    if (!m) html += `<div class="card" style="margin-top:14px"><h3>Belum ada laga di lapangan ini</h3><p class="muted">Jadwal belum dibuat atau lapangan belum diatur panitia. Tekan ↻ untuk memuat ulang.</p></div>`;
+    else html += matchView(m);
+    if (ms.length) html += `<div class="card" style="margin-top:14px"><div class="spread"><h3>Jadwal lapangan ini</h3><span class="badge">${done}/${ms.length} selesai</span></div>
+      <div class="ml">${ms.map((x) => `<button class="mr" type="button" data-m="${x.id}" aria-current="${x.id === m?.id}">
+        <div class="t">${jam(x.jam)}<small>${esc(x.kode)}</small></div>
+        <div class="tm"><span><b>${side(x, "home")}</b>${x.status !== "terjadwal" && x.fase !== "penentu" ? `<i>${x.skor_home}</i>` : ""}</span><span><b>${side(x, "away")}</b>${x.status !== "terjadwal" && x.fase !== "penentu" ? `<i>${x.skor_away}</i>` : ""}</span>
+          <span class="meta">${esc(x.kategori)} · ${esc(phase(x))}</span></div>
+        <div>${x.status === "berlangsung" ? `<span class="badge bad">LIVE</span>` : x.status === "selesai" ? `<span class="badge ok">Selesai</span>` : `<span class="badge">Belum</span>`}</div></button>`).join("")}</div></div>`;
+    app.innerHTML = html;
+    $("#rf").onclick = () => load();
+    $$("[data-m]").forEach((b) => (b.onclick = () => { S.cur = b.dataset.m; renderLap(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
+    if (m) bindMatch(m);
+  }
+
+  function matchView(m) {
+    const both = m.home_team_id && m.away_team_id, lock = notToday();
+    const evs = [...S.d.goals.filter((g) => g.match_id === m.id).map((g) => ({ ...g, k: "gol" })), ...S.d.kartu.filter((k) => k.match_id === m.id).map((k) => ({ ...k, k: "kartu" }))]
+      .sort((a, b) => (a.menit ?? 999) - (b.menit ?? 999));
+    const line = (e) => {
+      const who = e.no ? `#${e.no}${e.nama ? " " + esc(e.nama) : ` <span class="tiny">(nomor belum terdaftar)</span>`}` : `<span class="lbl">tanpa nomor</span>`;
+      const what = e.k === "gol" ? `⚽ <b>GOL</b>${e.jenis === "penalti" ? " (penalti)" : e.jenis === "bunuh_diri" ? " (bunuh diri)" : ""}` : `<span class="ic ${e.jenis}"></span><b>Kartu ${e.jenis}</b>`;
+      return `<li class="${e.team_id === m.home_team_id ? "side-a" : "side-b"}"><span>${e.menit != null ? `<b>${e.menit}'</b> ` : ""}${what} · ${who}<br><span class="tiny">${e.k === "gol" ? "Gol untuk " : ""}${esc(tName(e.team_id))}</span></span>
+        ${m.status !== "selesai" && !lock ? `<button class="x" type="button" data-del="${e.k}:${e.id}" aria-label="Hapus">×</button>` : ""}</li>`;
+    };
+    const st = m.status === "berlangsung" ? `<span class="pill live">SEDANG BERLANGSUNG</span>` : m.status === "selesai" ? `<span class="pill done">SELESAI</span>` : `<span class="pill">BELUM DIMULAI · ${jam(m.jam)}</span>`;
+    let a = "";
+    if (!both) a = `<p class="note warn">Tim laga ini belum ditentukan (menunggu hasil laga sebelumnya). Tekan ↻ setelah laga sebelumnya selesai.</p>`;
+    else if (lock) a = "";
+    else if (m.status === "terjadwal") a = `<div class="act"><button class="btn gold full" type="button" data-st="berlangsung">▶ Mulai laga</button></div>`;
+    else if (m.status === "berlangsung") a = `<div class="act">
+        ${m.fase !== "penentu" ? `<button class="btn" type="button" data-gol="home">+ GOL<br>${esc(tName(m.home_team_id))}</button><button class="btn gold" type="button" data-gol="away">+ GOL<br>${esc(tName(m.away_team_id))}</button>` : ""}
+        <button class="btn card-y" type="button" data-kartu="kuning">Kartu kuning</button><button class="btn card-r" type="button" data-kartu="merah">Kartu merah</button>
+        <button class="btn green full" type="button" data-st="selesai">■ Laga selesai</button></div>`;
+    else {
+      const nx = S.d.matches.find((x) => x.status !== "selesai" && x.id !== m.id);
+      a = `<div class="act">${nx ? `<button class="btn gold full" type="button" data-go="${nx.id}">Laga berikutnya: ${esc(nx.kode)} · ${jam(nx.jam)} →</button>` : `<p class="note ok full" style="margin:0">Semua laga di lapangan ini sudah selesai. Terima kasih!</p>`}
+        <button class="btn ghost full" type="button" data-st="berlangsung">Buka lagi untuk koreksi</button></div>`;
+    }
+    return `<div class="board"><div class="info"><b>${esc(m.event)}</b><br>${esc(m.kode)} · ${esc(phase(m))} · ${jam(m.jam)}</div>
+        <div class="sides"><div class="nm">${side(m, "home")}</div><div class="sc">${m.fase === "penentu" ? "VS" : `${m.skor_home}–${m.skor_away}`}</div><div class="nm">${side(m, "away")}</div></div>
+        ${M.isGladiator(m) ? `<div class="info" style="margin-top:8px"><span class="gl">GLADIATOR</span> ${esc(tName(m.glad_pemenang))} menang · ${esc(M.gladText(m))}</div>` : ""}
+        <div class="stt">${st}</div></div>
+      ${a}
+      ${both && m.status !== "terjadwal" && needGlad(m) && m.status !== "selesai" && !lock ? gladPanel(m) : ""}
+      ${both && m.status !== "terjadwal" ? `<div class="card" style="margin-top:12px"><h3>Catatan laga</h3><ul class="log">${evs.map(line).join("") || `<li class="muted" style="border:0;background:none">Belum ada gol atau kartu.</li>`}</ul>
+        <p class="tiny" style="margin-top:8px">Skor otomatis dari daftar gol. Salah catat? Tekan × lalu catat ulang.</p></div>` : ""}`;
+  }
+
+  async function act(aksi, p, msg) {
+    if (S.busy) return false; S.busy = true;
+    try {
+      const d = await call("lo_aksi", { p_aksi: aksi, p });
+      if (!d) return false;
+      S.d = d; if (msg) toast(msg); renderLap(); return true;
+    } catch (e) { toast(errMsg(e), true); return false; }
+    finally { S.busy = false; }
+  }
+
+  function bindMatch(m) {
+    $$("[data-st]").forEach((b) => (b.onclick = async () => {
+      const v = b.dataset.st;
+      if (v === "selesai") {
+        if (m.fase !== "grup" && (m.fase === "penentu" || m.skor_home === m.skor_away) && !m.glad_pemenang) {
+          toast(m.fase === "penentu" ? "Catat pemenang Gladiator dulu." : "Skor imbang di babak gugur: catat hasil Gladiator dulu.", true); $("#glad")?.scrollIntoView({ behavior: "smooth" }); return; }
+        if (!confirm(`Akhiri laga?\n\n${tName(m.home_team_id)} ${m.fase === "penentu" ? "" : m.skor_home + " – " + m.skor_away + " "}${tName(m.away_team_id)}`)) return;
+      }
+      if (v === "berlangsung" && m.status === "selesai" && !confirm("Buka lagi laga ini untuk koreksi? Setelah dikoreksi, tekan \"Laga selesai\" lagi.")) return;
+      act("status", { match: m.id, status: v }, v === "selesai" ? "Laga selesai. Hasil terkirim ke website." : v === "berlangsung" ? "Laga dimulai." : "");
+    }));
+    $$("[data-go]").forEach((b) => (b.onclick = () => { S.cur = b.dataset.go; renderLap(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
+    $$("[data-gol]").forEach((b) => (b.onclick = () => goalDialog(m, b.dataset.gol)));
+    $$("[data-kartu]").forEach((b) => (b.onclick = () => cardDialog(m, b.dataset.kartu)));
+    $$("[data-del]").forEach((b) => (b.onclick = () => {
+      const [k, id] = b.dataset.del.split(":");
+      if (confirm(k === "gol" ? "Hapus gol ini?" : "Hapus kartu ini?")) act(k === "gol" ? "hapus_gol" : "hapus_kartu", { id }, k === "gol" ? "Gol dihapus." : "Kartu dihapus.");
+    }));
+    if ($("#glad")) bindGlad(m);
+  }
+
+  const chipHtml = (tid) => roster(tid).map((p) => `<button type="button" data-no="${p.no}">${p.no}<small>${esc(p.nama || "")}</small></button>`).join("") || `<p class="tiny">Belum ada pemain bernomor di tim ini.</p>`;
+  function numberPicker(getTeam) {
+    const prev = () => {
+      const no = $("#gNo").value, p = no && roster(getTeam()).find((x) => String(x.no) === no), w = $("#gWho");
+      w.innerHTML = !no ? `<span class="tiny">Ketuk nomor di bawah, atau ketik. Kosongkan jika tidak tahu.</span>`
+        : p ? `<span style="color:var(--ok)">✓ #${p.no} ${esc(p.nama || "")}</span>` : `<span style="color:var(--bad)">Nomor belum terdaftar — tetap dicatat tanpa nama</span>`;
+      $$("#gChips button").forEach((c) => c.setAttribute("aria-pressed", c.dataset.no === no));
+    };
+    const loadChips = () => { $("#gChips").innerHTML = chipHtml(getTeam()); $$("#gChips button").forEach((c) => (c.onclick = () => { $("#gNo").value = c.dataset.no; prev(); })); prev(); };
+    $("#gNo").oninput = prev; loadChips();
+    return loadChips;
+  }
+  const readNo = () => { const v = $("#gNo").value; if (v === "") return ""; const n = +v; if (!(n >= 1 && n <= 99)) { toast("Nomor punggung 1–99.", true); return null; } return String(n); };
+  const readMin = () => { const v = $("#gMin").value; if (v === "") return ""; const n = +v; if (!(n >= 0 && n <= 120)) { toast("Menit 0–120.", true); return null; } return String(n); };
+
+  function goalDialog(m, s) {
+    const team = m[s + "_team_id"], opp = m[(s === "home" ? "away" : "home") + "_team_id"];
+    let jenis = "biasa";
+    openDlg(`Gol untuk ${tName(team)}`, `
+      <div class="pick three" id="jn">${[["biasa", "Gol"], ["penalti", "Penalti"], ["bunuh_diri", "Bunuh diri lawan"]].map(([v, t]) => `<button type="button" data-j="${v}" aria-pressed="${v === "biasa"}">${t}</button>`).join("")}</div>
+      <label>Nomor punggung pencetak <span class="tiny" id="whoTeam"></span><input id="gNo" class="bigno" type="number" inputmode="numeric" min="1" max="99" placeholder="No."></label>
+      <div class="who-prev" id="gWho" aria-live="polite"></div>
+      <div class="chips" id="gChips"></div>
+      <label>Menit (opsional)<input id="gMin" type="number" inputmode="numeric" min="0" max="120" placeholder="mis. 12"></label>`,
+      `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="gSave">Simpan gol</button>`, () => {
+        const scorer = () => (jenis === "bunuh_diri" ? opp : team);
+        const who = () => ($("#whoTeam").textContent = `(pemain ${tName(scorer())})`);
+        const reload = numberPicker(scorer); who();
+        $$("[data-j]", dlg).forEach((b) => (b.onclick = () => { jenis = b.dataset.j; $$("[data-j]", dlg).forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#gNo").value = ""; reload(); who(); }));
+        $("#gSave").onclick = async () => {
+          const no = readNo(), mn = readMin(); if (no === null || mn === null) return;
+          $("#gSave").disabled = true;
+          const ok = await act("gol", { match: m.id, team, jenis, no, menit: mn }, "Gol tercatat.");
+          if (ok) dlg.close(); else if ($("#gSave")) $("#gSave").disabled = false;
+        };
+      });
+  }
+
+  function cardDialog(m, jenis0) {
+    let team = null, jenis = jenis0;
+    openDlg("Catat kartu", `
+      <div><span class="tiny">Jenis kartu</span><div class="pick"><button type="button" class="y" data-c="kuning" aria-pressed="${jenis === "kuning"}">Kuning</button><button type="button" class="r" data-c="merah" aria-pressed="${jenis === "merah"}">Merah</button></div></div>
+      <div><span class="tiny">Tim pemain yang dapat kartu</span><div class="pick" id="cTeam">${["home", "away"].map((s) => `<button type="button" data-t="${m[s + "_team_id"]}" aria-pressed="false">${esc(tName(m[s + "_team_id"]))}</button>`).join("")}</div></div>
+      <div id="cRest" class="grid hide"><label>Nomor punggung<input id="gNo" class="bigno" type="number" inputmode="numeric" min="1" max="99" placeholder="No."></label>
+      <div class="who-prev" id="gWho" aria-live="polite"></div><div class="chips" id="gChips"></div>
+      <label>Menit (opsional)<input id="gMin" type="number" inputmode="numeric" min="0" max="120" placeholder="mis. 12"></label></div>`,
+      `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="cSave">Simpan kartu</button>`, () => {
+        let reload = null;
+        $$("[data-c]", dlg).forEach((b) => (b.onclick = () => { jenis = b.dataset.c; $$("[data-c]", dlg).forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+        $$("[data-t]", dlg).forEach((b) => (b.onclick = () => { team = b.dataset.t; $$("[data-t]", dlg).forEach((x) => x.setAttribute("aria-pressed", x === b));
+          $("#cRest").classList.remove("hide"); $("#gNo").value = ""; if (reload) reload(); else reload = numberPicker(() => team); }));
+        $("#cSave").onclick = async () => {
+          if (!team) return toast("Pilih tim pemain yang mendapat kartu.", true);
+          const no = readNo(), mn = readMin(); if (no === null || mn === null) return;
+          $("#cSave").disabled = true;
+          const ok = await act("kartu", { match: m.id, team, jenis, no, menit: mn }, `Kartu ${jenis} tercatat.`);
+          if (ok) dlg.close(); else if ($("#cSave")) $("#cSave").disabled = false;
+        };
+      });
+  }
+
+  function gladPanel(m) {
+    const pen = m.glad_fase === "penalti";
+    return `<div class="card" id="glad" style="margin-top:12px"><div class="spread"><h3><span class="gl">GLADIATOR</span></h3>${m.glad_pemenang ? `<span class="badge ok">Tercatat</span>` : `<span class="badge warn">Belum dicatat</span>`}</div>
+      <p class="small muted" style="margin:4px 0 10px">${m.fase === "penentu" ? "Laga penentu peringkat grup." : "Skor imbang di babak gugur."} 3v3 · 3 menit · golden goal. Menit 0–1 3v3, 1–2 2v2, 2–3 1v1. Masih 0–0 → penalti sudden death.</p>
+      <div class="grid">
+        <div><span class="tiny">Pemenang</span><div class="pick" id="gwin">${["home", "away"].map((s) => `<button type="button" data-w="${m[s + "_team_id"]}" aria-pressed="${m.glad_pemenang === m[s + "_team_id"]}">${esc(tName(m[s + "_team_id"]))}</button>`).join("")}</div></div>
+        <div><span class="tiny">Ditentukan lewat</span><div class="pick" id="gway"><button type="button" data-way="gol" aria-pressed="${!pen}">Gol Gladiator</button><button type="button" data-way="penalti" aria-pressed="${pen}">Penalti sudden death</button></div></div>
+        <div id="gGol" class="grid g2 ${pen ? "hide" : ""}">
+          <label>Waktu gol (menit:detik)<input id="gT" inputmode="decimal" placeholder="mis. 1:42" value="${esc(M.fmtDetik(m.glad_detik))}"></label>
+          <label>Fase<select id="gF">${["3v3", "2v2", "1v1"].map((f) => `<option ${m.glad_fase === f ? "selected" : ""}>${f}</option>`).join("")}</select></label>
+          <label>No. punggung pencetak<input id="gN" type="number" inputmode="numeric" min="1" max="99" value="${m.glad_no ?? ""}"></label></div>
+        <div id="gPen" class="grid g2 ${pen ? "" : "hide"}">
+          <label>Penalti ${esc(tName(m.home_team_id))}<input id="pH" type="number" inputmode="numeric" min="0" value="${m.pen_home ?? ""}"></label>
+          <label>Penalti ${esc(tName(m.away_team_id))}<input id="pA" type="number" inputmode="numeric" min="0" value="${m.pen_away ?? ""}"></label></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn gold" type="button" id="gSv">Simpan hasil Gladiator</button>${m.glad_pemenang ? `<button class="btn ghost sm" type="button" id="gDel">Hapus hasil</button>` : ""}</div></div>`;
+  }
+  function bindGlad(m) {
+    let win = m.glad_pemenang, way = m.glad_fase === "penalti" ? "penalti" : "gol";
+    $$("#gwin button").forEach((b) => (b.onclick = () => { win = b.dataset.w; $$("#gwin button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+    $$("#gway button").forEach((b) => (b.onclick = () => { way = b.dataset.way; $$("#gway button").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#gGol").classList.toggle("hide", way !== "gol"); $("#gPen").classList.toggle("hide", way === "gol"); }));
+    $("#gT").oninput = () => { const s = M.parseDetik($("#gT").value); if (s != null) $("#gF").value = M.faseDariDetik(s); };
+    $("#gSv").onclick = async () => {
+      if (!win) return toast("Pilih pemenang Gladiator.", true);
+      let p;
+      if (way === "gol") {
+        const t = $("#gT").value.trim() ? M.parseDetik($("#gT").value) : null;
+        if ($("#gT").value.trim() && t == null) return toast("Waktu tidak valid. Contoh: 1:42 (maks 3:00).", true);
+        p = { match: m.id, pemenang: win, fase: $("#gF").value, detik: t == null ? "" : String(t), no: $("#gN").value, pen_home: "", pen_away: "" };
+      } else {
+        const h = $("#pH").value, a = $("#pA").value;
+        if (h === "" || a === "") return toast("Isi skor penalti kedua tim.", true);
+        if (+h === +a) return toast("Skor penalti sudden death tidak boleh imbang.", true);
+        if ((+h > +a ? m.home_team_id : m.away_team_id) !== win) return toast("Pemenang tidak sesuai skor penalti.", true);
+        p = { match: m.id, pemenang: win, fase: "penalti", detik: "", no: "", pen_home: h, pen_away: a };
+      }
+      act("gladiator", p, "Hasil Gladiator tersimpan. Tekan \"Laga selesai\" bila sudah final.");
+    };
+    $("#gDel") && ($("#gDel").onclick = () => { if (confirm("Hapus hasil Gladiator?")) act("gladiator", { match: m.id, pemenang: "" }, "Dihapus."); });
+  }
+
+  /* ================= LO REGISTRASI ================= */
+  const R = { stream: null, det: null, last: "", lastAt: 0, busy: false };
+  function renderReg() {
+    clearInterval(S.timer); S.timer = setInterval(() => { if (!document.hidden && !R.busy) load(); }, 30000);
+    $("#sub").textContent = "Registrasi · scan ID card";
+    app.innerHTML = `<div id="regRoot"><div class="hdr"><div><h1>Registrasi</h1><p>${esc(tglPanjang(S.d.lo.tanggal))} · ${esc(S.d.lo.nama)}</p></div></div>${dayNote()}
+      <div id="res"><div class="card" style="margin-top:12px"><p class="hint muted" style="margin:0">Arahkan kamera ke QR di ID card. Hasil muncul di sini: <b style="color:var(--ok)">hijau</b> boleh masuk, <b style="color:var(--bad)">merah</b> tidak. <b>Selalu cocokkan wajah dengan foto di layar.</b></p></div></div>
+      <div class="cam" id="cam"><video id="vid" playsinline muted hidden></video><div class="frame" id="frame" hidden></div>
+        <div class="idle" id="idle"><b style="font-size:18px">Kamera belum aktif</b><button class="btn gold" type="button" id="camOn">Nyalakan kamera</button></div></div>
+      <form class="manual" id="fm"><input id="kode" placeholder="atau ketik nomor ID, mis. SFL27-U10-0007" autocomplete="off" aria-label="Nomor ID"><button class="btn" type="submit">Cek</button></form>
+      <div class="count" id="count"></div></div>`;
+    drawCount();
+    $("#camOn").onclick = startCam;
+    $("#fm").onsubmit = (e) => { e.preventDefault(); const v = $("#kode").value.trim(); if (v) { scan(v); $("#kode").value = ""; } };
+  }
+  function drawCount() { const c = $("#count"); if (c) c.innerHTML = `<span class="badge ok">Anda sudah mencatat ${S.d.masuk_saya ?? 0} orang hari ini</span><span class="badge">Total masuk tanggal ini: ${S.d.masuk ?? 0}</span>`; }
+  async function startCam() {
+    try {
+      R.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+    } catch (e) { toast("Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau ketik nomor ID.", true); return; }
+    const v = $("#vid"); v.srcObject = R.stream; v.hidden = false; $("#frame").hidden = false; $("#idle").hidden = true; await v.play();
+    if ("BarcodeDetector" in window) { try { R.det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { R.det = null; } }
+    if (!R.det && !window.jsQR) await new Promise((r, j) => { const s = document.createElement("script"); s.src = "/portal/vendor/jsQR.min.js"; s.onload = r; s.onerror = j; document.head.appendChild(s); }).catch(() => {});
+    loop();
+  }
+  function stopCam() { R.stream?.getTracks().forEach((t) => t.stop()); R.stream = null; const v = $("#vid"); if (v) { v.hidden = true; $("#frame").hidden = true; $("#idle").hidden = false; } }
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+  async function loop() {
+    const v = $("#vid"); if (!R.stream || !v) return;
+    if (!R.busy && v.readyState >= 2) {
+      let txt = null;
+      try {
+        if (R.det) { const r = await R.det.detect(v); txt = r[0]?.rawValue || null; }
+        else if (window.jsQR) { const w = cv.width = v.videoWidth >> 1, h = cv.height = v.videoHeight >> 1; cx.drawImage(v, 0, 0, w, h);
+          const r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); txt = r?.data || null; }
+      } catch (e) { /* lanjut */ }
+      if (txt && !(txt === R.last && Date.now() - R.lastAt < 4000)) { R.last = txt; R.lastAt = Date.now(); await scan(txt); }
+    }
+    setTimeout(loop, 180);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopCam(); });
+  async function scan(kode) {
+    R.busy = true;
+    try {
+      const r = await call("lo_scan", { p_kode: kode, p_season: CFG.season });
+      if (r) { showResult(r, kode); if (r.masuk_saya != null) { S.d.masuk_saya = r.masuk_saya; if (r.masuk) S.d.masuk = (S.d.masuk || 0) + 1; drawCount(); } }
+    } catch (e) { toast(errMsg(e), true); }
+    finally { R.busy = false; }
+  }
+  function showResult(r, kode) {
+    const el = $("#res");
+    if (!r.found) {
+      beep(false);
+      el.innerHTML = `<div class="res bad"><div class="ph"></div><div><div class="st">✗ TIDAK DIKENAL</div><p>QR/kode <b>${esc(String(kode).slice(0, 40))}</b> tidak terdaftar di SFL, atau kartu lama yang QR-nya sudah diganti panitia. Jangan izinkan masuk, arahkan ke meja koordinator.</p></div></div>`;
+      return;
+    }
+    const dup = r.valid && r.sudah_masuk, cls = !r.valid ? "bad" : dup ? "dup" : "ok";
+    const t = (x) => new Date(x).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+    beep(r.valid && !dup);
+    el.innerHTML = `<div class="res ${cls}">${r.foto_url ? `<img src="${esc(r.foto_url)}" alt="Foto ${esc(r.nama)}">` : `<div class="ph">${r.ada_foto ? "Foto belum disiapkan panitia" : "Tanpa foto"}</div>`}
+      <div><div class="st">${!r.valid ? "✗ TIDAK VALID" : dup ? "⚠ SUDAH MASUK" : "✓ VALID"}</div>
+        <div class="nm">${esc(r.nama)}</div>
+        <p><b>${esc(r.sekolah)}</b> · ${esc(r.kategori)}</p>
+        <span class="tag">${r.jenis === "official" ? esc((PERAN[r.peran] || r.peran).toUpperCase()) : `PEMAIN${r.no_punggung ? ` #${r.no_punggung}` : ""}`}</span><span class="tag">${esc(r.kode_id || "belum ada No. ID")}</span>
+        ${!r.valid ? `<ul>${r.alasan.map((a) => `<li>${esc(a)}</li>`).join("")}</ul><p>Jangan izinkan masuk. Arahkan ke meja koordinator.</p>`
+          : dup ? `<p>Kartu ini sudah dipakai masuk pukul <b>${t(r.sudah_masuk)}</b>. Pastikan orangnya sama dengan foto.</p>`
+          : `<p>Tercatat masuk pukul <b>${t(r.masuk || new Date())}</b>. Cocokkan wajah dengan foto ini.</p>`}
+        ${r.valid && !r.foto_url ? `<p class="small"><b>Foto tidak tersedia</b> — minta pemain menunjukkan kartu pelajar / cocokkan ke manajer tim.</p>` : ""}
+        ${r.jadwal?.length ? `<p class="small">Main hari ini: ${r.jadwal.map(esc).join(", ")}</p>` : ""}</div></div>`;
+  }
+  let actx;
+  function beep(ok) {
+    try { navigator.vibrate && navigator.vibrate(ok ? 120 : [80, 60, 80, 60, 200]);
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = ok ? 1100 : 260; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (ok ? .15 : .45)); } catch (e) { /* tanpa suara */ }
+  }
+
+  if (!token) noLink(); else load(true);
+  window.addEventListener("hashchange", () => location.reload());
+})();
+</script>
+</body>
+</html>

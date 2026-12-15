@@ -146,9 +146,9 @@
   /* ---------- Jadwal otomatis ---------- */
   const toMin = (t) => { if (!t) return null; const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
   const toTime = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
-  // set: {jam1, jam2, durasi (menit per slot termasuk jeda), lapangan (jumlah)}
+  // set: {jam1, jam2, durasi (menit per slot termasuk jeda), lapangan (jumlah), lapMulai (nomor lapangan pertama)}
   function autoSchedule(matches, set) {
-    const L = Math.max(1, +set.lapangan || 1), D = Math.max(5, +set.durasi || 20), upd = [];
+    const L = Math.max(1, +set.lapangan || 1), D = Math.max(5, +set.durasi || 20), L0 = Math.max(1, +set.lapMulai || 1), upd = [];
     [1, 2, 3].forEach((hari) => {
       const q = matches.filter((m) => m.hari === hari).sort((a, b) => (a.fase === "gugur") - (b.fase === "gugur") || a.ronde - b.ronde || a.no_laga - b.no_laga);
       if (!q.length) return;
@@ -170,7 +170,7 @@
           if (ok(m, strict)) { slot.push(m); left.splice(left.indexOf(m), 1); [m.home_team_id, m.away_team_id].forEach((x) => x && busy.add(x)); }
         }
         if (!slot.length) { slot.push(left.shift()); }
-        slot.forEach((m, i) => upd.push({ id: m.id, jam: toTime(t), lapangan: String(i + 1) }));
+        slot.forEach((m, i) => upd.push({ id: m.id, jam: toTime(t), lapangan: String(L0 + i) }));
         slot.forEach((m) => { if (m.fase === "gugur") doneRonde[m.ronde] = (doneRonde[m.ronde] || 0) + 1; });
         prev = busy; t += D;
       }

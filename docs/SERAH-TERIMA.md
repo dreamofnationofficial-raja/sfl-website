@@ -105,3 +105,10 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **15 Des 2026:** `sfl_scan` kini menolak kartu bila tim tidak ada di `event_teams` event bertanggal hari ini (`supabase/patch-scan-event.sql`, sudah digabung ke `schema.sql`). Alasan: pemain Regional yang timnya tidak lolos tidak boleh masuk Grand Champions. Tab Registrasi menampilkan event hari ini dan hanya menghitung kehadiran tim yang bertanding.
 - **Ganti QR** (admin Pendaftaran, pemain/official disetujui): set `qr_token` acak baru dari browser admin; QR lama tidak ditemukan lagi oleh `sfl_scan`. `kode_id` tetap.
 - **Skuad khusus per kompetisi** (`event_squad`, `supabase/patch-skuad.sql`): diatur admin di Pertandingan → Tim & format → 4. Skuad khusus. `sfl_scan` menolak orang di luar skuad bila tim punya skuad di event hari itu. Registrasi hanya menghitung anggota skuad.
+
+## Panel LO (16 Des 2026)
+- **Skema** `supabase/patch-lo.sql` (digabung ke `schema.sql`): tabel `lo_akses` (token, PIN 6 angka, peran lapangan/registrasi, tanggal, lapangan, aktif, kunci 10× PIN salah), `kartu` (kuning/merah per laga), `lo_foto` (tautan foto bertanda tangan untuk layar scan LO), kolom `lo_id` di `goals` & `checkins`. `sfl_scan` dipecah jadi `sfl_scan_inti` (internal) + pembungkus admin. RPC publik `lo_data`, `lo_aksi`, `lo_scan` cek token+PIN; mengisi hanya pada `tanggal` akses (WIB).
+- **Admin → tab "Petugas LO"** (`admin/lo/`): buat otomatis per lapangan dari jadwal, kirim WA (wa.me/?text=), ganti PIN, nonaktifkan, siapkan foto.
+- **Panel LO** (`lo/index.html`): PIN disimpan di HP (localStorage per token). Lapangan: laga berjalan/berikutnya, + gol, kartu, Gladiator, selesai, buka lagi; muat ulang otomatis 15 detik. Registrasi: kamera/ketik kode.
+- **Pertandingan:** kartu tampil & bisa ditambah/hapus admin di halaman laga; pengaturan "Nomor lapangan pertama" (`pengaturan.lapMulai`) agar beberapa kategori di venue yang sama tidak bentrok lapangan.
+- Menu tab admin di HP memakai nama pendek (Daftar, Scan, Laga, Tunggu, LO); juga diperbaiki `.tabs` admin yang tertimpa `.tabs` portal.css (lebar menu menyempit di HP).

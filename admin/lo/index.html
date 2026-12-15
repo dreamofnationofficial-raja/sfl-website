@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* modul ini tampil di dalam Panel Admin (/admin/). Dibuka langsung → arahkan ke panel. */
+if (window.top === window.self) location.replace("/admin/#lo"); else document.documentElement.classList.add("embed");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07142e">
+<title>Petugas LO · Admin SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<style>
+.days{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px}
+.days button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 15px Archivo,sans-serif;color:var(--soft);cursor:pointer}
+.days button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.los{display:grid;gap:10px;margin-top:12px}
+.loi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start}
+.loi.off{opacity:.6}
+.loi h3{margin:0;font-size:19px}
+.loi .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--soft);margin-top:4px;align-items:center}
+.loi .pin{font:800 26px "Archivo Black",Archivo,sans-serif;letter-spacing:4px;color:var(--navy)}
+.loi .link{font-size:13px;color:var(--mute);overflow-wrap:anywhere;margin-top:4px}
+.loi .act{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.role{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;border-radius:8px;padding:3px 10px;background:#eef3ff;color:#173f9a}
+.role.reg{background:#f3ffc4;color:#3d5200}
+.sum{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+@media(max-width:620px){.loi{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/admin/"><span class="logo">SFL</span><div><b>Petugas LO</b><span>Link + PIN panel lapangan & registrasi</span></div></a>
+  <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
+</div></header>
+<main id="app"><div class="loading">Memuat…</div></main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><form id="dlgForm" method="dialog">
+  <div class="hd"><h3 id="dlgTitle"></h3><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
+  <div class="bd" id="dlgBody"></div>
+  <div class="ft" id="dlgFoot"></div>
+</form></dialog>
+
+<script>
+(() => {
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, notConfigured } = window.SFLX;
+  const app = $("#app"), dlg = $("#dlg");
+  if (!configured()) { notConfigured(app); return; }
+  const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const tglPanjang = (d) => new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const tglPendek = (d) => new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const S = { rows: [], events: [], matches: [], day: null, foto: null };
+  const linkOf = (r) => `${location.origin}/lo/#${r.token}`;
+  const roleTxt = (r) => r.peran === "registrasi" ? "Registrasi (scan)" : `Lapangan ${r.lapangan}`;
+  const newPin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+  const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const msgOf = (r) => `Halo ${r.nama}! Ini akses Panel LO SFL.\n\nTugas: ${roleTxt(r)}\nTanggal: ${tglPanjang(r.tanggal)}\n\nBuka link: ${linkOf(r)}\nPIN: ${r.pin}\n\nJangan bagikan link & PIN ini ke orang lain. Terima kasih!`;
+
+  function openDlg(title, body, foot, onOpen) {
+    $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = body; $("#dlgFoot").innerHTML = foot;
+    $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
+    $("#dlgForm").onsubmit = (ev) => { ev.preventDefault(); $("#dlgFoot .btn.gold")?.click(); };
+    dlg.showModal(); onOpen && onOpen();
+  }
+  async function run(q, ok) { const { error } = await q; if (error) { toast(errMsg(error), true); return false; } if (ok) toast(ok); return true; }
+
+  function renderLogin() {
+    app.innerHTML = `<div class="auth"><div class="card"><h2>Masuk admin</h2>
+      <form id="fl" class="grid" style="margin-top:12px"><label>Email<input name="e" type="email" autocomplete="username" required></label>
+      <label>Password<input name="p" type="password" autocomplete="current-password" required></label><button class="btn gold">Masuk</button></form></div></div>`;
+    $("#fl").onsubmit = async (e) => { e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: e.target.e.value.trim(), password: e.target.p.value });
+      if (error) toast(errMsg(error), true); else boot(); };
+  }
+
+  /* ---------- data ---------- */
+  const dateOf = (m) => { const e = S.events.find((x) => x.id === m.event_id); return !e ? null : m.hari === 1 ? e.tgl_hari1 : m.hari === 2 ? e.tgl_hari2 : null; };
+  async function load() {
+    const [a, e] = await Promise.all([
+      sb.from("lo_akses").select("*").order("tanggal").order("peran").order("lapangan").order("created_at"),
+      sb.from("events").select("id,kompetisi,kota,kategori,tgl_hari1,tgl_hari2").eq("season", CFG.season)]);
+    if (a.error) throw a.error; if (e.error) throw e.error;
+    S.rows = a.data; S.events = e.data;
+    const ids = S.events.map((x) => x.id);
+    const m = ids.length ? await sb.from("matches").select("id,event_id,hari,lapangan").in("event_id", ids) : { data: [] };
+    if (m.error) throw m.error; S.matches = m.data;
+  }
+  const evDates = () => [...new Set(S.events.flatMap((e) => [e.tgl_hari1, e.tgl_hari2]).filter(Boolean))];
+  const allDays = () => [...new Set([...evDates(), ...S.rows.map((r) => r.tanggal)])].sort();
+  const lapsOn = (d) => [...new Set(S.matches.filter((m) => dateOf(m) === d && m.lapangan).map((m) => String(m.lapangan).trim()))].sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
+  const evsOn = (d) => S.events.filter((e) => e.tgl_hari1 === d || e.tgl_hari2 === d);
+
+  /* ---------- tampilan ---------- */
+  function render() {
+    const days = allDays(), t = today();
+    if (!S.day || !days.includes(S.day)) S.day = days.find((d) => d >= t) || days[days.length - 1] || t;
+    const d = S.day, rows = S.rows.filter((r) => r.tanggal === d), laps = lapsOn(d), evs = evsOn(d);
+    const missing = laps.filter((l) => !rows.some((r) => r.peran === "lapangan" && r.lapangan.trim().toLowerCase() === l.toLowerCase()));
+    const hasReg = rows.some((r) => r.peran === "registrasi");
+    app.innerHTML = `<div class="spread"><h1>Petugas LO</h1><div class="row"><button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button><button class="btn gold sm" id="add" type="button">+ Tambah akses</button></div></div>
+      <p class="muted small" style="margin:6px 0 0">Setiap petugas mendapat <b>link + PIN</b> (tanpa akun). <b>LO Lapangan</b> hanya melihat & mengisi skor, gol, kartu, dan Gladiator di lapangannya. <b>LO Registrasi</b> hanya bisa scan ID card. Isi dari LO langsung masuk ke panel admin & sfliga.com. Akses hanya bisa dipakai mengisi pada tanggal tugasnya.</p>
+      ${days.length ? `<div class="days" role="tablist">${days.map((x) => `<button type="button" role="tab" data-day="${x}" aria-selected="${x === d}">${tglPendek(x)}${x === t ? " · hari ini" : ""}</button>`).join("")}</div>` : ""}
+      <div class="sum"><b>${esc(tglPanjang(d))}</b><br>
+        ${evs.length ? `Kompetisi: ${evs.map((e) => esc(`${e.kompetisi}${e.kota ? " " + e.kota : ""} ${e.kategori}`)).join(", ")}<br>` : `<span class="muted">Belum ada kompetisi bertanggal ini.</span><br>`}
+        ${laps.length ? `Lapangan di jadwal: <b>${laps.map(esc).join(", ")}</b>` : `<span class="muted">Belum ada laga berjadwal lapangan di tanggal ini (buat jadwal di tab Pertandingan).</span>`}
+        ${missing.length || !hasReg ? `<div class="row" style="margin-top:10px"><button class="btn sm" id="auto" type="button">Buat otomatis: ${[...missing.map((l) => "Lapangan " + l), ...(hasReg ? [] : ["1 Registrasi"])].map(esc).join(", ")}</button></div>` : ""}</div>
+      ${hasReg ? `<div class="sum" id="foto"><b>Foto untuk layar scan LO registrasi</b><br><span class="muted">Memeriksa…</span></div>` : ""}
+      <div class="los">${rows.map(card).join("") || `<p class="muted" style="margin-top:6px">Belum ada akses LO untuk tanggal ini.</p>`}</div>`;
+    $("#rf").onclick = refresh;
+    $("#add").onclick = () => edit(null);
+    $$("[data-day]").forEach((b) => (b.onclick = () => { S.day = b.dataset.day; render(); }));
+    $("#auto") && ($("#auto").onclick = () => autoCreate(missing, !hasReg));
+    $$("[data-a]").forEach((b) => (b.onclick = () => action(b.dataset.a, S.rows.find((r) => r.id === b.dataset.id))));
+    if (hasReg) fotoStatus(d);
+  }
+  function card(r) {
+    const used = r.terakhir ? `Terakhir dipakai ${new Date(r.terakhir).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })}` : "Belum pernah dibuka";
+    return `<div class="loi ${r.aktif ? "" : "off"}"><div><h3>${esc(r.nama)}</h3>
+        <div class="meta"><span class="role ${r.peran === "registrasi" ? "reg" : ""}">${esc(roleTxt(r))}</span>
+          ${r.aktif ? (r.gagal >= 10 ? `<span class="badge bad">Terkunci (PIN salah 10×)</span>` : `<span class="badge ok">Aktif</span>`) : `<span class="badge">Nonaktif</span>`}<span>${used}</span></div>
+        <div class="link">${esc(linkOf(r))}</div></div>
+      <div style="text-align:right"><span class="tiny">PIN</span><div class="pin">${esc(r.pin)}</div></div>
+      <div class="act">
+        <button class="btn gold sm" type="button" data-a="wa" data-id="${r.id}">Kirim via WhatsApp</button>
+        <button class="btn ghost sm" type="button" data-a="copy" data-id="${r.id}">Salin pesan</button>
+        <a class="btn ghost sm" href="${esc(linkOf(r))}" target="_blank" rel="noopener">Buka panel</a>
+        <button class="btn ghost sm" type="button" data-a="edit" data-id="${r.id}">Ubah</button>
+        <button class="btn ghost sm" type="button" data-a="pin" data-id="${r.id}">Ganti PIN</button>
+        <button class="btn ghost sm" type="button" data-a="toggle" data-id="${r.id}">${r.aktif ? "Nonaktifkan" : "Aktifkan"}</button>
+        <button class="btn red sm" type="button" data-a="del" data-id="${r.id}">Hapus</button></div></div>`;
+  }
+
+  async function action(a, r) {
+    if (!r) return;
+    if (a === "wa") window.open(`https://wa.me/?text=${encodeURIComponent(msgOf(r))}`, "_blank", "noopener");
+    else if (a === "copy") { try { await navigator.clipboard.writeText(msgOf(r)); toast("Pesan (link + PIN) tersalin. Tempel di WhatsApp."); } catch (e) { prompt("Salin pesan ini:", msgOf(r)); } }
+    else if (a === "edit") edit(r);
+    else if (a === "pin") { if (confirm(`Ganti PIN ${r.nama}? PIN lama langsung tidak berlaku (HP yang sudah masuk harus memasukkan PIN baru).`) && await run(sb.from("lo_akses").update({ pin: newPin(), gagal: 0 }).eq("id", r.id), "PIN baru dibuat. Kirim ulang ke petugas.")) refresh(); }
+    else if (a === "toggle") { if (await run(sb.from("lo_akses").update({ aktif: !r.aktif, gagal: 0 }).eq("id", r.id), r.aktif ? "Akses dinonaktifkan." : "Akses diaktifkan.")) refresh(); }
+    else if (a === "del") { if (confirm(`Hapus akses ${r.nama}? Link-nya langsung tidak bisa dipakai. Gol/kartu/scan yang sudah dicatat tetap tersimpan.`) && await run(sb.from("lo_akses").delete().eq("id", r.id), "Akses dihapus.")) refresh(); }
+  }
+
+  function edit(r) {
+    const d = r?.tanggal || S.day || today(), peran = r?.peran || "lapangan";
+    const laps = lapsOn(d);
+    openDlg(r ? "Ubah akses LO" : "Tambah akses LO", `
+      <label>Nama petugas<input name="nama" required maxlength="60" value="${esc(r?.nama || "")}" placeholder="mis. Budi (LO Lapangan 1)"></label>
+      <label>Tugas<select name="peran"><option value="lapangan" ${peran === "lapangan" ? "selected" : ""}>LO Lapangan (skor, gol, kartu)</option><option value="registrasi" ${peran === "registrasi" ? "selected" : ""}>LO Registrasi (scan ID card)</option></select></label>
+      <label id="lapL">Lapangan<input name="lap" list="lapList" value="${esc(r?.lapangan || laps[0] || "1")}" placeholder="mis. 1"><datalist id="lapList">${laps.map((l) => `<option value="${esc(l)}">`).join("")}</datalist>
+        <span class="tiny">Harus sama dengan nomor lapangan di jadwal (tab Pertandingan).</span></label>
+      <label>Tanggal tugas<input name="tgl" type="date" required value="${esc(d)}"></label>
+      ${r ? "" : `<p class="tiny">PIN 6 angka dibuat otomatis. Setelah disimpan, tekan “Kirim via WhatsApp”.</p>`}`,
+      `<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="sv">Simpan</button>`, () => {
+        const f = $("#dlgForm"), sync = () => $("#lapL").classList.toggle("hide", f.peran.value !== "lapangan");
+        f.peran.onchange = sync; sync();
+        $("#sv").onclick = async () => {
+          const nama = f.nama.value.trim(), lap = f.lap.value.trim(), tgl = f.tgl.value;
+          if (nama.length < 2) return toast("Isi nama petugas.", true);
+          if (!tgl) return toast("Isi tanggal tugas.", true);
+          if (f.peran.value === "lapangan" && !lap) return toast("Isi nomor lapangan.", true);
+          const row = { nama, peran: f.peran.value, lapangan: f.peran.value === "lapangan" ? lap : null, tanggal: tgl };
+          $("#sv").disabled = true;
+          const ok = await run(r ? sb.from("lo_akses").update(row).eq("id", r.id) : sb.from("lo_akses").insert({ ...row, pin: newPin(), token: newToken() }), "Akses LO tersimpan.");
+          $("#sv").disabled = false;
+          if (ok) { dlg.close(); S.day = tgl; refresh(); }
+        };
+      });
+  }
+
+  async function autoCreate(missing, reg) {
+    const rows = missing.map((l) => ({ nama: `LO Lapangan ${l}`, peran: "lapangan", lapangan: l, tanggal: S.day, pin: newPin(), token: newToken() }));
+    if (reg) rows.push({ nama: "LO Registrasi", peran: "registrasi", lapangan: null, tanggal: S.day, pin: newPin(), token: newToken() });
+    if (await run(sb.from("lo_akses").insert(rows), `${rows.length} akses dibuat. Ganti nama sesuai petugasnya lewat “Ubah”, lalu kirim via WhatsApp.`)) refresh();
+  }
+
+  /* ---------- foto untuk layar scan LO registrasi ---------- */
+  // LO tidak punya akses ke penyimpanan dokumen. Admin menyiapkan tautan foto berbatas waktu (sampai H+1)
+  // khusus orang yang timnya bermain di tanggal itu; LO hanya menerima foto orang yang ia scan.
+  async function peopleOn(d) {
+    const evIds = evsOn(d).map((e) => e.id); if (!evIds.length) return [];
+    const { data: et, error } = await sb.from("event_teams").select("team_id").in("event_id", evIds);
+    if (error) throw error;
+    const tids = [...new Set(et.map((x) => x.team_id))]; if (!tids.length) return [];
+    const [p, o] = await Promise.all([
+      sb.from("players").select("foto_path").in("team_id", tids).eq("status", "disetujui").not("foto_path", "is", null),
+      sb.from("officials").select("foto_path").in("team_id", tids).eq("status", "disetujui").not("foto_path", "is", null)]);
+    if (p.error) throw p.error;
+    return [...new Set([...(p.data || []), ...(o.error ? [] : o.data)].map((x) => x.foto_path))];
+  }
+  const expOf = (d) => new Date(new Date(d + "T23:59:59+07:00").getTime() + 86400000);
+  async function fotoStatus(d, prepare) {
+    const el = $("#foto"); if (!el) return;
+    try {
+      const paths = await peopleOn(d);
+      const ok = new Set(), minExp = new Date(expOf(d).getTime() - 3600000).toISOString();
+      for (let i = 0; i < paths.length; i += 100) {
+        const { data: ready, error } = await sb.from("lo_foto").select("path").in("path", paths.slice(i, i + 100)).gte("exp", minExp);
+        if (error) throw error; ready.forEach((x) => ok.add(x.path));
+      }
+      const need = paths.filter((p) => !ok.has(p));
+      if (need.length && (prepare || d >= today())) {
+        el.innerHTML = `<b>Foto untuk layar scan LO registrasi</b><br><span class="muted">Menyiapkan ${need.length} foto…</span>`;
+        const secs = Math.max(3600, Math.round((expOf(d).getTime() - Date.now()) / 1000));
+        for (let i = 0; i < need.length; i += 100) {
+          const chunk = need.slice(i, i + 100);
+          const { data, error: e2 } = await sb.storage.from("dokumen").createSignedUrls(chunk, secs);
+          if (e2) throw e2;
+          const up = (data || []).filter((x) => x.signedUrl).map((x) => ({ path: x.path, url: x.signedUrl, exp: expOf(d).toISOString() }));
+          if (up.length) { const r = await sb.from("lo_foto").upsert(up); if (r.error) throw r.error; }
+        }
+        sb.from("lo_foto").delete().lt("exp", new Date().toISOString()).then(() => {});
+        return fotoStatus(d, false);
+      }
+      el.innerHTML = `<b>Foto untuk layar scan LO registrasi</b><br>${paths.length ? `<span class="badge ${need.length ? "warn" : "ok"}">${paths.length - need.length}/${paths.length} foto siap</span> ` : `<span class="muted">Belum ada pemain/official disetujui di tim yang bermain tanggal ini.</span> `}
+        <span class="tiny">Foto disiapkan otomatis saat tab ini dibuka (berlaku sampai sehari setelah tanggal tugas). Buka tab ini lagi setelah menyetujui pemain baru.</span>
+        ${need.length ? `<div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="prep">Siapkan foto sekarang</button></div>` : ""}`;
+      $("#prep") && ($("#prep").onclick = () => fotoStatus(d, true));
+    } catch (e) { el.innerHTML = `<b>Foto untuk layar scan LO registrasi</b><p class="note bad">${esc(errMsg(e))}</p>`; }
+  }
+
+  async function refresh() { try { await load(); render(); } catch (e) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p></div>`; } }
+  $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  async function boot() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return renderLogin();
+    $("#logout").classList.remove("hide");
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (!isAdmin) { app.innerHTML = `<div class="card auth"><h2>Bukan akun admin</h2><p class="muted">Akun ${esc(session.user.email)} tidak punya akses admin.</p></div>`; return; }
+    refresh();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

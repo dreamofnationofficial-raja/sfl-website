@@ -1,6 +1,6 @@
 # Panduan Panel Admin SFL
 
-Untuk panitia SFL. Semua dikerjakan di **sfliga.com/admin**, bisa dari laptop atau HP. Login sekali, lalu pilih salah satu dari empat tab di bagian atas.
+Untuk panitia SFL. Semua dikerjakan di **sfliga.com/admin**, bisa dari laptop atau HP. Login sekali, lalu pilih salah satu tab di bagian atas.
 
 Alur satu musim: **Daftar Tunggu** (sekolah tertarik) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar, cetak ID card) → **Registrasi** (scan ID card di pintu masuk venue) → **Pertandingan** (hari H).
 
@@ -92,7 +92,7 @@ Satu **kompetisi** = satu kota + satu kategori. Contoh: Regional Series Jakarta 
 5. Centang **Tampilkan … di sfliga.com** kalau hasilnya boleh dilihat publik. Bisa dimatikan kapan saja dan langsung hilang dari website.
 6. Klik **Simpan & buat jadwal**. Semua laga, jam, dan lapangan terbuat otomatis.
 
-### C. Mengisi skor di hari H (tab "Jadwal & skor")
+### C. Mengisi skor di hari H (tab "Jadwal & skor", atau oleh LO lewat panel LO)
 1. Klik laga.
 2. Tekan **Berlangsung** saat kick-off. Di website, laga itu ditandai LIVE.
 3. Setiap gol, tekan **+ Gol [nama tim]**, lalu ketik atau ketuk **nomor punggung** pencetak. Nama pemain muncul untuk dicek. Menit boleh diisi, boleh juga dikosongkan.
@@ -132,6 +132,29 @@ Tab **Tim & format** → **Hapus kompetisi**. Ada dua konfirmasi, termasuk menge
 
 ---
 
+## 4b. Tab Petugas LO (link + PIN untuk petugas lapangan & registrasi)
+
+Petugas lepas (LO) **tidak perlu akun**. Mereka cukup menerima **link + PIN** lewat WhatsApp, lalu membuka panel khusus di HP-nya (sfliga.com/lo). LO tidak bisa membuka data pendaftaran, dokumen anak, atau mengubah kompetisi.
+
+- **LO Lapangan**: hanya melihat laga di lapangannya pada tanggal tugasnya. Bisa: mulai laga, catat gol (nomor punggung), kartu kuning/merah, hasil Gladiator, dan "Laga selesai". Setelah laga selesai, layar langsung menawarkan laga berikutnya.
+- **LO Registrasi**: hanya scan ID card (kamera HP atau ketik nomor ID). Hasilnya sama seperti tab Registrasi: hijau VALID, kuning SUDAH MASUK, merah TIDAK VALID, lengkap dengan foto untuk dicocokkan.
+- Semua isian LO **langsung masuk** ke panel admin (tab Pertandingan & Registrasi) dan sfliga.com. Gol/kartu/scan dari LO diberi tanda "dicatat LO".
+
+### Langkah menjelang hari H
+1. Pastikan jadwal sudah dibuat di tab **Pertandingan** dan setiap laga punya **nomor lapangan**. Bila U-8, U-10, U-12 main di venue & hari yang sama, isi **Nomor lapangan pertama** di Tim & format (mis. U-8 mulai 1, U-10 mulai 2, U-12 mulai 3) supaya lapangannya tidak bentrok.
+2. Buka tab **Petugas LO**, pilih tanggalnya, lalu tekan **Buat otomatis** → satu akses per lapangan + satu LO Registrasi. Tambah akses lain dengan **+ Tambah akses** (mis. 2 LO registrasi).
+3. Tekan **Ubah** untuk mengganti nama sesuai petugasnya, lalu **Kirim via WhatsApp** (atau **Salin pesan**). Pesannya sudah berisi link, PIN, tugas, dan tanggal.
+4. Anda sendiri bisa membuka panel LO lewat **Buka panel** (masukkan PIN yang tertera).
+
+### Penting
+- Akses **hanya bisa mengisi pada tanggal tugasnya**. Di hari lain LO hanya bisa melihat jadwal.
+- PIN salah 10 kali → akses terkunci. Tekan **Ganti PIN** (atau Nonaktifkan lalu Aktifkan) dan kirim ulang.
+- Petugas berhenti / HP hilang → **Nonaktifkan** atau **Hapus**. Link lama langsung tidak berlaku. Data yang sudah dicatat tetap aman.
+- **Foto untuk layar scan LO** disiapkan otomatis setiap kali tab Petugas LO dibuka (khusus orang di tim yang bermain tanggal itu, berlaku sampai sehari setelahnya). Setelah menyetujui pemain baru, buka tab ini lagi.
+- Setelah event selesai, nonaktifkan semua akses tanggal itu.
+
+---
+
 ## 5. Yang tampil di sfliga.com
 
 Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & kategori:
@@ -144,7 +167,7 @@ Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & k
 
 ## 6. Tips hari H
 - Meja registrasi: siapkan minimal 2 HP yang sudah login, dan charger/powerbank. Untuk sekolah yang datang bersamaan, satu HP per antrean.
-- Satu panitia per lapangan cukup memegang HP yang login ke panel admin.
+- Satu LO per lapangan cukup memegang HP yang membuka link panel LO-nya (tab Petugas LO).
 - Isi gol langsung saat terjadi, supaya website live tetap akurat.
 - Sinyal lemah? Tunggu sampai muncul pesan "Gol tercatat" / "Laga selesai" sebelum menekan tombol berikutnya.
 - Kalau ada pesan merah, baca isinya. Pesan itu selalu menjelaskan apa yang kurang.
