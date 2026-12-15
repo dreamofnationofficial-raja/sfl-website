@@ -142,3 +142,6 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - Tabel `pengumuman` (patch `supabase/patch-pengumuman.sql`). Sasaran: semua akun / peserta event (`agenda_id`) / kategori. RLS: sekolah hanya membaca yang tampil & ditujukan kepadanya; tulis hanya admin.
 - Admin: tab ke-6 **Pengumuman** (`admin/pengumuman/`), termasuk hitungan "terlihat oleh N akun" dan tombol salin untuk WhatsApp.
 - Portal: menu **Pengumuman** (`#info`) dengan lencana jumlah belum dibaca (disimpan di perangkat), kartu pengumuman disematkan/baru di beranda akun.
+
+## Daftar tunggu dihapus (15 Des 2026)
+- Formulir daftar tunggu di beranda diganti ajakan **Buat akun tim** (`#daftar` → `/portal/#daftar`). Tab Daftar Tunggu dihapus dari Panel Admin (`admin/waiting/` dihapus). 2 data uji di `waiting_list` dihapus; tabelnya dibiarkan (tidak dipakai).

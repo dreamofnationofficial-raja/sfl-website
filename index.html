@@ -268,7 +268,16 @@ nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(5vw
 .why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .why h3{font-size:26px;margin-bottom:6px}.why p{margin:0;color:var(--soft)}
 .ico{width:44px;height:44px;border-radius:10px;background:rgba(212,255,26,.14);display:grid;place-items:center;margin-bottom:14px}
-/* form */
+/* form + ajakan akun tim */
+.joincard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);display:grid;gap:16px}
+.joincard h3{font-size:22px;margin:0}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.perks li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.perks i{font-style:normal;width:44px;height:44px;border-radius:12px;background:rgba(212,255,26,.14);display:grid;place-items:center;font-size:21px}
+.perks b{display:block;font:400 16px "Archivo Black",Archivo,sans-serif;margin-bottom:2px}
+.perks span{color:var(--soft,#b9c6e0);font-size:15px;line-height:1.45}
+.jbtn{display:flex;flex-wrap:wrap;gap:10px}
+.jbtn .btn{flex:1 1 200px;justify-content:center}
 .join{background:radial-gradient(70% 90% at 15% 0%,#2a63a3,transparent 70%),var(--bg)}
 .join .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px;align-items:start}
 form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);display:grid;gap:16px}
@@ -281,9 +290,6 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:600
 .seg input:checked+span{background:var(--gold);color:#14240a;border-color:var(--gold)}.seg input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .err{color:#ff9b9b;font-size:14px;min-height:1em;margin:0}
-.done{display:none;background:#0d2a1d;border:1px solid #2d7a52;border-radius:12px;padding:18px}.done.show{display:block}
-.done h3{font-size:26px;margin-bottom:6px}
-.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}.done p{margin:6px 0;color:#cfe9da}
 .steps{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:12px}.steps li{display:flex;gap:12px;color:var(--soft)}.steps b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:15px}
 /* partners + faq + footer */
 .partners .wrap{display:grid;gap:22px}
@@ -416,7 +422,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   <a class="btn ghost akun" href="/portal/">Masuk</a><a class="btn gold" href="/portal/#daftar">Daftar akun</a>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Buka menu"><i></i><i></i><i></i></button>
 </nav>
-<div class="mobile-menu" id="mobileMenu" hidden><a href="#piramida">Kompetisi</a><a href="#kalender">Kalender musim</a><a href="#bagan">Bagan</a><a href="#divisi">Divisi</a><a href="#kabar">Pengumuman</a><a href="#arsip">Arsip</a><a href="#info">Untuk orang tua</a><a href="#daftar">Daftar tunggu</a><a href="/portal/"><b>Masuk / Daftar akun tim</b></a><a href="#partner">Partner &amp; sponsor</a><a href="#faq">FAQ</a></div></header>
+<div class="mobile-menu" id="mobileMenu" hidden><a href="#piramida">Kompetisi</a><a href="#kalender">Kalender musim</a><a href="#bagan">Bagan</a><a href="#divisi">Divisi</a><a href="#kabar">Pengumuman</a><a href="#arsip">Arsip</a><a href="#info">Untuk orang tua</a><a href="/portal/"><b>Masuk / Daftar akun tim</b></a><a href="#partner">Partner &amp; sponsor</a><a href="#faq">FAQ</a></div></header>
 
 <main id="top">
 <section class="hero" aria-labelledby="heroTitle">
@@ -551,30 +557,20 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
 <section class="band join" id="daftar"><div class="wrap">
   <div>
     <p class="kicker" id="joinKicker"></p>
-    <h2>Amankan tempat sekolahmu</h2>
-    <p class="lead">Season 2 selesai dengan 30 tim dan masih ada sekolah di daftar tunggu. Isi data singkat ini supaya sekolahmu jadi yang pertama dihubungi saat pendaftaran Regional Series dibuka.</p>
-    <ol class="steps"><li><b>1</b>Isi formulir singkat ini.</li><li><b>2</b>Data langsung tercatat di panitia SFL.</li><li><b>3</b>Panitia menghubungi sekolahmu lewat WhatsApp saat pendaftaran dibuka.</li></ol>
+    <h2>Buat akun tim sekolahmu</h2>
+    <p class="lead">Satu akun untuk sekolahmu, aktif selamanya. Simpan data pemain &amp; pelatih dari sekarang, lalu saat pendaftaran dibuka tinggal pilih event dan tekan “Ikut”.</p>
+    <ol class="steps"><li><b>1</b>Buat akun gratis dengan email sekolah atau manajer tim.</li><li><b>2</b>Simpan pemain &amp; pelatih di menu Pemain saya.</li><li><b>3</b>Saat pendaftaran dibuka, pilih event di kalender lalu tekan “Ikut”.</li></ol>
   </div>
-  <div>
-    <form id="wl" novalidate>
-      <label>Nama Sekolah<input id="school" name="school" autocomplete="organization" placeholder="Contoh: SD Harapan Bangsa" required></label>
-      <fieldset><legend>Kategori yang diikuti</legend><div class="seg">
-        <label><input type="checkbox" name="cat" value="U-8"><span>U-8</span></label>
-        <label><input type="checkbox" name="cat" value="U-10"><span>U-10</span></label>
-        <label><input type="checkbox" name="cat" value="U-12"><span>U-12</span></label>
-      </div></fieldset>
-      <div class="two">
-        <label>Regional Series<select id="city" name="city"></select></label>
-        <label>Nama manajer / pelatih<input id="manager" name="manager" autocomplete="name" placeholder="Nama lengkap" required></label>
-      </div>
-      <label>Nomor WhatsApp<input id="wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx" required></label>
-      <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="parent" style="width:22px;min-height:22px"> Orang tua di sekolah kami tertarik ikut Parent Cup</label>
-      <label class="hp" aria-hidden="true">Jangan diisi<input id="hp" name="hp" tabindex="-1" autocomplete="off"></label>
-      <p class="err" id="err" role="alert"></p>
-      <button class="btn gold" type="submit" id="wlBtn">Masuk daftar tunggu</button>
-      <p class="wl-note">Data hanya dipakai panitia untuk menghubungi sekolah. <a href="/kebijakan-privasi/">Kebijakan Privasi</a></p>
-    </form>
-    <div class="done" id="done" aria-live="polite"><h3 id="doneTitle">Data siap dikirim</h3><p id="doneText"></p><p><a class="btn gold" id="waLink" href="#" target="_blank" rel="noopener">Buka WhatsApp</a> <button class="btn ghost" id="copyBtn" type="button">Salin pesan</button></p></div>
+  <div class="joincard">
+    <h3>Yang kamu dapat di Akun Tim</h3>
+    <ul class="perks">
+      <li><i aria-hidden="true">📅</i><div><b>Kalender event</b><span>Semua event SFL musim ini, sisa kuota, dan status pendaftaran.</span></div></li>
+      <li><i aria-hidden="true">👟</i><div><b>Pemain saya</b><span>Data pemain &amp; pelatih tersimpan, tidak perlu input ulang tiap musim.</span></div></li>
+      <li><i aria-hidden="true">📣</i><div><b>Pengumuman</b><span>Kabar resmi panitia langsung di akun: technical meeting, jadwal, lokasi.</span></div></li>
+      <li><i aria-hidden="true">🪪</i><div><b>Jadwal &amp; ID card</b><span>Jadwal, skor live, klasemen, dan ID card pemain siap cetak.</span></div></li>
+    </ul>
+    <div class="jbtn"><a class="btn gold" href="/portal/#daftar">Buat akun tim</a><a class="btn ghost" href="/portal/">Sudah punya akun? Masuk</a></div>
+    <p class="wl-note">Gratis. Biaya hanya dibayar saat tim mendaftar event. <a href="/kebijakan-privasi/">Kebijakan Privasi</a></p>
   </div>
 </div></section>
 
@@ -593,7 +589,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   <details><summary>Berapa biaya dan syarat pemain?</summary><p>Biaya pendaftaran Rp1.500.000 per tim per kategori umur. Sekolah yang mendaftarkan lebih dari satu tim membayar untuk setiap tim, misalnya U-8 dan U-10 = Rp3.000.000. Setiap tim mendaftarkan 14–15 pemain. Tahun lahir: U-8 kelahiran 2019–2020, U-10 kelahiran 2017–2018, U-12 kelahiran 2015–2016.</p></details>
   <details><summary>Bagaimana cara lolos ke Grand Champions?</summary><p>Juara dan runner-up setiap Regional Series lolos ke Grand Champions untuk memperebutkan gelar tertinggi musim itu.</p></details>
   <details><summary>Bagaimana tim dipilih untuk GCS?</summary><p>Lima tim per kategori diundang ke GCS. Kriteria seleksinya diumumkan bersama jadwal musim berjalan.</p></details>
-  <details><summary>Kapan jadwal musim ini?</summary><p>Jadwal kompetisi sekolah mengikuti kalender akademik dan diumumkan bersama pembukaan pendaftaran. Sekolah di waiting list dikabari lebih dulu.</p></details>
+  <details><summary>Kapan jadwal musim ini?</summary><p>Jadwal kompetisi sekolah mengikuti kalender akademik dan diumumkan bersama pembukaan pendaftaran. Sekolah yang sudah punya Akun Tim langsung mendapat pengumumannya di akun.</p></details>
 </div></section>
 </main>
 
@@ -697,7 +693,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
     ],
     // Pengumuman: paling atas = terbaru (3 teratas yang tampil)
     news: [
-      { tgl: "13 Des 2026", tag: "Baru", judul: "Regional Series Jakarta dimulai 31 Januari 2027", isi: "Seri pembuka SFL 2027. Lokasi diumumkan kemudian. Sekolah di daftar tunggu dihubungi lebih dulu." },
+      { tgl: "13 Des 2026", tag: "Baru", judul: "Regional Series Jakarta dimulai 31 Januari 2027", isi: "Seri pembuka SFL 2027. Lokasi diumumkan kemudian. Buat akun tim sekarang supaya siap saat pendaftaran dibuka." },
       { tgl: "13 Des 2026", judul: "Format: 7 lawan 7, 10 tim per kategori", isi: "Fase grup 2×10 menit, semifinal & final 2×12 menit. Kategori U-8, U-10 dan U-12." },
       { tgl: "Nov 2026", judul: "Season 2 selesai, 30 tim bertanding", isi: "Terima kasih untuk semua sekolah, pelatih dan orang tua. Lihat foto momennya di Rekam Jejak." }
     ],
@@ -726,7 +722,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   $("ringText").textContent = `★ SFL ${Y} ★ ${C.regional.name} ★ GCS ★ ${C.parent.name} ★ ${C.grand.name} ★ Student Football League Junior `.toUpperCase();
   $("heroKicker").textContent = `SFL ${Y} · ${C.grand.name}`;
   $("pyrKicker").textContent = `Musim ${Y}`;
-  $("joinKicker").textContent = `Waiting list SFL ${Y}`;
+  $("joinKicker").textContent = `Akun Tim SFL ${Y}`;
   const champImg = document.querySelector(".photo img");
   if (champImg) $("heroBg").src = champImg.src;
   // gelembung air (Seagel) + bintik lime (Tuzuu) yang naik pelan
@@ -796,8 +792,8 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
   $("news").innerHTML = SFL.news.slice(0, 3).map(n => `<article>${n.tag ? `<span class="tag">${n.tag}</span>` : ""}<time>${n.tgl}</time><h3>${n.judul}</h3><p>${n.isi}</p></article>`).join("");
   $("whysfl").innerHTML = SFL.why.map((w, i) => `<article><img src="${w.foto}" alt="" loading="lazy"><span class="n">0${i + 1}</span><h3>${w.judul}</h3><p>${w.isi}</p></article>`).join("");
   $("flow").innerHTML = [
-    ["Isi daftar tunggu", "Kirim data singkat sekolah di formulir di bawah. Panitia menghubungi saat pendaftaran dibuka."],
-    ["Daftar di portal", "Sekolah membuat akun, memilih kategori, lalu mengisi data dan dokumen pemain."],
+    ["Buat akun tim", "Buat akun gratis di sfliga.com/portal, lalu simpan data pemain & pelatih kapan saja."],
+    ["Ikut event", "Saat pendaftaran dibuka, pilih event & kategori di kalender akun, tekan “Ikut”, lalu lengkapi dokumen pemain."],
     ["Verifikasi & bayar", `Panitia memeriksa data pemain. Biaya ${PCI.biayaPendaftaran || "Rp1.500.000 per tim"}.`],
     ["Bertanding", "Ikut technical meeting dan undian grup, lalu main di Regional Series kota Anda."]
   ].map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join("");
@@ -818,7 +814,7 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
     const c = C[k];
     $("compCard").innerHTML = `<span class="tag">${c.tier}</span><h3>${c.name}</h3><p>${c.desc}</p>
       <dl><dt>Peserta</dt><dd>${c.who}</dd><dt>Waktu</dt><dd>${c.when}</dd>${k !== "parent" ? `<dt>Kategori</dt><dd>${SFL.categories.join(" · ")}</dd>` : ""}</dl>
-      ${STAGES.includes(k) ? `<a class="btn ghost" href="#bagan" id="toBk">Lihat bagan</a>` : `<a class="btn ghost" href="#daftar">Minat ikut</a>`}
+      ${STAGES.includes(k) ? `<a class="btn ghost" href="#bagan" id="toBk">Lihat bagan</a>` : `<a class="btn ghost" href="#daftar">Buat akun tim</a>`}
       <p class="analog" style="margin-top:12px">${c.analog}${c.note ? ` · ${c.note}` : ""}</p>`;
     const tb = $("toBk"); if (tb) tb.onclick = () => { bk.stage = k; renderBk(); };
   };
@@ -1057,54 +1053,6 @@ footer h4{color:var(--ink);margin:0 0 8px;font-size:16px}footer a{color:var(--so
     $("alumni").hidden = false;
   })();
 
-  /* waiting list form */
-  $("city").innerHTML = SFL.cities.map(c => `<option>${c}</option>`).join("") + `<option>Belum tahu</option>`;
-  const form = $("wl"), err = $("err"), fields = ["school", "manager", "wa", "city"];
-  try { const d = JSON.parse(localStorage.getItem("sfl-wl") || "{}"); fields.forEach(f => { if (d[f]) form[f].value = d[f]; }); } catch (e) {}
-  form.addEventListener("input", () => { try { const d = {}; fields.forEach(f => d[f] = form[f].value); localStorage.setItem("sfl-wl", JSON.stringify(d)); } catch (e) {} });
-  let message = "";
-  const PC = window.SFL_PORTAL || {};
-  const showDone = (title, text, wa) => {
-    $("doneTitle").textContent = title; $("doneText").textContent = text;
-    const link = $("waLink");
-    if (wa && CONFIG.waNumber) { link.href = `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(message)}`; link.style.display = ""; }
-    else link.style.display = "none";
-    $("copyBtn").style.display = wa ? "" : "none";
-    form.style.display = "none"; $("done").classList.add("show");
-  };
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const cats = [...form.querySelectorAll("input[name=cat]:checked")].map(x => x.value);
-    const v = Object.fromEntries(fields.map(f => [f, form[f].value.trim()]));
-    if (!v.school || !v.manager || !v.wa) { err.textContent = "Lengkapi nama sekolah, nama manajer, dan nomor WhatsApp."; return; }
-    if (v.school.length < 3) { err.textContent = "Nama sekolah terlalu pendek."; return; }
-    if (!cats.length) { err.textContent = "Pilih minimal satu kategori."; return; }
-    if (!/^[0-9+ -]{9,16}$/.test(v.wa)) { err.textContent = "Nomor WhatsApp sepertinya belum benar."; return; }
-    err.textContent = "";
-    message = `Halo panitia SFL, kami ingin masuk waiting list SFL ${Y}.\nSekolah: ${v.school}\nKategori: ${cats.join(", ")}\n${C.regional.name}: ${v.city}\nManajer: ${v.manager}\nWhatsApp: ${v.wa}${$("parent").checked ? `\nOrang tua tertarik ikut ${C.parent.name}` : ""}`;
-    if (form.hp.value) { showDone("Terima kasih!", "Data sudah kami terima.", false); return; }   // jebakan bot
-    const btn = $("wlBtn"); btn.disabled = true; btn.textContent = "Mengirim…";
-    let ok = false;
-    if (PC.supabaseUrl && PC.supabaseAnonKey) {
-      try {
-        const r = await fetch(`${PC.supabaseUrl}/rest/v1/waiting_list`, { method: "POST",
-          headers: { apikey: PC.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ season: Y, nama_sekolah: v.school.slice(0, 120), kategori: cats, kota: v.city, manajer: v.manager.slice(0, 80), wa: v.wa, parent_cup: $("parent").checked }) });
-        ok = r.ok;
-      } catch (x) { ok = false; }
-    }
-    btn.disabled = false; btn.textContent = "Masuk daftar tunggu";
-    if (ok) {
-      try { localStorage.removeItem("sfl-wl"); } catch (x) {}
-      showDone("Sekolahmu masuk daftar tunggu", `Terima kasih, ${v.school} sudah tercatat. Panitia SFL akan menghubungi ${v.manager} lewat WhatsApp ${v.wa} saat pendaftaran ${C.regional.name} dibuka.`, false);
-    } else {
-      showDone("Data siap dikirim", CONFIG.waNumber ? "Koneksi ke server sedang bermasalah. Tekan tombol di bawah untuk mengirim data lewat WhatsApp."
-        : "Koneksi ke server sedang bermasalah. Salin pesan ini dan kirim ke panitia SFL, atau coba lagi beberapa saat.", true);
-    }
-  });
-  $("copyBtn").addEventListener("click", async (e) => {
-    try { await navigator.clipboard.writeText(message); e.target.textContent = "Tersalin ✓"; } catch (x) { e.target.textContent = "Salin manual dari pesan di atas"; }
-  });
 }
 
 // highlight video

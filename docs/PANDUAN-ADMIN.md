@@ -2,25 +2,13 @@
 
 Untuk panitia SFL. Semua dikerjakan di **sfliga.com/admin**, bisa dari laptop atau HP. Login sekali, lalu pilih salah satu tab di bagian atas.
 
-Alur satu musim: **Daftar Tunggu** (sekolah tertarik) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar; sekolah mencetak ID card sendiri) → **Registrasi** (scan ID card di pintu masuk venue) → **Pertandingan** (hari H).
+Alur satu musim: sekolah **membuat Akun Tim** di sfliga.com (kapan saja) → **Pendaftaran** (sekolah daftar resmi, diverifikasi, bayar; sekolah mencetak ID card sendiri) → **Registrasi** (scan ID card di pintu masuk venue) → **Pertandingan** (hari H).
 
 Semua langkah di panduan ini sudah diuji dari awal sampai akhir dengan data percobaan (13 Desember 2026).
 
 ---
 
-## 1. Tab Daftar Tunggu
-
-Berisi sekolah yang mengisi formulir **"Amankan tempat sekolahmu"** di halaman utama sfliga.com, sebelum pendaftaran resmi dibuka.
-
-- **Cari**: ketik nama sekolah, pelatih, atau nomor WA.
-- **Filter** menurut kota dan status.
-- **Status tiap sekolah**: Baru → Sudah dihubungi → Sudah daftar di portal (atau Tidak jadi). Pilih dari kotak di baris sekolah, dan perubahan langsung tersimpan.
-- **Catatan internal**: tulis di kotak catatan (misalnya "sudah ditelepon, tunggu rapat komite"). Tersimpan otomatis begitu pindah dari kotak, dan sekolah tidak bisa melihatnya.
-- **Export CSV**: unduh semua data untuk dibuka di Excel / Google Sheets.
-
----
-
-## 2. Tab Pendaftaran
+## 1. Tab Pendaftaran
 
 Sekolah mendaftar lewat **sfliga.com/portal**: membuat akun, mengisi tim per kategori, pemain (nomor punggung, foto, akta, rapor), surat sekolah, lalu mengunggah bukti bayar. Panitia memeriksanya di tab ini.
 
@@ -56,7 +44,7 @@ Mengunduh data pemain sesuai filter, untuk arsip atau kebutuhan panitia.
 
 ---
 
-## 3. Tab Registrasi (meja registrasi di venue)
+## 2. Tab Registrasi (meja registrasi di venue)
 Dipakai di pintu masuk venue. Semua pemain dan official wajib scan ID card di sini sebelum masuk.
 0. **Wajib sebelum hari H:** di tab **Pertandingan**, kompetisi hari itu sudah punya **tanggal** dan **tim peserta**. Kartu hanya VALID untuk tim yang bertanding di event hari itu. Bagian atas tab Registrasi menampilkan event hari ini; kalau muncul kotak merah "Belum ada kompetisi bertanggal hari ini", semua kartu akan ditolak.
 1. Buka tab **Registrasi** di HP panitia, tekan **Mulai scan**, izinkan kamera.
@@ -73,7 +61,7 @@ Kalau ada panitia yang memindai QR pakai kamera HP biasa (bukan dari tab Registr
 
 ---
 
-## 4. Tab Pertandingan
+## 3. Tab Pertandingan
 
 Satu **kompetisi** = satu kota + satu kategori. Contoh: Regional Series Jakarta U-10.
 
@@ -130,7 +118,7 @@ Tab **Tim & format** → **Hapus kompetisi**. Ada dua konfirmasi, termasuk menge
 
 ---
 
-## 4b. Tab Petugas LO (link + PIN untuk petugas lapangan & registrasi)
+## 3b. Tab Petugas LO (link + PIN untuk petugas lapangan & registrasi)
 
 Petugas lepas (LO) **tidak perlu akun**. Mereka cukup menerima **link + PIN** lewat WhatsApp, lalu membuka panel khusus di HP-nya (sfliga.com/lo). LO tidak bisa membuka data pendaftaran, dokumen anak, atau mengubah kompetisi.
 
@@ -153,7 +141,7 @@ Petugas lepas (LO) **tidak perlu akun**. Mereka cukup menerima **link + PIN** le
 
 ---
 
-## 5. Yang tampil di sfliga.com
+## 4. Yang tampil di sfliga.com
 
 Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & kategori:
 - **Bagan**, **Klasemen**, **Jadwal & hasil** (dengan pencetak gol), **Top skor**.
@@ -163,7 +151,7 @@ Bagian **"Jalan menuju Grand Champions"** → Regional Series → pilih kota & k
 
 ---
 
-## 6. Tips hari H
+## 5. Tips hari H
 - Meja registrasi: siapkan minimal 2 HP yang sudah login, dan charger/powerbank. Untuk sekolah yang datang bersamaan, satu HP per antrean.
 - Satu LO per lapangan cukup memegang HP yang membuka link panel LO-nya (tab Petugas LO).
 - Isi gol langsung saat terjadi, supaya website live tetap akurat.
