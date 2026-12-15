@@ -85,6 +85,10 @@
 .sfl .l-phw{position:absolute;right:3.4mm;top:4.2mm;width:26mm;height:31.6mm;z-index:4;border-radius:4mm 4mm 2.4mm 2.4mm;border:.8mm solid #d4ff1a;background:#cfdcf3;overflow:hidden;
   box-shadow:0 0 0 .6mm #071a36,0 0 4mm rgba(212,255,26,.45)}
 .sfl .l-ph{width:100%;height:100%;object-fit:cover;display:block}
+.sfl .l-phw.l-cut{background:radial-gradient(circle at 18% 22%,#d4ff1a 0 .5mm,transparent .6mm),radial-gradient(circle at 84% 30%,rgba(255,255,255,.8) 0 .45mm,transparent .55mm),
+  radial-gradient(circle at 76% 12%,#ff8fa8 0 .5mm,transparent .6mm),radial-gradient(ellipse 22mm 16mm at 50% 34%,rgba(212,255,26,.38),transparent 70%),
+  radial-gradient(ellipse 30mm 14mm at 50% 0%,rgba(190,215,255,.7),transparent 70%),linear-gradient(180deg,#3a82ff 0%,#1d5ad6 55%,#123a80 100%)}
+.sfl .l-phw.l-cut .l-ph{object-fit:cover;object-position:50% 40%}
 .sfl .l-star{position:absolute;z-index:5;color:#d4ff1a;font:3mm/1 Archivo,sans-serif}
 .sfl .l-star.a{right:27.4mm;top:4.4mm;transform:rotate(-12deg)}.sfl .l-star.b{right:2.4mm;top:34.8mm;font-size:2.4mm;color:#ff8fa8}
 .sfl .l-mas{position:absolute;left:39.5mm;top:22.6mm;height:13.5mm;width:auto;z-index:2}
@@ -162,7 +166,7 @@
         <small>BERMAIN <span>•</span> BERSAING <span>•</span> BERPRESTASI</small>
         <div class="l-tg"><span class="l-kat">${esc(p.kategori)}</span><span class="l-role">${of ? esc(PERAN[p.peran] || "OFFICIAL") : "PEMAIN"}</span></div></div>
       <img class="l-mas" src="/img/maskot/${of ? "monster-sapa" : "tetes-sapa"}.webp" alt="">
-      <div class="l-phw">${p.foto ? `<img class="l-ph" src="${esc(p.foto)}" alt="">` : ""}</div>
+      <div class="l-phw ${p.potong ? "l-cut" : ""}">${p.foto ? `<img class="l-ph" src="${esc(p.foto)}" alt="">` : ""}</div>
       <span class="l-star a">★</span><span class="l-star b">★</span>
       <div class="l-pn"><span class="l-lgw">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : `<span>${esc(ini)}</span>`}</span><span class="l-dv"></span>
         <div class="l-nb"><div class="l-nm ${panjang ? "l-s" : ""}">${esc(p.nama)}</div><div class="l-sc">${esc(p.sekolah)}</div></div></div>
@@ -207,8 +211,54 @@
       <div class="c-mas"><img src="/img/maskot/tetes-sapa.webp" alt=""><img src="/img/maskot/monster-sapa.webp" alt=""></div>
       <div class="c-ft"><span>sfliga.com</span><span>@sfleaguee</span></div></div>`;
   }
+  /* Saat mencetak: latar foto diganti otomatis dengan latar template kartu.
+     Diproses di perangkat sekolah (MediaPipe, open source). Foto asli di database tidak diubah.
+     Gagal (HP lama / tanpa internet) → foto asli dipakai apa adanya. */
+  const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0";
+  const MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+  let segP = null;
+  function segmenter() {
+    if (!segP) segP = (async () => {
+      const v = await import(MP + "/vision_bundle.mjs");
+      const fs = await v.FilesetResolver.forVisionTasks(MP + "/wasm");
+      return v.ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate: "CPU" }, runningMode: "IMAGE", outputCategoryMask: false, outputConfidenceMasks: true });
+    })().catch((e) => { segP = null; throw e; });
+    return segP;
+  }
+  async function potongLatar(url) {
+    const seg = await segmenter();
+    const im = new Image(); im.crossOrigin = "anonymous"; im.src = url; await im.decode();
+    const k = Math.min(1, 720 / Math.max(im.naturalWidth, im.naturalHeight));
+    const w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
+    const r = seg.segment(c), m = r.confidenceMasks[0], bg = m.getAsFloat32Array(), mw = m.width, mh = m.height;
+    const d = g.getImageData(0, 0, w, h), px = d.data; let orang = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const v = 1 - bg[Math.min(mh - 1, Math.floor(y * mh / h)) * mw + Math.min(mw - 1, Math.floor(x * mw / w))];
+      const t = Math.max(0, Math.min(1, (v - 0.25) / 0.5)), a = t * t * (3 - 2 * t);
+      px[(y * w + x) * 4 + 3] = Math.round(a * 255); orang += a;
+    }
+    r.confidenceMasks.forEach((x) => x.close());
+    if (orang / (w * h) < 0.08) throw new Error("orang tidak terdeteksi");
+    g.putImageData(d, 0, 0);
+    return c.toDataURL("image/png");
+  }
+  async function rapikanFoto(items, info) {
+    const ada = items.filter((p) => p.foto);
+    if (!ada.length) return items;
+    try { info && info("Menyiapkan perapi foto…"); await segmenter(); } catch (e) { console.warn("Perapi foto tidak tersedia", e); return items; }
+    const out = [];
+    for (const p of items) {
+      if (!p.foto) { out.push(p); continue; }
+      info && info(`Merapikan foto ${out.filter((x) => x.foto).length + 1}/${ada.length}…`);
+      try { out.push({ ...p, foto: await potongLatar(p.foto), potong: true }); } catch (e) { console.warn("Foto dipakai apa adanya", e); out.push(p); }
+    }
+    return out;
+  }
   async function print(items, wadah, judul, d) {
     css(); d = d || desain();
+    if (d !== "potret") items = await rapikanFoto(items, X() && X().toast ? (t) => X().toast(t) : null);
     const ls = d !== "potret", per = ls ? 8 : 9, kol = ls ? 2 : 3, cls = ls ? "sfc-page ls" : "sfc-page", gap = `<div class="${ls ? "sfl" : "sfc"} sfc-gap"></div>`;
     let root = wadah;
     if (!root) { root = document.getElementById("sfc-print") || Object.assign(document.createElement("div"), { id: "sfc-print" }); document.body.append(root); }
