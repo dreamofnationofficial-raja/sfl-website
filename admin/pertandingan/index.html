@@ -218,11 +218,11 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
   const TABS = [["jadwal", "Jadwal & skor"], ["klasemen", "Klasemen"], ["bagan", "Bagan"], ["skor", "Top skor"], ["setup", "Tim & format"]];
   async function renderEvent(id, keep) {
     if (!keep || !S.ev || S.ev.id !== id) {
-      try { await loadEvent(id); } catch (e) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p><a class="btn ghost sm" href="#">← Kembali</a></div>`; return; }
+      try { await loadEvent(id); } catch (e) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p><a class="backlink" href="#"><i aria-hidden="true"></i><span><small>Kembali</small>Semua kompetisi</span></a></div>`; return; }
     }
     if (!S.matches.length && S.tab !== "setup") S.tab = "setup";
     const e = S.ev;
-    app.innerHTML = `<a class="btn ghost sm" href="#">← Semua kompetisi</a>
+    app.innerHTML = `<a class="backlink" href="#"><i aria-hidden="true"></i><span><small>Kembali</small>Semua kompetisi</span></a>
       <div class="spread" style="margin-top:12px"><div><h1>${esc(evName(e))}</h1>
         <p class="muted small" style="margin:2px 0 0">${esc(e.venue || "Venue belum diisi")} · ${e.tgl_hari1 ? fmtDate(e.tgl_hari1) : "tanggal belum diisi"}${e.tgl_hari2 ? " & " + fmtDate(e.tgl_hari2) : ""}</p></div>
         <div class="row">${e.publik ? `<span class="badge ok">Tampil di sfliga.com</span>` : `<span class="badge warn">Belum tampil di website</span>`}<button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button></div></div>
@@ -544,7 +544,7 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
     let m = S.matches.find((x) => x.id === id);
     if (!m || !keep) {
       const { data, error } = await sb.from("matches").select("event_id").eq("id", id).single();
-      if (error) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(error))}</p><a class="btn ghost sm" href="#">← Kembali</a></div>`; return; }
+      if (error) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(error))}</p><a class="backlink" href="#"><i aria-hidden="true"></i><span><small>Kembali</small>Semua kompetisi</span></a></div>`; return; }
       try { await loadEvent(data.event_id); } catch (e) { toast(errMsg(e), true); return; }
       m = S.matches.find((x) => x.id === id);
     }
@@ -558,7 +558,7 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
       return `<li class="${isA ? "side-a" : "side-b"}"><span>${g.menit != null ? `<b>${g.menit}'</b> ` : ""}${who}${g.jenis === "penalti" ? ` <span class="badge info">Penalti</span>` : ""}${g.jenis === "bunuh_diri" ? ` <span class="badge bad">Bunuh diri</span>` : ""}<br><span class="tiny">Gol untuk ${esc(tName(g.team_id))}</span></span>
         <button class="x" type="button" data-delg="${g.id}" aria-label="Hapus gol">×</button></li>`;
     };
-    app.innerHTML = `<div class="spread"><a class="btn ghost sm" href="#e/${e.id}">← ${esc(evName(e))}</a><button class="btn ghost sm" id="rf" type="button">↻</button></div>
+    app.innerHTML = `<div class="spread"><a class="backlink" href="#e/${e.id}"><i aria-hidden="true"></i><span><small>Kembali</small>${esc(evName(e))}</span></a><button class="btn ghost sm" id="rf" type="button">↻</button></div>
       <div class="board"><div class="info">${esc(m.kode)} · ${esc(phase(m))} · Hari ${m.hari} · ${jam(m.jam)}${m.lapangan ? " · Lapangan " + esc(m.lapangan) : ""}</div>
         <div class="sides"><div class="nm">${side(m, "home")}</div>
           <div class="sc">${m.fase === "penentu" ? "VS" : `${m.skor_home}–${m.skor_away}`}</div>

@@ -526,7 +526,7 @@
       disetujui: ["ok", "Tim sudah <b>disetujui</b>. ID card pemain akan dicetak panitia."]
     }[t.status];
 
-    app.innerHTML = `<div class="noprint"><button class="btn ghost sm" type="button" id="back">← Tim saya & kalender</button></div>
+    app.innerHTML = `<div class="noprint"><button class="backlink" type="button" id="back"><i aria-hidden="true"></i><span><small>Kembali</small>Tim saya & kalender</span></button></div>
       <div class="card"><div class="spread"><div><h1>Tim ${esc(t.kategori)}</h1><p class="muted" style="margin:2px 0 0">${esc(S.school.nama)} · ${esc(evName(t))}${agendaOf(t) ? ` · ${tgl(agendaOf(t))}` : ""}</p></div>
         <div class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</div></div>
         ${progHtml(t)}

@@ -103,3 +103,14 @@ dialog .ft{position:sticky;bottom:0;background:#fff;padding:14px 20px;border-top
 .ritem:has(input:checked){border-color:var(--blue);background:#eef4ff}
 .ritem input{width:20px;height:20px;margin-top:2px;flex:none}
 .ritem.off{opacity:.55;cursor:not-allowed}
+
+/* Tombol kembali (admin & portal) */
+.backlink{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:5px 18px 5px 5px;margin:0 0 14px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(11,37,71,.08);color:var(--ink);text-decoration:none;font:400 14px/1.15 "Archivo Black",Archivo,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.backlink i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--navy);display:grid;place-items:center;transition:background .15s}
+.backlink i::before{content:"";width:8px;height:8px;border-left:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);transform:translateX(1.5px) rotate(45deg)}
+.backlink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.backlink small{display:block;font:700 10.5px/1 Archivo,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.backlink:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(29,90,214,.18);transform:translateX(-2px)}
+.backlink:hover i{background:var(--blue)}
+.backlink:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.spread>.backlink,.card>.backlink{margin-bottom:0}
