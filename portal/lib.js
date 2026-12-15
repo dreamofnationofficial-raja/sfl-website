@@ -120,6 +120,9 @@
     return null;
   }
   const fmtDate = (d) => d ? new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
+  // Teks pengumuman: aman (di-escape), baris baru → <br>, tautan https jadi link.
+  const teks = (t) => esc(t || "").replace(/(https?:\/\/[^\s<]+?)(?=&quot;|&#39;|[.,;:!?)\]]*(?:\s|<|$))/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>");
+  const fmtWaktu = (d) => d ? new Date(d).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(/\./g, ":") : "-";
   const umur = (d) => { if (!d) return ""; const b = new Date(d + "T00:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
 
   const TEAM_STATUS = {
@@ -156,5 +159,5 @@
   }
 
   window.SFLX = { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signed, signedMany, fname, isPdf, checkFile,
-    ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN, qrUrl, qrSvg };
+    ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN, qrUrl, qrSvg, teks, fmtWaktu };
 })();

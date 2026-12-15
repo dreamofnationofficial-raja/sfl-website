@@ -186,3 +186,15 @@ Tab **Pendaftaran** → **Kalender event**.
 - Kartu berlaku **seluruh musim** untuk semua event yang diikuti tim, jadi tidak mencantumkan nama event.
 - Desain diatur di `portal/config.js` → `idcardDesain`: "lanskap" (mendatar seperti KTP, 8 kartu per A4) atau "potret" (tegak, 9 kartu per A4).
 - Kartu hilang/difotokopi: panitia klik **Ganti QR**, lalu minta sekolah mengunduh & mencetak ulang kartunya.
+
+## Tab Pengumuman
+
+Kabar resmi untuk sekolah, tampil di **Akun Tim** (menu *Pengumuman* + kartu di halaman awal akun, dengan tanda **Baru**).
+
+1. Klik **+ Tulis pengumuman**, isi judul & isi. Tautan `https://…` otomatis bisa diklik.
+2. **Ditujukan untuk**: *Semua akun tim*, atau hanya *Peserta* event tertentu. **Kategori** bisa dipersempit (mis. hanya U-10).
+   Di bawahnya terlihat berapa akun sekolah yang akan membacanya. Sekolah yang mendaftar belakangan ikut melihatnya.
+3. Centang **Tandai penting** (kartu pink) dan/atau **Sematkan di atas** (selalu paling atas & tampil di halaman awal akun).
+4. Hilangkan centang **Tampilkan di akun sekolah** untuk menyimpan sebagai draft.
+
+Tombol di tiap pengumuman: **Ubah**, **Sembunyikan/Tampilkan**, **Salin untuk WhatsApp** (teks siap tempel ke grup), **Hapus**.

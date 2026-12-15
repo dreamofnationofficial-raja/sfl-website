@@ -137,3 +137,8 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 ## ID card: desain modern-ceria + latar foto otomatis (15 Des 2026)
 - Desain lanskap ala KTP (tanpa lubang lanyard): latar gelap lampu stadion, logo SFL Junior, foto besar berbingkai lime, panel logo sekolah + nama + nomor punggung, maskot mengintip; belakang = Tuzuu & Seagel memegang papan QR. Panitia tidak mencetak; sekolah unduh/cetak dari Akun Tim.
 - Saat sekolah menekan "Unduh / cetak ID card", latar foto anak otomatis diganti latar template kartu (MediaPipe `selfie_multiclass_256x256`, dimuat dari jsDelivr + storage.googleapis.com, diproses di perangkat; foto tidak dikirim ke mana pun, foto asli di database tidak berubah). Bila gagal (HP lama/offline), foto asli dipakai.
+
+## Pengumuman di Akun Tim (15 Des 2026)
+- Tabel `pengumuman` (patch `supabase/patch-pengumuman.sql`). Sasaran: semua akun / peserta event (`agenda_id`) / kategori. RLS: sekolah hanya membaca yang tampil & ditujukan kepadanya; tulis hanya admin.
+- Admin: tab ke-6 **Pengumuman** (`admin/pengumuman/`), termasuk hitungan "terlihat oleh N akun" dan tombol salin untuk WhatsApp.
+- Portal: menu **Pengumuman** (`#info`) dengan lencana jumlah belum dibaca (disimpan di perangkat), kartu pengumuman disematkan/baru di beranda akun.

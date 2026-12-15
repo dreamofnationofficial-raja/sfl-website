@@ -15,6 +15,8 @@
 .pnav a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 15px Archivo,sans-serif;color:var(--soft);text-decoration:none}
 .pnav a[aria-current=page]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .pnav a b{background:var(--gold);color:#14240a;border-radius:99px;padding:0 8px;font-size:13px}
+.pnav a b.nw{background:#f272c4;color:#fff}
+@media(max-width:560px){.pnav{flex-wrap:wrap;overflow:visible}.pnav a{min-height:38px;padding:0 13px;font-size:14px}}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
 .li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
 .li .ph{width:64px;height:80px;border-radius:10px;object-fit:cover;background:#e8edf6;display:block}
@@ -117,7 +119,7 @@
 <script>
 (() => {
   const { CFG, $, $$, esc, sb, configured, toast, errMsg, upload, signedMany, fname, isPdf, checkFile,
-          ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN } = window.SFLX;
+          ageIssue, fmtDate, umur, logoUrl, uploadLogo, TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, waLink, notConfigured, PERAN, teks, fmtWaktu } = window.SFLX;
   const app = $("#app");
   if (!configured()) { notConfigured(app); return; }
 
@@ -215,20 +217,43 @@
 
   /* ---------------- DATA ---------------- */
   async function load() {
-    const [s, t, p, o, a, ag, kq] = await Promise.all([
+    const [s, t, p, o, a, ag, kq, pg] = await Promise.all([
       sb.from("schools").select("*").eq("id", S.user.id).maybeSingle(),
       sb.from("teams").select("*").eq("school_id", S.user.id).order("kategori"),
       sb.from("players").select("*").eq("school_id", S.user.id).order("created_at"),
       sb.from("officials").select("*").eq("school_id", S.user.id).order("created_at"),
       sb.from("anggota").select("*").eq("school_id", S.user.id).order("nama"),
       sb.from("agenda").select("*").eq("season", CFG.season),
-      sb.rpc("agenda_kuota", { p_season: CFG.season })
+      sb.rpc("agenda_kuota", { p_season: CFG.season }),
+      sb.from("pengumuman").select("*").eq("season", CFG.season).order("created_at", { ascending: false })
     ]);
     if (s.error || t.error || p.error) throw (s.error || t.error || p.error);
     S.school = s.data; S.teams = t.data || []; S.players = p.data || []; S.officials = o.error ? [] : (o.data || []);
     S.anggota = a.error ? [] : (a.data || []);   // tabel anggota ada setelah patch-pemain-saya.sql
     S.agenda = ag.error ? null : (ag.data || []);  // tabel agenda ada setelah patch-kalender.sql
     S.kuota = kq.error ? [] : (kq.data || []);
+    S.info = pg.error ? [] : (pg.data || []);   // tabel pengumuman ada setelah patch-pengumuman.sql
+  }
+
+  /* ---------------- PENGUMUMAN ---------------- */
+  const seenKey = () => "sfl_info_seen_" + S.user.id;
+  const seenAt = () => { try { return localStorage.getItem(seenKey()) || ""; } catch { return ""; } };
+  const isNew = (r, since = seenAt()) => r.created_at > since;
+  const unread = () => S.info.filter((r) => isNew(r)).length;
+  const infoOrder = () => [...S.info].sort((a, b) => (b.sematkan - a.sematkan) || b.created_at.localeCompare(a.created_at));
+  const infoAg = (r) => { if (!r.agenda_id && !r.kategori) return "Untuk semua sekolah";
+    const ag = (S.agenda || []).find((a) => a.id === r.agenda_id);
+    return [r.agenda_id ? (ag ? ag.nama : "Peserta event") : "", r.kategori || ""].filter(Boolean).join(" · "); };
+  const infoCard = (r, since) => `<article class="info${r.penting ? " penting" : ""}${isNew(r, since) ? " baru" : ""}">
+      <div class="im">${isNew(r, since) ? `<span class="tg nw">Baru</span>` : ""}${r.sematkan ? `<span class="tg pin">📌 Disematkan</span>` : ""}${r.penting ? `<span class="tg pk">Penting</span>` : ""}
+        <span class="tg">${esc(infoAg(r))}</span><span>${fmtWaktu(r.created_at)}</span></div>
+      <h3>${esc(r.judul)}</h3><div class="ix">${teks(r.isi)}</div></article>`;
+  function renderInfo() {
+    const since = seenAt();
+    app.innerHTML = `${pnav("info")}<div class="hero-mini"><h1>Pengumuman</h1><p>Kabar resmi dari panitia SFL untuk ${esc(S.school.nama)}: technical meeting, jadwal, lokasi, dan info penting lain.</p></div>
+      <div class="infos">${infoOrder().map((r) => infoCard(r, since)).join("") || `<div class="card"><p class="muted" style="margin:0">Belum ada pengumuman. Kabar dari panitia akan muncul di sini.</p></div>`}</div>`;
+    if (S.info.length) { try { localStorage.setItem(seenKey(), new Date().toISOString()); } catch {} }
+    const b = $(".pnav a[href='#info'] b"); if (b) b.remove();
   }
 
   /* ---------------- PEMAIN SAYA (tersimpan di akun) ---------------- */
@@ -241,7 +266,8 @@
   const katCocok = (tgl) => Object.keys(CFG.kategori).filter((k) => !ageIssue(tgl, k));
   const pnav = (cur) => `<nav class="pnav" aria-label="Menu akun"><a href="#" ${cur === "dash" ? 'aria-current="page"' : ""}>Tim & pendaftaran</a>
     <a href="#pemain" ${cur === "lib" ? 'aria-current="page"' : ""}>Pemain saya <b>${libP().length}</b></a>
-    <a href="#jadwal" ${cur === "jadwal" ? 'aria-current="page"' : ""}>Jadwal & hasil</a></nav>`;
+    <a href="#jadwal" ${cur === "jadwal" ? 'aria-current="page"' : ""}>Jadwal & hasil</a>
+    <a href="#info" ${cur === "info" ? 'aria-current="page"' : ""}>Pengumuman${unread() ? ` <b class="nw">${unread()}</b>` : ""}</a></nav>`;
   // simpan/perbarui data di "Pemain saya" setiap kali pemain/official tim diisi
   async function syncLib(jenis, row, id) {
     const base = jenis === "pemain"
@@ -381,7 +407,9 @@
       }).join("")}</div>`;
     const rek = CFG.rekening || {};
     const wa = waLink(`Halo panitia SFL, saya dari ${sc.nama} (akun ${S.user.email}). Saya mau bertanya soal pendaftaran SFL ${CFG.season}.`);
+    const top = infoOrder().filter((r) => r.sematkan || isNew(r)).slice(0, 2);
     app.innerHTML = `${pnav("dash")}<div class="hero-mini"><h1>${esc(sc.nama)}</h1><p>Akun tim SFL · ${esc(sc.kota || "")} · Musim ${CFG.season}</p></div>
+      ${top.length ? `<div class="card"><div class="spread"><h2>Pengumuman</h2><a class="btn ghost sm" href="#info">Lihat semua (${S.info.length})</a></div><div class="infos">${top.map((r) => infoCard(r)).join("")}</div></div>` : ""}
       <div class="card"><div class="spread" style="align-items:flex-start"><div><h2>Profil sekolah</h2>
           <p class="muted small" style="margin:2px 0 0">Logo dipakai di website, bagan, dan konten Instagram SFL. <b>Wajib</b> sebelum mengajukan verifikasi.</p>
           <p class="tiny" style="margin:4px 0 0">PNG/JPG maks 2 MB, sebaiknya PNG latar transparan berbentuk persegi.</p></div>
@@ -860,7 +888,7 @@
       return;
     }
     const m = location.hash.match(/^#tim\/(.+)$/);
-    m ? renderTeam(m[1]) : location.hash === "#pemain" ? renderLib() : location.hash === "#jadwal" ? renderJadwal() : renderDash();
+    m ? renderTeam(m[1]) : location.hash === "#pemain" ? renderLib() : location.hash === "#jadwal" ? renderJadwal() : location.hash === "#info" ? renderInfo() : renderDash();
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

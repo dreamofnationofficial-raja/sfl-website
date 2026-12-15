@@ -11,12 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/portal/portal.css">
 <style>
-/* Panel Admin: satu login, tiga menu. Tiap menu = modul di /admin/<nama>/, dimuat di dalam panel. */
+/* Panel Admin: satu login, beberapa menu. Tiap menu = modul di /admin/<nama>/, dimuat di dalam panel. */
 html,body{height:100%}
 body{display:flex;flex-direction:column}
 .tabs{display:block;width:100%;padding:0;border-radius:0;background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:20}
-.tabs .in{max-width:1180px;margin:0 auto;display:flex;gap:6px;padding:8px max(4vw,16px) 0;overflow-x:auto}
-.tabs button{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font:400 15px "Archivo Black",Archivo,sans-serif;color:var(--soft);padding:12px 16px 13px;border-bottom:4px solid transparent;border-radius:10px 10px 0 0}
+.tabs .in{max-width:1180px;margin:0 auto;display:flex;gap:2px;padding:8px max(4vw,16px) 0;overflow-x:auto}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;font:400 15px "Archivo Black",Archivo,sans-serif;color:var(--soft);padding:12px 10px 13px;border-bottom:4px solid transparent;border-radius:10px 10px 0 0}
 .tabs button:hover{color:var(--ink);background:#f3f6fc}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue);background:#eef3ff}
 .tabs button span{font:600 12px Archivo,sans-serif;color:var(--mute);display:block;letter-spacing:0}
@@ -55,7 +55,8 @@ body{display:flex;flex-direction:column}
     { id: "registrasi", path: "/admin/registrasi/", ic: "2", nama: "Registrasi", short: "Scan", ket: "Scan ID card di venue" },
     { id: "pertandingan", path: "/admin/pertandingan/", ic: "3", nama: "Pertandingan", short: "Laga", ket: "Jadwal, skor & bagan" },
     { id: "tunggu", path: "/admin/waiting/", ic: "4", nama: "Daftar Tunggu", short: "Tunggu", ket: "Sekolah yang tertarik" },
-    { id: "lo", path: "/admin/lo/", ic: "5", nama: "Petugas LO", short: "LO", ket: "Link + PIN lapangan & scan" }
+    { id: "lo", path: "/admin/lo/", ic: "5", nama: "Petugas LO", short: "LO", ket: "Link + PIN petugas" },
+    { id: "info", path: "/admin/pengumuman/", ic: "6", nama: "Pengumuman", short: "Info", ket: "Kabar untuk akun tim" }
   ];
   const frames = {};
 

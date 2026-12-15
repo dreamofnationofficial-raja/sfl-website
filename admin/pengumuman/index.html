@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* modul ini tampil di dalam Panel Admin (/admin/). Dibuka langsung → arahkan ke panel. */
+if (window.top === window.self) location.replace("/admin/#info"); else document.documentElement.classList.add("embed");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07142e">
+<title>Pengumuman · Admin SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<style>
+.info .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chk{display:flex;flex-wrap:wrap;gap:10px 18px}
+.chk label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--blue)}
+.reach{font-size:14px;color:var(--soft)}
+.reach b{color:var(--ink)}
+#isi{min-height:150px}
+.cnt{font-size:12px;color:var(--mute);text-align:right;margin-top:-8px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/admin/pengumuman/"><span class="logo">SFL</span><div><b>Pengumuman</b><span>Untuk Akun Tim sekolah</span></div></a>
+  <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
+</div></header>
+<main id="app"><div class="loading">Memuat…</div></main>
+
+<dialog id="dlg"><form id="fm" method="dialog">
+  <div class="hd"><h3 id="dlgT">Tulis pengumuman</h3><button class="btn ghost sm" type="button" id="dlgX">Tutup</button></div>
+  <div class="bd">
+    <label>Judul<input name="judul" maxlength="120" required placeholder="Contoh: Technical meeting Regional Jakarta"></label>
+    <label>Isi pengumuman<textarea name="isi" id="isi" maxlength="4000" required placeholder="Tulis isi pengumuman. Tautan (https://…) otomatis bisa diklik."></textarea></label>
+    <div class="cnt" id="cnt">0 / 4000</div>
+    <div class="grid g2">
+      <label>Ditujukan untuk<select name="agenda_id" id="fa"></select></label>
+      <label>Kategori<select name="kategori" id="fk"><option value="">Semua kategori</option></select></label>
+    </div>
+    <p class="reach" id="reach"></p>
+    <div class="chk">
+      <label><input type="checkbox" name="penting"> Tandai penting</label>
+      <label><input type="checkbox" name="sematkan"> Sematkan di atas</label>
+      <label><input type="checkbox" name="tampil" checked> Tampilkan di akun sekolah</label>
+    </div>
+  </div>
+  <div class="ft"><button class="btn ghost" type="button" id="dlgC">Batal</button><button class="btn gold" type="submit" id="dlgS">Kirim pengumuman</button></div>
+</form></dialog>
+
+<script>
+(() => {
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, notConfigured, teks, fmtWaktu } = window.SFLX;
+  const app = $("#app");
+  if (!configured()) { notConfigured(app); return; }
+  const D = { rows: [], agenda: [], teams: [], schools: 0 };
+  let editId = null;
+
+  function renderLogin() {
+    app.innerHTML = `<div class="auth"><div class="card"><h2>Masuk admin</h2>
+      <form id="fl" class="grid" style="margin-top:12px"><label>Email<input name="e" type="email" autocomplete="username" required></label>
+      <label>Password<input name="p" type="password" autocomplete="current-password" required></label><button class="btn gold">Masuk</button></form></div></div>`;
+    $("#fl").onsubmit = async (e) => { e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: e.target.e.value.trim(), password: e.target.p.value });
+      if (error) toast(errMsg(error), true); else boot(); };
+  }
+
+  async function load() {
+    const [p, a, t, s] = await Promise.all([
+      sb.from("pengumuman").select("*").eq("season", CFG.season).order("created_at", { ascending: false }),
+      sb.from("agenda").select("id,nama,tgl_mulai,kategori").eq("season", CFG.season).order("tgl_mulai", { nullsFirst: false }),
+      sb.from("teams").select("school_id,agenda_id,kategori").eq("season", CFG.season),
+      sb.from("schools").select("id")
+    ]);
+    if (p.error) throw p.error;
+    D.rows = p.data || []; D.agenda = a.data || []; D.teams = t.data || []; D.schools = (s.data || []).length;
+  }
+
+  // berapa akun sekolah yang bisa membaca pengumuman ini (aturan sama dengan database)
+  const reach = (agendaId, kat) => {
+    if (!agendaId && !kat) return D.schools;
+    return new Set(D.teams.filter((t) => (!agendaId || t.agenda_id === agendaId) && (!kat || t.kategori === kat)).map((t) => t.school_id)).size;
+  };
+  const target = (r) => {
+    const ag = D.agenda.find((a) => a.id === r.agenda_id);
+    if (!r.agenda_id && !r.kategori) return "Semua akun tim";
+    return [r.agenda_id ? `Peserta ${ag ? ag.nama : "event (dihapus)"}` : "Semua tim", r.kategori ? `kategori ${r.kategori}` : ""].filter(Boolean).join(" · ");
+  };
+  const ordered = () => [...D.rows].sort((a, b) => (b.sematkan - a.sematkan) || b.created_at.localeCompare(a.created_at));
+
+  function render() {
+    const tampil = D.rows.filter((r) => r.tampil).length;
+    app.innerHTML = `<div class="spread"><h1>Pengumuman</h1><div class="row"><button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button><button class="btn gold" id="new" type="button">+ Tulis pengumuman</button></div></div>
+      <p class="muted small" style="margin:6px 0 0">Pengumuman tampil di Akun Tim sekolah (menu <b>Pengumuman</b>), lengkap dengan tanda “baru”. Kirim ke semua sekolah, atau hanya peserta event / kategori tertentu.</p>
+      <div class="sumrow" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><span class="badge ok">Tampil: ${tampil}</span><span class="badge">Disembunyikan: ${D.rows.length - tampil}</span><span class="badge info">Akun sekolah: ${D.schools}</span></div>
+      <div class="infos">${ordered().map((r) => `<article class="info${r.penting ? " penting" : ""}${r.tampil ? "" : " mati"}">
+          <div class="im">${r.sematkan ? `<span class="tg pin">📌 Disematkan</span>` : ""}${r.penting ? `<span class="tg pk">Penting</span>` : ""}${r.tampil ? "" : `<span class="tg off">Disembunyikan</span>`}
+            <span class="tg">${esc(target(r))}</span><span>${fmtWaktu(r.created_at)}${r.updated_at && r.updated_at.slice(0, 16) !== r.created_at.slice(0, 16) ? " · diubah " + fmtWaktu(r.updated_at) : ""}</span></div>
+          <h3>${esc(r.judul)}</h3>
+          <div class="ix">${teks(r.isi)}</div>
+          <p class="tiny" style="margin:0">Terlihat oleh <b>${reach(r.agenda_id, r.kategori)} akun sekolah</b></p>
+          <div class="act"><button class="btn ghost sm" type="button" data-ed="${r.id}">Ubah</button>
+            <button class="btn ghost sm" type="button" data-tg="${r.id}">${r.tampil ? "Sembunyikan" : "Tampilkan"}</button>
+            <button class="btn ghost sm" type="button" data-wa="${r.id}">Salin untuk WhatsApp</button>
+            <button class="btn ghost sm" type="button" data-del="${r.id}" style="color:var(--bad)">Hapus</button></div>
+        </article>`).join("") || `<div class="card"><p class="muted" style="margin:0">Belum ada pengumuman. Tekan <b>+ Tulis pengumuman</b> untuk membuat yang pertama.</p></div>`}</div>`;
+    $("#rf").onclick = refresh;
+    $("#new").onclick = () => openForm(null);
+    $$("[data-ed]").forEach((b) => (b.onclick = () => openForm(D.rows.find((r) => r.id === b.dataset.ed))));
+    $$("[data-tg]").forEach((b) => (b.onclick = async () => {
+      const r = D.rows.find((x) => x.id === b.dataset.tg);
+      const { error } = await sb.from("pengumuman").update({ tampil: !r.tampil }).eq("id", r.id);
+      if (error) return toast(errMsg(error), true);
+      r.tampil = !r.tampil; toast(r.tampil ? "Pengumuman ditampilkan lagi." : "Pengumuman disembunyikan dari akun sekolah."); render();
+    }));
+    $$("[data-wa]").forEach((b) => (b.onclick = async () => {
+      const r = D.rows.find((x) => x.id === b.dataset.wa);
+      const txt = `*${r.judul}*\n\n${r.isi}\n\nDetail lengkap di Akun Tim: https://sfliga.com/portal/`;
+      try { await navigator.clipboard.writeText(txt); toast("Teks disalin. Tinggal tempel di grup WhatsApp."); }
+      catch { prompt("Salin teks ini:", txt); }
+    }));
+    $$("[data-del]").forEach((b) => (b.onclick = async () => {
+      const r = D.rows.find((x) => x.id === b.dataset.del);
+      if (!confirm(`Hapus pengumuman “${r.judul}”? Sekolah tidak akan melihatnya lagi. Kalau hanya ingin menyembunyikan sementara, pakai tombol Sembunyikan.`)) return;
+      const { error } = await sb.from("pengumuman").delete().eq("id", r.id);
+      if (error) return toast(errMsg(error), true);
+      D.rows = D.rows.filter((x) => x.id !== r.id); toast("Pengumuman dihapus."); render();
+    }));
+  }
+
+  const fm = $("#fm"), dlg = $("#dlg");
+  function updReach() {
+    const n = reach(fm.agenda_id.value || null, fm.kategori.value || null);
+    $("#reach").innerHTML = n ? `Akan terlihat oleh <b>${n} akun sekolah</b>${fm.agenda_id.value || fm.kategori.value ? " yang punya tim sesuai pilihan di atas" : ""}. Sekolah yang mendaftar belakangan juga ikut melihatnya.`
+      : `Saat ini <b>belum ada akun sekolah</b> yang cocok. Pengumuman tetap tersimpan dan otomatis terlihat begitu ada sekolah yang mendaftar sesuai pilihan ini.`;
+    $("#cnt").textContent = `${fm.isi.value.length} / 4000`;
+  }
+  function openForm(r) {
+    editId = r ? r.id : null;
+    $("#dlgT").textContent = r ? "Ubah pengumuman" : "Tulis pengumuman";
+    $("#dlgS").textContent = r ? "Simpan perubahan" : "Kirim pengumuman";
+    $("#fa").innerHTML = `<option value="">Semua akun tim</option>` + D.agenda.map((a) => `<option value="${a.id}">Peserta ${esc(a.nama)}</option>`).join("");
+    $("#fk").innerHTML = `<option value="">Semua kategori</option>` + Object.keys(CFG.kategori).map((k) => `<option>${k}</option>`).join("");
+    fm.judul.value = r ? r.judul : ""; fm.isi.value = r ? r.isi : "";
+    fm.agenda_id.value = r?.agenda_id || ""; fm.kategori.value = r?.kategori || "";
+    fm.penting.checked = !!r?.penting; fm.sematkan.checked = !!r?.sematkan; fm.tampil.checked = r ? r.tampil : true;
+    updReach(); dlg.showModal(); fm.judul.focus();
+  }
+  fm.agenda_id.onchange = fm.kategori.onchange = fm.isi.oninput = updReach;
+  $("#dlgX").onclick = $("#dlgC").onclick = () => dlg.close();
+  fm.onsubmit = async (e) => {
+    e.preventDefault();
+    const row = { season: CFG.season, judul: fm.judul.value.trim(), isi: fm.isi.value.trim(), agenda_id: fm.agenda_id.value || null,
+      kategori: fm.kategori.value || null, penting: fm.penting.checked, sematkan: fm.sematkan.checked, tampil: fm.tampil.checked };
+    if (row.judul.length < 3) return toast("Judul minimal 3 huruf.", true);
+    if (!row.isi) return toast("Isi pengumuman masih kosong.", true);
+    const btn = $("#dlgS"); btn.disabled = true; btn.textContent = "Menyimpan…";
+    const q = editId ? sb.from("pengumuman").update(row).eq("id", editId) : sb.from("pengumuman").insert(row);
+    const { error } = await q;
+    btn.disabled = false; btn.textContent = editId ? "Simpan perubahan" : "Kirim pengumuman";
+    if (error) return toast(errMsg(error), true);
+    dlg.close(); toast(editId ? "Perubahan disimpan." : row.tampil ? "Pengumuman terkirim ke akun sekolah." : "Pengumuman disimpan (belum ditampilkan).");
+    refresh();
+  };
+
+  async function refresh() {
+    try { await load(); render(); }
+    catch (e) {
+      const miss = /pengumuman/.test(e.message || "") && /(does not exist|schema cache|not find)/i.test(e.message || "");
+      app.innerHTML = `<div class="card"><p class="note bad">${miss ? "Tabel pengumuman belum ada di database. Jalankan <b>supabase/patch-pengumuman.sql</b> di Supabase → SQL Editor." : esc(errMsg(e))}</p></div>`;
+    }
+  }
+  $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  async function boot() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return renderLogin();
+    $("#logout").classList.remove("hide");
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (!isAdmin) { app.innerHTML = `<div class="card auth"><h2>Bukan akun admin</h2><p class="muted">Akun ${esc(session.user.email)} tidak punya akses admin.</p></div>`; return; }
+    refresh();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
