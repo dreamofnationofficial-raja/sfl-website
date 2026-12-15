@@ -62,52 +62,69 @@
 .sfc .c-mas img{height:9.5mm;width:auto;display:block}
 .sfc.c-bk .c-ft{background:#d4ff1a;color:#0b2547;justify-content:center;gap:2.5mm;height:6.2mm}
 
-/* ===== desain LANSKAP (seperti KTP) 85,6 × 54 mm ===== */
-.sfl{width:85.6mm;height:54mm;position:relative;overflow:hidden;border-radius:3mm;background:#fff;color:#0b2547;font-family:Archivo,system-ui,sans-serif;
-  -webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box;flex:none;text-align:left;line-height:1.2}
+/* ===== desain LANSKAP (seperti KTP) 85,6 × 54 mm — gaya ceria anak, font website ===== */
+.sfl{width:85.6mm;height:54mm;position:relative;overflow:hidden;border-radius:3.4mm;color:#0b2547;font-family:Archivo,system-ui,sans-serif;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box;flex:none;text-align:left;line-height:1.2;
+  background:radial-gradient(circle at 12% 88%,rgba(212,255,26,.55) 0 1.1mm,transparent 1.2mm),radial-gradient(circle at 46% 9%,rgba(42,109,240,.25) 0 .8mm,transparent .9mm),
+    radial-gradient(circle at 58% 80%,rgba(255,138,128,.45) 0 .9mm,transparent 1mm),radial-gradient(circle at 93% 30%,rgba(42,109,240,.22) 0 1.3mm,transparent 1.4mm),
+    linear-gradient(160deg,#eef6ff 0%,#dfeeff 100%)}
 .sfl *{box-sizing:border-box;margin:0}
-.sfl .l-hd{position:absolute;z-index:1;left:0;right:0;top:0;height:11mm;background:linear-gradient(100deg,#0b2547 0%,#1d5ad6 70%,#2a6df0 100%);display:flex;align-items:center;gap:2mm;padding:0 3.2mm;overflow:hidden}
-.sfl .l-hd::after{content:"";position:absolute;right:16mm;top:-4mm;width:4mm;height:20mm;background:#d4ff1a;transform:rotate(24deg)}
-.sfl .l-lg{width:7mm;height:7mm;border-radius:1.6mm;background:#d4ff1a;color:#0b2547;display:grid;place-items:center;font:2.6mm/1 "Archivo Black",Archivo,sans-serif;flex:none}
-.sfl .l-tt{color:#fff;font:1.55mm/1.15 "Archivo Black",Archivo,sans-serif;letter-spacing:.18mm}
-.sfl .l-tt b{display:block;font:2.9mm/1 "Bagel Fat One","Archivo Black",sans-serif;color:#d4ff1a;letter-spacing:.1mm;margin-top:.3mm}
-.sfl .l-kat{position:absolute;right:3mm;top:2mm;z-index:2;background:#fff;color:#0b2547;border-radius:1.4mm;padding:1mm 1.6mm;font:3.6mm/1 "Archivo Black",Archivo,sans-serif}
-.sfl .l-wm{position:absolute;right:-6mm;bottom:-8mm;width:40mm;height:40mm;border-radius:50%;border:.5mm solid rgba(29,90,214,.10)}
-.sfl .l-ph{position:absolute;left:3.2mm;top:13.4mm;width:21mm;height:27mm;object-fit:cover;border-radius:2mm;border:.6mm solid #0b2547;background:#dbe3f1;display:block}
-.sfl .l-no{position:absolute;left:18.6mm;top:35.4mm;width:8mm;height:8mm;border-radius:50%;background:#d4ff1a;border:.6mm solid #0b2547;color:#0b2547;display:grid;place-items:center;font:3.2mm/1 "Archivo Black",Archivo,sans-serif}
-.sfl .l-role{position:absolute;left:3.2mm;top:42.2mm;width:21mm;text-align:center;border-radius:1mm;background:#0b2547;color:#d4ff1a;padding:.7mm 0;font:1.6mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.15mm;white-space:nowrap;overflow:hidden}
-.sfl .l-fd{position:absolute;left:28mm;right:3.2mm;top:14mm;display:grid;gap:2.1mm}
-.sfl .l-fd div{display:grid;grid-template-columns:15mm 1fr;align-items:baseline;border-bottom:.2mm solid #e3e9f4;padding-bottom:.7mm}
-.sfl .l-fd i{font:normal 1.55mm/1.1 "Archivo Black",Archivo,sans-serif;letter-spacing:.15mm;color:#6a7fa8}
-.sfl .l-fd b{font:2.5mm/1.15 "Archivo Black",Archivo,sans-serif;color:#0b2547;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.sfl .l-fd .l-nm b{font-size:3mm;text-transform:uppercase}
-.sfl .l-fd .l-nm.l-s b{font-size:2.25mm}
-.sfl .l-ft{position:absolute;left:0;right:0;bottom:0;height:5.4mm;background:#d4ff1a;display:flex;align-items:center;justify-content:space-between;padding:0 3.2mm;font:1.6mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.15mm;color:#0b2547}
-.sfl .l-ft b{font-size:2.2mm;letter-spacing:.3mm;color:#1d5ad6}
-/* official lanskap: header lime */
-.sfl.l-of .l-hd{background:linear-gradient(100deg,#9fc400 0%,#d4ff1a 70%,#e6ff6a 100%)}
-.sfl.l-of .l-hd::after{background:#1d5ad6}
-.sfl.l-of .l-lg{background:#0b2547;color:#d4ff1a}.sfl.l-of .l-tt{color:#0b2547}.sfl.l-of .l-tt b{color:#1d5ad6}
-.sfl.l-of .l-kat{background:#0b2547;color:#d4ff1a}
-.sfl.l-of .l-role{background:#d4ff1a;color:#0b2547;border:.3mm solid #0b2547}
-.sfl.l-of .l-ft{background:#0b2547;color:#fff}.sfl.l-of .l-ft b{color:#d4ff1a}
-/* belakang lanskap */
-.sfl.l-bk{background:#0b2547;color:#fff}
-.sfl.l-bk.l-of{background:#16330a}
-.sfl .l-fld{position:absolute;inset:0;width:100%;height:100%;opacity:.15}
-.sfl .l-qb{position:absolute;left:4mm;top:5mm;width:31mm;height:31mm;background:#fff;border-radius:2.2mm;padding:1.5mm;border:.7mm solid #d4ff1a}
-.sfl .l-qb svg{width:100%;height:100%;display:block}
-.sfl .l-kd{position:absolute;left:4mm;top:37.6mm;width:31mm;text-align:center;font:2.3mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.25mm}
-.sfl .l-rt{position:absolute;left:39mm;right:3.5mm;top:4.6mm}
-.sfl .l-rt h4{font:3.6mm/1 "Bagel Fat One","Archivo Black",sans-serif;color:#d4ff1a;letter-spacing:.1mm}
-.sfl .l-rt h5{font:1.5mm/1.2 "Archivo Black",Archivo,sans-serif;letter-spacing:.25mm;color:#c9d6f5;margin-top:.7mm}
-.sfl .l-rt p{font-size:1.85mm;line-height:1.3;color:#dfe7fb;margin-top:1.6mm}.sfl .l-rt p b{color:#d4ff1a}
-.sfl .l-rt ul{list-style:none;padding:0;margin-top:1.2mm;display:grid;gap:.45mm;font-size:1.55mm;line-height:1.25;color:#c9d6f5}
-.sfl .l-rt li{padding-left:2.2mm;position:relative}
-.sfl .l-rt li::before{content:"";position:absolute;left:0;top:.6mm;width:1.1mm;height:1.1mm;border-radius:50%;background:#d4ff1a}
-.sfl .l-mas{position:absolute;right:3mm;bottom:5.6mm;display:flex;gap:.6mm;align-items:flex-end}
-.sfl .l-mas img{height:8mm;width:auto;display:block}
-.sfl.l-bk .l-ft{height:4.8mm;justify-content:flex-start;gap:3mm;background:#d4ff1a;color:#0b2547}
+.sfl .l-blob{position:absolute;right:-14mm;bottom:-20mm;width:52mm;height:46mm;border-radius:50%;background:#d4ff1a}
+.sfl .l-blob2{position:absolute;right:-6mm;bottom:-24mm;width:40mm;height:36mm;border-radius:50%;background:#bdf000}
+.sfl .l-hd{position:absolute;left:3.2mm;top:2.8mm;display:flex;align-items:center;gap:1.6mm;z-index:3}
+.sfl .l-lg{width:7.4mm;height:7.4mm;border-radius:2.2mm;background:#1d5ad6;color:#d4ff1a;display:grid;place-items:center;font:2.7mm/1 "Bagel Fat One","Archivo Black",sans-serif;transform:rotate(-6deg);box-shadow:.5mm .5mm 0 #0b2547}
+.sfl .l-tt{font:1.5mm/1.1 "Archivo Black",Archivo,sans-serif;letter-spacing:.2mm;color:#3d5a96}
+.sfl .l-tt b{display:block;font:3.3mm/1 "Bagel Fat One","Archivo Black",sans-serif;color:#1d5ad6;letter-spacing:.05mm;margin-top:.3mm}
+.sfl .l-tag{position:absolute;left:31mm;top:11.6mm;z-index:3;background:#0b2547;color:#fff;border-radius:99mm;padding:.75mm 2mm;font:1.65mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.25mm}
+.sfl .l-kat{position:absolute;right:3.2mm;top:2.4mm;z-index:3;width:13mm;height:13mm;border-radius:50%;background:#ff8a80;background:linear-gradient(140deg,#ffb36b,#ff6f91);color:#fff;
+  display:grid;place-items:center;font:3.9mm/1 "Bagel Fat One","Archivo Black",sans-serif;transform:rotate(10deg);border:.6mm dashed #fff;box-shadow:0 0 0 .5mm #ff6f91}
+.sfl .l-phw{position:absolute;left:4mm;top:12.6mm;width:23.5mm;height:29.5mm;z-index:2;transform:rotate(-4deg);background:#fff;border-radius:2.4mm;padding:1.1mm;box-shadow:.7mm .9mm 0 rgba(11,37,71,.18)}
+.sfl .l-ph{width:100%;height:100%;object-fit:cover;border-radius:1.6mm;background:#cfdcf3;display:block}
+.sfl .l-tape{position:absolute;left:7mm;top:-1.6mm;width:9mm;height:3.2mm;background:rgba(212,255,26,.85);transform:rotate(6deg);border-radius:.4mm}
+.sfl .l-no{position:absolute;left:20.5mm;top:35.2mm;z-index:4;width:9mm;height:9mm;border-radius:50%;background:#fff;border:.7mm solid #0b2547;color:#0b2547;display:grid;place-items:center;
+  font:3.8mm/1 "Bagel Fat One","Archivo Black",sans-serif;box-shadow:.5mm .5mm 0 #0b2547}
+.sfl .l-bd{position:absolute;left:31mm;right:4mm;top:16mm;z-index:3}
+.sfl .l-nm{font:4.3mm/1.02 "Bagel Fat One","Archivo Black",sans-serif;color:#0b2547;letter-spacing:.05mm;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sfl .l-nm.l-s{font-size:3.5mm}
+.sfl .l-sc{margin-top:1.1mm;font:700 2.3mm/1.15 Archivo,sans-serif;color:#3d5a96;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:32mm}
+.sfl .l-chips{display:flex;flex-wrap:wrap;gap:1mm;margin-top:1.6mm;max-width:31mm}
+.sfl .l-chips span{border-radius:99mm;padding:.75mm 1.8mm;font:1.85mm/1 "Archivo Black",Archivo,sans-serif;background:#fff;color:#0b2547;border:.35mm solid #0b2547}
+.sfl .l-chips .l-c1{background:#1d5ad6;color:#fff;border-color:#1d5ad6}
+.sfl .l-mas{position:absolute;right:1.5mm;bottom:5.2mm;height:22mm;width:auto;z-index:2;display:block}
+.sfl .l-ft{position:absolute;left:0;right:0;bottom:0;height:5.6mm;z-index:3;background:#0b2547;display:flex;align-items:center;justify-content:space-between;padding:0 3.4mm;
+  font:1.6mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.2mm;color:#c9d6f5}
+.sfl .l-ft b{font:2.3mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.35mm;color:#d4ff1a}
+/* official: nuansa lime Tuzuu */
+.sfl.l-of{background:radial-gradient(circle at 12% 88%,rgba(42,109,240,.35) 0 1.1mm,transparent 1.2mm),radial-gradient(circle at 46% 9%,rgba(29,90,214,.25) 0 .8mm,transparent .9mm),
+    radial-gradient(circle at 58% 80%,rgba(255,138,128,.45) 0 .9mm,transparent 1mm),radial-gradient(circle at 93% 30%,rgba(29,90,214,.2) 0 1.3mm,transparent 1.4mm),linear-gradient(160deg,#f7ffd9 0%,#ecffb0 100%)}
+.sfl.l-of .l-blob{background:#2a6df0}.sfl.l-of .l-blob2{background:#1d5ad6}
+.sfl.l-of .l-lg{background:#0b2547}
+.sfl.l-of .l-tag{background:#1d5ad6}
+.sfl.l-of .l-tape{background:rgba(42,109,240,.55)}
+.sfl.l-of .l-chips .l-c1{background:#0b2547;border-color:#0b2547;color:#d4ff1a}
+.sfl.l-of .l-ft{background:#1d5ad6}
+/* belakang: maskot memegang papan QR */
+.sfl.l-bk{background:radial-gradient(circle at 10% 20%,rgba(255,255,255,.22) 0 1.2mm,transparent 1.3mm),radial-gradient(circle at 88% 14%,rgba(255,255,255,.18) 0 1.8mm,transparent 1.9mm),
+    radial-gradient(circle at 20% 55%,rgba(212,255,26,.5) 0 .7mm,transparent .8mm),radial-gradient(circle at 80% 52%,rgba(255,255,255,.25) 0 .9mm,transparent 1mm),
+    linear-gradient(180deg,#2f78ff 0%,#1d5ad6 55%,#174bb8 100%);color:#fff}
+.sfl.l-bk.l-of{background:radial-gradient(circle at 10% 20%,rgba(255,255,255,.35) 0 1.2mm,transparent 1.3mm),radial-gradient(circle at 88% 14%,rgba(255,255,255,.3) 0 1.8mm,transparent 1.9mm),
+    linear-gradient(180deg,#e9ff7a 0%,#d4ff1a 60%,#b9e600 100%);color:#0b2547}
+.sfl .l-grass{position:absolute;left:0;right:0;bottom:0;height:9.5mm;background:repeating-linear-gradient(90deg,#3db54a 0 6mm,#36a843 6mm 12mm);z-index:1}
+.sfl .l-grass::before{content:"";position:absolute;left:-2mm;right:-2mm;top:-2.2mm;height:4.4mm;border-radius:50%;background:#3db54a}
+.sfl .l-grass svg{position:absolute;inset:0;width:100%;height:100%}
+.sfl .l-bh{position:absolute;left:0;right:0;top:2.6mm;text-align:center;z-index:2}
+.sfl .l-bh h4{font:4.4mm/1 "Bagel Fat One","Archivo Black",sans-serif;color:#d4ff1a;letter-spacing:.1mm;text-shadow:.45mm .45mm 0 #0b2547}
+.sfl.l-of .l-bh h4{color:#1d5ad6;text-shadow:.45mm .45mm 0 #fff}
+.sfl .l-bh p{font:600 1.65mm/1.2 Archivo,sans-serif;margin-top:.5mm;opacity:.95}
+.sfl .l-qb{position:absolute;left:26.3mm;top:10.6mm;width:33mm;height:36.2mm;z-index:2;background:#fff;border-radius:3mm;border:.9mm solid #0b2547;box-shadow:.8mm .8mm 0 #0b2547;text-align:center;padding:1.5mm 2mm 0}
+.sfl .l-qb svg{width:26.5mm;height:26.5mm;display:block;margin:0 auto}
+.sfl .l-kd{font:2.25mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.3mm;color:#0b2547;margin-top:1mm}
+.sfl .l-sm{font:700 1.4mm/1.1 Archivo,sans-serif;color:#3d5a96;margin-top:.6mm}
+.sfl .l-m1,.sfl .l-m2{position:absolute;z-index:3;display:block;width:auto}
+.sfl .l-m1{left:4.2mm;bottom:2.4mm;height:27mm}
+.sfl .l-m2{right:2.6mm;bottom:2.6mm;height:25.5mm;transform:scaleX(-1)}
+.sfl .l-bf{position:absolute;left:0;right:0;bottom:.9mm;z-index:4;text-align:center;font:1.65mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:.25mm;color:#fff;text-shadow:0 .3mm 0 rgba(0,0,0,.25)}
+.sfl .l-rl{position:absolute;left:3mm;top:11mm;width:20mm;z-index:2;font:600 1.45mm/1.25 Archivo,sans-serif}
 /* lembar cetak lanskap: 2 × 4 kartu */
 .sfc-root .sfc-page.ls{grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:9mm 8mm}
 .sfc-root .sfc-page .sfl{outline:.15mm dashed #9aa7c2;outline-offset:.6mm}
@@ -132,31 +149,29 @@
 
   const desain = () => (window.SFLX && window.SFLX.CFG && window.SFLX.CFG.idcardDesain) || "lanskap";
   function frontL(p) {
-    const of = !!p.peran, panjang = String(p.nama).length > 24;
-    return `<div class="sfl ${of ? "l-of" : ""}"><span class="l-wm"></span>
-      <div class="l-hd"><span class="l-lg">SFL</span><span class="l-tt">STUDENT FOOTBALL LEAGUE · KARTU ${of ? "OFFICIAL" : "PEMAIN"}<b>JUNIOR ${esc(p.season)}</b></span></div>
+    const of = !!p.peran, panjang = String(p.nama).length > 20;
+    return `<div class="sfl ${of ? "l-of" : ""}"><span class="l-blob"></span><span class="l-blob2"></span>
+      <div class="l-hd"><span class="l-lg">SFL</span><span class="l-tt">STUDENT FOOTBALL LEAGUE<b>Junior ${esc(p.season)}</b></span></div>
       <span class="l-kat">${esc(p.kategori)}</span>
-      ${p.foto ? `<img class="l-ph" src="${esc(p.foto)}" alt="">` : `<span class="l-ph"></span>`}
+      <span class="l-tag">${of ? esc(PERAN[p.peran] || "OFFICIAL") : "KARTU PEMAIN"}</span>
+      <div class="l-phw"><span class="l-tape"></span>${p.foto ? `<img class="l-ph" src="${esc(p.foto)}" alt="">` : `<span class="l-ph"></span>`}</div>
       ${!of && p.no ? `<span class="l-no">${esc(p.no)}</span>` : ""}
-      <span class="l-role">${of ? esc(PERAN[p.peran] || "OFFICIAL") : "PEMAIN"}</span>
-      <div class="l-fd"><div class="l-nm ${panjang ? "l-s" : ""}"><i>NAMA</i><b>${esc(p.nama)}</b></div>
-        <div><i>SEKOLAH</i><b>${esc(p.sekolah)}</b></div>
-        <div><i>KATEGORI</i><b>${esc(p.kategori)}${!of && p.no ? ` · No. ${esc(p.no)}` : ""}</b></div>
-        <div><i>MUSIM</i><b>SFL ${esc(p.season)}</b></div></div>
+      <div class="l-bd"><div class="l-nm ${panjang ? "l-s" : ""}">${esc(p.nama)}</div>
+        <div class="l-sc">${esc(p.sekolah)}</div>
+        <div class="l-chips"><span class="l-c1">${esc(p.kategori)}</span>${!of && p.no ? `<span>No. ${esc(p.no)}</span>` : ""}<span>Musim ${esc(p.season)}</span></div></div>
+      <img class="l-mas" src="/img/maskot/${of ? "monster-sapa" : "tetes-bola"}.webp" alt="">
       <div class="l-ft"><span>ID</span><b>${esc(p.kode || "-")}</b><span>${of ? "OFFICIAL" : "PLAYER"}</span></div></div>`;
   }
-  const FIELD_L = `<svg class="l-fld" viewBox="0 0 85.6 54" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#d4ff1a" stroke-width=".35">
-    <rect x="2.5" y="2.5" width="80.6" height="44.5" rx="1"/><line x1="42.8" y1="2.5" x2="42.8" y2="47"/><circle cx="42.8" cy="24.75" r="7"/>
-    <rect x="2.5" y="14" width="8" height="21.5"/><rect x="75.1" y="14" width="8" height="21.5"/></g></svg>`;
+  const GRASS = `<svg viewBox="0 0 85.6 9.5" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".3">
+    <line x1="0" y1="2" x2="85.6" y2="2"/><path d="M36.8 2 a6 6 0 0 0 12 0"/></g></svg>`;
   function backL(p) {
     const qr = p.qr && X().qrSvg ? X().qrSvg(X().qrUrl(p.qr)) : "";
-    return `<div class="sfl l-bk ${p.peran ? "l-of" : ""}">${FIELD_L}
-      <div class="l-qb">${qr}</div><div class="l-kd">${esc(p.kode || "-")}</div>
-      <div class="l-rt"><h4>SFL ${esc(p.season)}</h4><h5>KARTU IDENTITAS ${p.peran ? "OFFICIAL" : "PEMAIN"}</h5>
-        <p>Tunjukkan & <b>scan di meja registrasi</b> setiap hari pertandingan.</p>
-        <ul><li>Hanya berlaku untuk pemilik kartu; foto dicocokkan panitia.</li><li>Berlaku seluruh musim ${esc(p.season)} untuk semua event yang diikuti tim.</li><li>Bila menemukan kartu ini, serahkan ke panitia SFL.</li></ul></div>
-      <div class="l-mas"><img src="/img/maskot/tetes-sapa.webp" alt=""><img src="/img/maskot/monster-sapa.webp" alt=""></div>
-      <div class="l-ft"><span>sfliga.com</span><span>@sfleaguee</span></div></div>`;
+    return `<div class="sfl l-bk ${p.peran ? "l-of" : ""}">
+      <div class="l-bh"><h4>Scan aku, ya!</h4><p>di meja registrasi setiap hari pertandingan</p></div>
+      <div class="l-qb">${qr}<div class="l-kd">${esc(p.kode || "-")}</div><div class="l-sm">Berlaku seluruh musim ${esc(p.season)}</div></div>
+      <div class="l-grass">${GRASS}</div>
+      <img class="l-m1" src="/img/maskot/monster-sapa.webp" alt=""><img class="l-m2" src="/img/maskot/tetes-sapa.webp" alt="">
+      <div class="l-bf">sfliga.com · @sfleaguee</div></div>`;
   }
   function front(p, d) { return (d || desain()) === "potret" ? frontP(p) : frontL(p); }
   function back(p, d) { return (d || desain()) === "potret" ? backP(p) : backL(p); }
