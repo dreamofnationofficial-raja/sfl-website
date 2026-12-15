@@ -70,7 +70,6 @@
     radial-gradient(ellipse 36mm 26mm at 82% 6%,rgba(160,200,255,.55),transparent 70%),radial-gradient(ellipse 30mm 22mm at 30% 0%,rgba(42,109,240,.55),transparent 70%),
     linear-gradient(125deg,#071a36 0%,#0b2547 40%,#163f8f 78%,#1d5ad6 100%)}
 .sfl *{box-sizing:border-box;margin:0}
-.sfl .l-slot{position:absolute;left:50%;top:2mm;width:11mm;height:2.4mm;margin-left:-5.5mm;border-radius:1.2mm;background:rgba(0,0,0,.45);border:.25mm solid rgba(255,255,255,.3);z-index:6}
 .sfl .l-st{position:absolute;z-index:1;width:30mm;height:1.3mm;background:#d4ff1a;transform:rotate(-38deg);border-radius:1mm}
 .sfl .l-st.a{left:-9mm;top:5mm}.sfl .l-st.b{left:-9mm;top:8.6mm;height:.6mm;opacity:.8}
 .sfl .l-st.c{right:-5mm;bottom:2.6mm;width:12mm;z-index:5}.sfl .l-st.d{right:-5mm;bottom:.4mm;width:12mm;height:.6mm;opacity:.8;z-index:5}
@@ -157,8 +156,7 @@
   const desain = () => (window.SFLX && window.SFLX.CFG && window.SFLX.CFG.idcardDesain) || "lanskap";
   function frontL(p) {
     const of = !!p.peran, panjang = String(p.nama).length > 18, ini = (String(p.sekolah || "?").replace(/^(SD|SDN|SDIT|SDI|MI|SSB)\s+/i, "").match(/[A-Za-z0-9]+/g) || ["?"]).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-    return `<div class="sfl ${of ? "l-of" : ""}"><span class="l-slot"></span>
-      <span class="l-st a"></span><span class="l-st b"></span><span class="l-st c"></span><span class="l-st d"></span>
+    return `<div class="sfl ${of ? "l-of" : ""}"><span class="l-st a"></span><span class="l-st b"></span><span class="l-st c"></span><span class="l-st d"></span>
       <img class="l-em" src="/img/logo-sfl-junior.webp" alt="SFL">
       <div class="l-hd"><i>STUDENT FOOTBALL LEAGUE</i><b>Junior ${esc(p.season)}</b>
         <small>BERMAIN <span>•</span> BERSAING <span>•</span> BERPRESTASI</small>
@@ -176,7 +174,6 @@
   function backL(p) {
     const qr = p.qr && X().qrSvg ? X().qrSvg(X().qrUrl(p.qr)) : "";
     return `<div class="sfl l-bk ${p.peran ? "l-of" : ""}">
-      <span class="l-slot"></span>
       <div class="l-bh"><h4>Scan aku, ya!</h4><p>di meja registrasi setiap hari pertandingan</p></div>
       <div class="l-qb">${qr}<div class="l-kd">${esc(p.kode || "-")}</div><div class="l-sm">Berlaku seluruh musim ${esc(p.season)}<br>Temukan kartu ini? Serahkan ke panitia</div></div>
       <div class="l-grass">${GRASS}</div>
