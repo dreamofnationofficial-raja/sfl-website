@@ -244,14 +244,14 @@
   const infoAg = (r) => { if (!r.agenda_id && !r.kategori) return "Untuk semua sekolah";
     const ag = (S.agenda || []).find((a) => a.id === r.agenda_id);
     return [r.agenda_id ? (ag ? ag.nama : "Peserta event") : "", r.kategori || ""].filter(Boolean).join(" · "); };
-  const infoCard = (r, since) => `<article class="info${r.penting ? " penting" : ""}${isNew(r, since) ? " baru" : ""}">
+  const infoCard = (r, since) => `<article class="ann${r.penting ? " penting" : ""}${isNew(r, since) ? " baru" : ""}">
       <div class="im">${isNew(r, since) ? `<span class="tg nw">Baru</span>` : ""}${r.sematkan ? `<span class="tg pin">📌 Disematkan</span>` : ""}${r.penting ? `<span class="tg pk">Penting</span>` : ""}
         <span class="tg">${esc(infoAg(r))}</span><span>${fmtWaktu(r.created_at)}</span></div>
       <h3>${esc(r.judul)}</h3><div class="ix">${teks(r.isi)}</div></article>`;
   function renderInfo() {
     const since = seenAt();
     app.innerHTML = `${pnav("info")}<div class="hero-mini"><h1>Pengumuman</h1><p>Kabar resmi dari panitia SFL untuk ${esc(S.school.nama)}: technical meeting, jadwal, lokasi, dan info penting lain.</p></div>
-      <div class="infos">${infoOrder().map((r) => infoCard(r, since)).join("") || `<div class="card"><p class="muted" style="margin:0">Belum ada pengumuman. Kabar dari panitia akan muncul di sini.</p></div>`}</div>`;
+      <div class="anns">${infoOrder().map((r) => infoCard(r, since)).join("") || `<div class="card"><p class="muted" style="margin:0">Belum ada pengumuman. Kabar dari panitia akan muncul di sini.</p></div>`}</div>`;
     if (S.info.length) { try { localStorage.setItem(seenKey(), new Date().toISOString()); } catch {} }
     const b = $(".pnav a[href='#info'] b"); if (b) b.remove();
   }
@@ -366,7 +366,7 @@
     else if (t.status_bayar === "ditolak") { next = "Bukti bayar ditolak. Upload ulang bukti yang benar."; cls = "bad"; }
     else if (t.status_bayar === "belum") next = "Disetujui! Tinggal transfer biaya & upload bukti bayar.";
     else if (t.status_bayar === "menunggu_cek") next = "Bukti bayar sedang dicek panitia.";
-    else { next = "Siap main! ID card dicetak panitia, bawa saat registrasi."; cls = "ok"; }
+    else { next = "Siap main! Unduh & cetak ID card di halaman tim, bawa saat registrasi."; cls = "ok"; }
     const now = done.indexOf(false);
     return { done, now, next, cls, bad: t.status === "perlu_perbaikan" || t.status_bayar === "ditolak" };
   }
@@ -409,7 +409,7 @@
     const wa = waLink(`Halo panitia SFL, saya dari ${sc.nama} (akun ${S.user.email}). Saya mau bertanya soal pendaftaran SFL ${CFG.season}.`);
     const top = infoOrder().filter((r) => r.sematkan || isNew(r)).slice(0, 2);
     app.innerHTML = `${pnav("dash")}<div class="hero-mini"><h1>${esc(sc.nama)}</h1><p>Akun tim SFL · ${esc(sc.kota || "")} · Musim ${CFG.season}</p></div>
-      ${top.length ? `<div class="card"><div class="spread"><h2>Pengumuman</h2><a class="btn ghost sm" href="#info">Lihat semua (${S.info.length})</a></div><div class="infos">${top.map((r) => infoCard(r)).join("")}</div></div>` : ""}
+      ${top.length ? `<div class="card"><div class="spread"><h2>Pengumuman</h2><a class="btn ghost sm" href="#info">Lihat semua (${S.info.length})</a></div><div class="anns">${top.map((r) => infoCard(r)).join("")}</div></div>` : ""}
       <div class="card"><div class="spread" style="align-items:flex-start"><div><h2>Profil sekolah</h2>
           <p class="muted small" style="margin:2px 0 0">Logo dipakai di website, bagan, dan konten Instagram SFL. <b>Wajib</b> sebelum mengajukan verifikasi.</p>
           <p class="tiny" style="margin:4px 0 0">PNG/JPG maks 2 MB, sebaiknya PNG latar transparan berbentuk persegi.</p></div>
@@ -551,7 +551,7 @@
       draft: ["info", "Lengkapi semua data lalu tekan <b>Ajukan verifikasi</b>."],
       diajukan: ["info", "Data sedang diperiksa panitia. Selama proses ini data dikunci dan tidak bisa diubah."],
       perlu_perbaikan: ["bad", `<b>Panitia meminta perbaikan:</b> ${esc(t.catatan_admin || "lihat catatan di pemain.")}<br>Perbaiki data lalu ajukan ulang.`],
-      disetujui: ["ok", "Tim sudah <b>disetujui</b>. ID card pemain akan dicetak panitia."]
+      disetujui: ["ok", "Tim sudah <b>disetujui</b>. Unduh & cetak ID card di bagian “7. ID card” di bawah."]
     }[t.status];
 
     app.innerHTML = `<div class="noprint"><button class="backlink" type="button" id="back"><i aria-hidden="true"></i><span><small>Kembali</small>Tim saya & kalender</span></button></div>

@@ -13,7 +13,7 @@ if (window.top === window.self) location.replace("/admin/#info"); else document.
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/portal/portal.css">
 <style>
-.info .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ann .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .chk{display:flex;flex-wrap:wrap;gap:10px 18px}
 .chk label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-weight:600;cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;accent-color:var(--blue)}
@@ -98,7 +98,7 @@ if (window.top === window.self) location.replace("/admin/#info"); else document.
     app.innerHTML = `<div class="spread"><h1>Pengumuman</h1><div class="row"><button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button><button class="btn gold" id="new" type="button">+ Tulis pengumuman</button></div></div>
       <p class="muted small" style="margin:6px 0 0">Pengumuman tampil di Akun Tim sekolah (menu <b>Pengumuman</b>), lengkap dengan tanda “baru”. Kirim ke semua sekolah, atau hanya peserta event / kategori tertentu.</p>
       <div class="sumrow" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><span class="badge ok">Tampil: ${tampil}</span><span class="badge">Disembunyikan: ${D.rows.length - tampil}</span><span class="badge info">Akun sekolah: ${D.schools}</span></div>
-      <div class="infos">${ordered().map((r) => `<article class="info${r.penting ? " penting" : ""}${r.tampil ? "" : " mati"}">
+      <div class="anns">${ordered().map((r) => `<article class="ann${r.penting ? " penting" : ""}${r.tampil ? "" : " mati"}">
           <div class="im">${r.sematkan ? `<span class="tg pin">📌 Disematkan</span>` : ""}${r.penting ? `<span class="tg pk">Penting</span>` : ""}${r.tampil ? "" : `<span class="tg off">Disembunyikan</span>`}
             <span class="tg">${esc(target(r))}</span><span>${fmtWaktu(r.created_at)}${r.updated_at && r.updated_at.slice(0, 16) !== r.created_at.slice(0, 16) ? " · diubah " + fmtWaktu(r.updated_at) : ""}</span></div>
           <h3>${esc(r.judul)}</h3>
