@@ -169,8 +169,8 @@
       };
     } else {
       body.innerHTML = `<form id="fDaftar" class="grid">
-        <label>Nama sekolah / SSB<input name="nama_sekolah" required placeholder="Contoh: SD Harapan Bangsa" autocomplete="organization"></label>
-        <label>Kota Regional Series<select name="kota" required>${CFG.kota.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
+        <label>Nama Sekolah<input name="nama_sekolah" required placeholder="Contoh: SD Harapan Bangsa" autocomplete="organization"></label>
+        <label>Regional Sekolah<select name="kota" required>${CFG.kota.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
         <div class="grid g2">
           <label>Nama penanggung jawab<input name="pic_nama" required autocomplete="name"></label>
           <label>WhatsApp penanggung jawab<input name="pic_wa" type="tel" inputmode="tel" required placeholder="08xx" autocomplete="tel"></label>
