@@ -330,6 +330,59 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
         <ul class="small">${unreg.map((g) => { const m = S.matches.find((x) => x.id === g.match_id); return `<li><a href="#m/${g.match_id}">${esc(m?.kode)}</a> · ${esc(tName(g.team_id))} · ${g.no_punggung ? "#" + g.no_punggung : "nomor tidak dicatat"}</li>`; }).join("")}</ul></div>` : ""}`;
   }
 
+  /* ---------- Skuad khusus per kompetisi ---------- */
+  const PERAN_OF = { pelatih: "Pelatih", asisten_pelatih: "Asisten pelatih" };
+  async function loadSquads(e) {
+    const box = $("#squadList"); if (!box) return;
+    const ids = S.ets.map((x) => x.team_id);
+    const [q, p, o] = await Promise.all([
+      sb.from("event_squad").select("team_id,player_id,official_id").eq("event_id", e.id),
+      sb.from("players").select("id,team_id,nama,no_punggung").in("team_id", ids).eq("status", "disetujui"),
+      sb.from("officials").select("id,team_id,nama,peran").in("team_id", ids).eq("status", "disetujui")
+    ]);
+    if (q.error || p.error) { box.innerHTML = `<p class="note bad">${esc(errMsg(q.error || p.error))}</p>`; return; }
+    const D = { rows: q.data, players: p.data, officials: o.error ? [] : o.data };
+    box.innerHTML = [...S.ets].sort((a, b) => a.nama.localeCompare(b.nama)).map((t) => {
+      const sq = D.rows.filter((r) => r.team_id === t.team_id), np = sq.filter((r) => r.player_id).length, no = sq.filter((r) => r.official_id).length;
+      const tot = D.players.filter((x) => x.team_id === t.team_id).length;
+      return `<div class="spread" style="padding:8px 0;border-top:1px solid var(--line)"><span><b>${esc(t.nama)}</b><br>
+        ${sq.length ? `<span class="badge ok">Skuad: ${np} pemain${no ? ` + ${no} official` : ""}</span>` : `<span class="tiny">Belum diatur: semua ${tot} pemain disetujui boleh masuk</span>`}</span>
+        <button class="btn ghost sm" type="button" data-squad="${t.team_id}">${sq.length ? "Ubah skuad" : "Atur skuad"}</button></div>`;
+    }).join("");
+    $$("[data-squad]", box).forEach((b) => (b.onclick = () => openSquad(e, S.ets.find((x) => x.team_id === b.dataset.squad), D)));
+  }
+  function openSquad(e, t, D) {
+    const ps = D.players.filter((x) => x.team_id === t.team_id).sort((a, b) => (a.no_punggung ?? 99) - (b.no_punggung ?? 99));
+    const os = D.officials.filter((x) => x.team_id === t.team_id);
+    const cur = D.rows.filter((r) => r.team_id === t.team_id), has = cur.length > 0;
+    const inP = new Set(cur.map((r) => r.player_id)), inO = new Set(cur.map((r) => r.official_id));
+    const item = (kind, x, lbl, on) => `<label class="check" style="padding:6px 0"><input type="checkbox" data-sq="${kind}" value="${x.id}" ${on ? "checked" : ""}><span>${lbl}</span></label>`;
+    openDlg(`Skuad ${t.nama} · ${e.kompetisi}`,
+      `<p class="small muted" style="margin:0">Centang yang dibawa ke ${esc(e.kompetisi)}${e.kota ? " " + esc(e.kota) : ""} ${esc(e.kategori)}. Yang tidak dicentang akan ditolak saat registrasi.</p>
+       <div class="row"><button class="btn ghost sm" type="button" id="sqAll">Centang semua</button><button class="btn ghost sm" type="button" id="sqNone">Kosongkan</button><span class="tiny" id="sqCnt"></span></div>
+       <h4 style="margin:6px 0 0">Pemain</h4><div>${ps.map((x) => item("p", x, `<b>#${x.no_punggung ?? "-"}</b> ${esc(x.nama)}`, has ? inP.has(x.id) : false)).join("") || `<p class="muted small">Belum ada pemain disetujui.</p>`}</div>
+       ${os.length ? `<h4 style="margin:6px 0 0">Official</h4><div>${os.map((x) => item("o", x, `${esc(x.nama)} <span class="tiny">${esc(PERAN_OF[x.peran] || x.peran)}</span>`, has ? inO.has(x.id) : true)).join("")}</div>` : ""}`,
+      `${has ? `<button class="btn ghost" type="button" id="sqReset" style="margin-right:auto">Hapus skuad (semua boleh)</button>` : ""}<button class="btn ghost" type="button" data-close>Batal</button><button class="btn gold" type="button" id="sqSave">Simpan skuad</button>`, () => {
+        const cnt = () => { const n = $$("[data-sq=p]:checked").length; $("#sqCnt").textContent = `${n} pemain dipilih`; };
+        $$("[data-sq]").forEach((c) => (c.onchange = cnt)); cnt();
+        $("#sqAll").onclick = () => { $$("[data-sq]").forEach((c) => (c.checked = true)); cnt(); };
+        $("#sqNone").onclick = () => { $$("[data-sq=p]").forEach((c) => (c.checked = false)); cnt(); };
+        const done = async (rows, msg) => {
+          const del = await sb.from("event_squad").delete().eq("event_id", e.id).eq("team_id", t.team_id);
+          if (del.error) return toast(errMsg(del.error), true);
+          if (rows.length) { const ins = await sb.from("event_squad").insert(rows); if (ins.error) return toast(errMsg(ins.error), true); }
+          dlg.close(); toast(msg); loadSquads(e);
+        };
+        $("#sqReset") && ($("#sqReset").onclick = () => confirm(`Hapus skuad ${t.nama}? Semua pemain & official yang disetujui boleh masuk lagi.`) && done([], "Skuad dihapus."));
+        $("#sqSave").onclick = () => {
+          const pk = $$("[data-sq=p]:checked").map((c) => c.value), ok = $$("[data-sq=o]:checked").map((c) => c.value);
+          if (!pk.length) return toast("Centang minimal 1 pemain.", true);
+          const base = { event_id: e.id, team_id: t.team_id };
+          done([...pk.map((id) => ({ ...base, player_id: id })), ...ok.map((id) => ({ ...base, official_id: id }))], `Skuad ${t.nama} tersimpan: ${pk.length} pemain${ok.length ? ` + ${ok.length} official` : ""}.`);
+        };
+      });
+  }
+
   /* ---------- Tim & format ---------- */
   async function tabSetup() {
     const e = S.ev, body = $("#tabBody"), set = { ...(CFG.jadwalDefault || {}), ...(e.pengaturan || {}) };
@@ -378,6 +431,10 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
         </div>
         <div class="sum" id="est"></div>
         <label class="check" style="margin-top:12px"><input type="checkbox" id="sPub" ${e.publik ? "checked" : ""}> Tampilkan jadwal, hasil, klasemen & bagan di sfliga.com</label></div>
+
+      ${S.ets.length ? `<div class="card"><h3>4. Skuad khusus <span class="tiny">(opsional)</span></h3>
+        <p class="small muted" style="margin:4px 0 0">Untuk kompetisi seperti <b>Grand Champions</b>: pilih pemain & official yang dibawa tiap tim. Saat registrasi, hanya mereka yang VALID. Tim yang skuadnya tidak diatur: semua pemain & official yang disetujui boleh masuk.</p>
+        <div class="tlist" id="squadList"><p class="muted small">Memuat skuad…</p></div></div>` : ""}
 
       ${locked ? `<p class="note warn">Kompetisi sudah berjalan (ada laga dimulai/gol tercatat), jadi tim & format dikunci. Info & jadwal tetap bisa diubah.</p>` : ""}
       <div class="sticky-act"><button class="btn gold" type="button" id="saveInfo">Simpan info</button>
@@ -435,6 +492,7 @@ if (window.top === window.self) location.replace("/admin/#pertandingan"); else d
       if (rows.length && !(await run(sb.from("event_teams").upsert(rows, { onConflict: "event_id,team_id" })))) return false;
       return true;
     }
+    loadSquads(e);
     $("#saveInfo").onclick = async () => {
       const patch = info(); if (!locked) { patch.jumlah_grup = G(); patch.ukuran_gugur = K(); }
       if (!(await run(sb.from("events").update(patch).eq("id", e.id)))) return;

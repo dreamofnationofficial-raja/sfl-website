@@ -104,3 +104,4 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 
 - **15 Des 2026:** `sfl_scan` kini menolak kartu bila tim tidak ada di `event_teams` event bertanggal hari ini (`supabase/patch-scan-event.sql`, sudah digabung ke `schema.sql`). Alasan: pemain Regional yang timnya tidak lolos tidak boleh masuk Grand Champions. Tab Registrasi menampilkan event hari ini dan hanya menghitung kehadiran tim yang bertanding.
 - **Ganti QR** (admin Pendaftaran, pemain/official disetujui): set `qr_token` acak baru dari browser admin; QR lama tidak ditemukan lagi oleh `sfl_scan`. `kode_id` tetap.
+- **Skuad khusus per kompetisi** (`event_squad`, `supabase/patch-skuad.sql`): diatur admin di Pertandingan → Tim & format → 4. Skuad khusus. `sfl_scan` menolak orang di luar skuad bila tim punya skuad di event hari itu. Registrasi hanya menghitung anggota skuad.

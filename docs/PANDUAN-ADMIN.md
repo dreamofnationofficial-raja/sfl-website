@@ -117,6 +117,12 @@ Satu **kompetisi** = satu kota + satu kategori. Contoh: Regional Series Jakarta 
 - Pemenang tiap laga gugur **otomatis maju** ke laga berikutnya saat ditandai Selesai.
 - Tab **Bagan** dan **Top skor** bisa dilihat kapan saja.
 
+### Skuad khusus (opsional, mis. Grand Champions)
+Di tab **Tim & format**, bagian **4. Skuad khusus**, klik **Atur skuad** pada tim, centang pemain & official yang dibawa, lalu **Simpan skuad**.
+- Saat registrasi, hanya yang ada di skuad yang **VALID**. Yang lain ditolak: "Tidak terdaftar di skuad tim untuk event hari ini".
+- Tim yang skuadnya tidak diatur: semua pemain & official yang disetujui boleh masuk (cocok untuk Regional).
+- **Hapus skuad** mengembalikan tim ke aturan "semua boleh".
+
 ### F. Cetak DSP
 - **Cetak DSP** di halaman laga (satu laga) atau di jadwal (satu hari penuh).
 - Satu lembar per tim per laga: nomor punggung, nama, nomor ID, kolom main/cadangan/kapten/gol/kartu, dan tanda tangan pelatih, wasit, serta pengawas.

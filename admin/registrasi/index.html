@@ -172,15 +172,21 @@ if (window.top === window.self) location.replace("/admin/#registrasi"); else doc
         sb.from("players").select("id,team_id,nama,no_punggung,teams!inner(season)").eq("teams.season", CFG.season).eq("status", "disetujui"),
         sb.from("officials").select("id,team_id,nama,peran,teams!inner(season)").eq("teams.season", CFG.season).eq("status", "disetujui"),
         sb.from("checkins").select("player_id,official_id,created_at").eq("tanggal", d),
-        sb.from("events").select("id,kompetisi,kota,kategori,venue,event_teams(team_id)").eq("season", CFG.season).or(`tgl_hari1.eq.${d},tgl_hari2.eq.${d}`)
+        sb.from("events").select("id,kompetisi,kota,kategori,venue,event_teams(team_id),event_squad(team_id,player_id,official_id)").eq("season", CFG.season).or(`tgl_hari1.eq.${d},tgl_hari2.eq.${d}`)
       ]);
+      if (ev.error) { // database belum punya tabel skuad: ambil tanpa skuad
+        const r = await sb.from("events").select("id,kompetisi,kota,kategori,venue,event_teams(team_id)").eq("season", CFG.season).or(`tgl_hari1.eq.${d},tgl_hari2.eq.${d}`);
+        ev.error = r.error; ev.data = r.data;
+      }
       const err = t.error || p.error || o.error || c.error || ev.error; if (err) throw err;
       // hanya tim yang bertanding di event hari ini yang boleh masuk
       const main = new Set(ev.data.flatMap((e) => e.event_teams.map((x) => x.team_id)));
       $("#evToday").innerHTML = ev.data.length
         ? `<p class="note ok" style="margin-top:12px"><b>Event hari ini:</b> ${ev.data.map((e) => `${esc(e.kompetisi)}${e.kota ? " " + esc(e.kota) : ""} ${esc(e.kategori)} (${e.event_teams.length} tim)`).join(" · ")}. Hanya pemain & official dari tim-tim ini yang VALID.</p>`
         : `<p class="note bad" style="margin-top:12px"><b>Belum ada kompetisi bertanggal hari ini.</b> Semua kartu akan ditolak. Isi tanggal & tim peserta di tab <b>Pertandingan</b> dulu.</p>`;
-      A = { teams: t.data.filter((x) => main.has(x.id)), players: p.data, officials: o.data, in: new Map(c.data.map((x) => [x.player_id || x.official_id, x.created_at])) };
+      // tim yang punya skuad khusus: hanya anggota skuad yang dihitung
+      const squad = new Map(); ev.data.forEach((e) => (e.event_squad || []).forEach((r) => { if (!squad.has(r.team_id)) squad.set(r.team_id, new Set()); squad.get(r.team_id).add(r.player_id || r.official_id); }));
+      A = { squad, teams: t.data.filter((x) => main.has(x.id)), players: p.data, officials: o.data, in: new Map(c.data.map((x) => [x.player_id || x.official_id, x.created_at])) };
       drawAtt();
     } catch (e) { const el = $("#att"); if (el) el.innerHTML = `<p class="note bad">${esc(errMsg(e))}</p>`; }
   }
@@ -191,8 +197,9 @@ if (window.top === window.self) location.replace("/admin/#registrasi"); else doc
     let hadir = 0, total = 0;
     el.innerHTML = list.map((t) => {
       const ppl = [...A.officials.filter((x) => x.team_id === t.id).map((x) => ({ ...x, lbl: PERAN[x.peran] })), ...A.players.filter((x) => x.team_id === t.id).sort((a, b) => (a.no_punggung ?? 99) - (b.no_punggung ?? 99)).map((x) => ({ ...x, lbl: `#${x.no_punggung ?? "-"}` }))];
+      if (A.squad.has(t.id)) { const sq = A.squad.get(t.id); ppl.splice(0, ppl.length, ...ppl.filter((x) => sq.has(x.id))); }
       const n = ppl.filter((x) => A.in.has(x.id)).length; hadir += n; total += ppl.length;
-      return `<details><summary><span><b>${esc(t.schools?.nama)}</b> · ${esc(t.kategori)}${t.status_bayar !== "lunas" ? ` <span class="badge bad">belum lunas</span>` : ""}</span><b>${n}/${ppl.length}</b></summary>
+      return `<details><summary><span><b>${esc(t.schools?.nama)}</b> · ${esc(t.kategori)}${A.squad.has(t.id) ? ` <span class="badge info">skuad</span>` : ""}${t.status_bayar !== "lunas" ? ` <span class="badge bad">belum lunas</span>` : ""}</span><b>${n}/${ppl.length}</b></summary>
         <div class="bar"><i style="width:${ppl.length ? Math.round(n / ppl.length * 100) : 0}%"></i></div>
         <ul>${ppl.map((x) => `<li class="${A.in.has(x.id) ? "in" : "out"}">${A.in.has(x.id) ? "✓" : "○"} ${esc(x.lbl)} ${esc(x.nama)}</li>`).join("")}</ul></details>`;
     }).join("") || `<p class="muted small">Tidak ada tim yang bertanding hari ini${f.kategori || f.q ? " untuk filter ini" : ""}.</p>`;
