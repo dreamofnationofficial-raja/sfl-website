@@ -18,8 +18,13 @@ body{margin:0;background:radial-gradient(60% 40% at 0% 0%,#1d4d8c,transparent 70
 a{color:var(--gold)}
 header{padding:18px max(5vw,18px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 header a.home{font:400 26px var(--fd);color:var(--ink);text-decoration:none}
-header a.back{font:700 15px Archivo,sans-serif;color:var(--ink);text-decoration:none;border:2px solid var(--line);border-radius:10px;padding:10px 16px}
-header a.back:hover{border-color:var(--gold)}
+.backlink{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#07142e;text-decoration:none;border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s,background .15s}
+.backlink i{width:30px;height:30px;border-radius:50%;background:#07142e;display:grid;place-items:center;flex:none}
+.backlink i::before{content:"";width:8px;height:8px;border-left:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:translateX(2px) rotate(45deg)}
+.backlink span{display:flex;flex-direction:column;line-height:1.1}
+.backlink small{font:400 10px var(--fl);letter-spacing:1.5px;color:#5b6b88}
+.backlink b{font:700 15px Archivo,sans-serif}
+.backlink:hover{transform:translateX(-3px);background:var(--gold)}
 main{max-width:820px;margin:0 auto;padding:clamp(32px,6vw,72px) max(5vw,18px) 64px}
 .kicker{color:var(--gold);font-weight:700;font-size:15px;margin:0 0 10px}
 h1{font:400 clamp(38px,6vw,60px)/1.04 var(--fd);margin:0}
@@ -36,10 +41,11 @@ b{color:var(--ink)}
 .toc a{display:inline-block;font:600 14px Archivo,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .toc a:hover{border-color:var(--gold)}
 footer{border-top:1px solid var(--line);padding:24px max(5vw,18px);color:var(--soft);font-size:14px;text-align:center}
+@media (max-width:560px){.backlink small{display:none}}
 </style>
 </head>
 <body>
-<header><a class="home" href="/">SFL</a><a class="back" href="/">← Kembali ke beranda</a></header>
+<header><a class="home" href="/">SFL</a><a class="backlink" href="/"><i aria-hidden="true"></i><span><small>KEMBALI</small><b>Beranda</b></span></a></header>
 <main>
   <p class="kicker">Untuk sekolah, pelatih &amp; orang tua</p>
   <h1>Kebijakan <em>Privasi</em></h1>
