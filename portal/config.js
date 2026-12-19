@@ -19,8 +19,8 @@ window.SFL_PORTAL = {
     "U-10": { lahirMin: "2017-01-01", lahirMax: "2018-12-31" },
     "U-12": { lahirMin: "2015-01-01", lahirMax: "2016-12-31" }
   },
-  minPemain: 14,
-  maxPemain: 15,
+  minPemain: 7,
+  maxPemain: 14,
   // Official tim (opsional): ID card hanya dicetak untuk yang diisi & disetujui panitia
   officials: { pelatih: 1, asisten_pelatih: 2 },
 
