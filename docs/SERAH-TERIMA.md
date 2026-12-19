@@ -149,7 +149,7 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 ## Regulasi Regional Series 2027 (dari pemilik, 19 Des 2026)
 - Venue Regional Jakarta 31 Jan 2027: **ACS Jakarta (East Campus)**, Jl. ACS Jkt, RT.7/RW.2, Setu, Cipayung, Jakarta Timur 13880 (diisi di agenda + kompetisi Jakarta U-8).
 - 7 vs 7, 10 tim per kategori (U-8/U-10/U-12), format grup; penyisihan 2×10, semifinal & final 2×12.
-- Kuota **14 pemain + 1 pelatih** (`CFG.maxPemain` 14; `minPemain` 7 = usulan Claude, menunggu konfirmasi). Asisten pelatih (maks 2, opsional) tetap boleh — dikonfirmasi pemilik.
+- Kuota **14 pemain + 1 pelatih** (`CFG.maxPemain` 14; `minPemain` 7, dikonfirmasi pemilik). Asisten pelatih (maks 2, opsional) tetap boleh — dikonfirmasi pemilik.
 - **Juara 3 bersama** (tanpa perebutan tempat ketiga). 15 medali per tim untuk juara 1, 2, dan 3 bersama.
 - **Hanya juara 1** tiap kategori per Regional lolos ke Grand Champions → GC 4 tim per kategori (kuota agenda GC = 4). Contoh bagan GC: semifinal → final.
 - Halaman FAQ lengkap: `/faq/`.
