@@ -17,7 +17,7 @@
 .sfc .c-top::before{content:"";position:absolute;right:-9mm;top:-9mm;width:30mm;height:30mm;border-radius:50%;border:.5mm solid rgba(212,255,26,.35)}
 .sfc .c-top::after{content:"";position:absolute;left:-6mm;bottom:5mm;width:70mm;height:3.2mm;background:#d4ff1a;transform:rotate(-8deg)}
 .sfc .c-brand{position:absolute;left:3.2mm;top:3mm;display:flex;align-items:center;gap:1.8mm;z-index:2}
-.sfc .c-lg{width:9mm;height:9mm;border-radius:2mm;background:#d4ff1a;color:#0b2547;display:grid;place-items:center;font:3.3mm/1 "Archivo Black",Archivo,sans-serif;letter-spacing:-.1mm}
+.sfc .c-lg{width:9.5mm;height:auto;display:block;object-fit:contain}
 .sfc .c-bt{color:#fff;font:1.7mm/1.2 "Archivo Black",Archivo,sans-serif;letter-spacing:.15mm}
 .sfc .c-bt b{display:block;font:3.3mm/1 "Bagel Fat One","Archivo Black",sans-serif;color:#d4ff1a;letter-spacing:.1mm;margin-top:.4mm}
 .sfc .c-kat{position:absolute;right:3mm;top:3.2mm;z-index:2;font:5.2mm/1 "Archivo Black",Archivo,sans-serif;color:#d4ff1a;letter-spacing:-.1mm}
@@ -41,7 +41,7 @@
 .sfc.c-of .c-top{background:linear-gradient(160deg,#e6ff6a 0%,#d4ff1a 45%,#9fc400 100%)}
 .sfc.c-of .c-top::before{border-color:rgba(11,37,71,.25)}
 .sfc.c-of .c-top::after{background:#1d5ad6}
-.sfc.c-of .c-bt{color:#0b2547}.sfc.c-of .c-bt b{color:#1d5ad6}.sfc.c-of .c-lg{background:#0b2547;color:#d4ff1a}
+.sfc.c-of .c-bt{color:#0b2547}.sfc.c-of .c-bt b{color:#1d5ad6}
 .sfc.c-of .c-role{background:#0b2547;color:#d4ff1a}
 .sfc.c-of .c-ft{background:#d4ff1a;color:#0b2547}.sfc.c-of .c-ft b{color:#1d5ad6}
 /* belakang */
@@ -190,7 +190,7 @@
     const of = !!p.peran;
     return `<div class="sfc ${of ? "c-of" : ""}">
       <div class="c-top"></div>
-      <div class="c-brand"><span class="c-lg">SFL</span><span class="c-bt">STUDENT FOOTBALL LEAGUE<b>JUNIOR ${esc(p.season)}</b></span></div>
+      <div class="c-brand"><img class="c-lg" src="/img/logo-sfl.webp" alt="SFL"><span class="c-bt">STUDENT FOOTBALL LEAGUE<b>JUNIOR ${esc(p.season)}</b></span></div>
       <span class="c-kat">${esc(p.kategori)}</span>
       <span class="c-role">${of ? esc(PERAN[p.peran] || "OFFICIAL") : "PEMAIN"}</span>
       ${p.foto ? `<img class="c-ph" src="${esc(p.foto)}" alt="">` : `<span class="c-ph"></span>`}

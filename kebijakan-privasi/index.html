@@ -17,7 +17,8 @@
 body{margin:0;background:radial-gradient(60% 40% at 0% 0%,#1d4d8c,transparent 70%),var(--bg);color:var(--ink);font:400 17px/1.7 Archivo,system-ui,sans-serif}
 a{color:var(--gold)}
 header{padding:18px max(5vw,18px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
-header a.home{font:400 26px var(--fd);color:var(--ink);text-decoration:none}
+header a.home{font:400 26px var(--fd);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+header a.home img{width:40px;height:auto}
 .backlink{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#07142e;text-decoration:none;border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s,background .15s}
 .backlink i{width:30px;height:30px;border-radius:50%;background:#07142e;display:grid;place-items:center;flex:none}
 .backlink i::before{content:"";width:8px;height:8px;border-left:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:translateX(2px) rotate(45deg)}
@@ -46,7 +47,7 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,18px);color:var(--s
 <script src="/stat.js" defer></script>
 </head>
 <body>
-<header><a class="home" href="/">SFL</a><a class="backlink" href="/"><i aria-hidden="true"></i><span><small>KEMBALI</small><b>Beranda</b></span></a></header>
+<header><a class="home" href="/"><img src="/img/logo-sfl.webp" alt="" width="40" height="38">SFL</a><a class="backlink" href="/"><i aria-hidden="true"></i><span><small>KEMBALI</small><b>Beranda</b></span></a></header>
 <main>
   <p class="kicker">Untuk sekolah, pelatih &amp; orang tua</p>
   <h1>Kebijakan <em>Privasi</em></h1>
