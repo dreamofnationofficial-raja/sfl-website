@@ -7,7 +7,7 @@
    Panel Admin, panel LO dan halaman cek QR sengaja TIDAK dipasangi.
    ===================================================================== */
 (function () {
-  var KODE = "";
+  var KODE = "sfliga";
   if (!KODE || location.hostname !== "sfliga.com") return;
 
   var s = document.createElement("script");
