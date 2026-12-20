@@ -153,3 +153,8 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - **Juara 3 bersama** (tanpa perebutan tempat ketiga). 15 medali per tim untuk juara 1, 2, dan 3 bersama.
 - **Hanya juara 1** tiap kategori per Regional lolos ke Grand Champions → GC 4 tim per kategori (kuota agenda GC = 4). Contoh bagan GC: semifinal → final.
 - Halaman FAQ lengkap: `/faq/`.
+
+## Statistik pengunjung (20 Des 2026)
+- `stat.js` (GoatCounter, tanpa cookie) dipasang di beranda, FAQ, Kebijakan Privasi, 404, dan halaman Akun Tim. TIDAK di admin/LO/cek.
+- Aktif setelah `KODE` di `stat.js` diisi kode akun GoatCounter pemilik (mis. "sfliga"). Event klik: klik-daftar-akun, klik-masuk-akun, klik-whatsapp, klik-instagram, klik-faq, klik-partner, putar-video-highlight.
+- Kebijakan Privasi sudah menjelaskan statistik ini.
