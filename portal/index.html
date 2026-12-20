@@ -306,7 +306,8 @@ dialog.cardview{width:min(720px,96vw)}
     const list = (jenis === "pemain" ? libP() : libO()).filter((a) => !q || a.nama.toLowerCase().includes(q)).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
     app.innerHTML = `${pnav("lib")}<div class="hero-mini"><h1>Pemain</h1><p>Data pemain & pelatih ${esc(S.school.nama)} tersimpan di akun ini selamanya. Saat mendaftar tim, cukup pilih dari daftar ini. Pemain baru? Tambahkan di sini kapan saja.</p></div>
       <div class="card"><div class="spread"><div class="tabs" role="tablist"><button type="button" role="tab" data-lt="pemain" aria-selected="${jenis === "pemain"}">Pemain (${libP().length})</button><button type="button" role="tab" data-lt="official" aria-selected="${jenis === "official"}">Pelatih & official (${libO().length})</button></div>
-        <button class="btn gold sm" type="button" id="libAdd">+ Tambah ${jenis === "pemain" ? "pemain" : "pelatih / official"}</button></div>
+        <button class="btn gold sm" type="button" id="libAdd" ${jenis === "pemain" && libP().length >= (CFG.maxPemainAkun || 100) ? "disabled" : ""}>+ Tambah ${jenis === "pemain" ? "pemain" : "pelatih / official"}</button></div>
+        ${jenis === "pemain" ? `<p class="tiny" style="margin:8px 0 0">${libP().length >= (CFG.maxPemainAkun || 100) ? `<b>Batas ${CFG.maxPemainAkun || 100} pemain per akun sudah tercapai.</b> Hapus pemain lama yang sudah tidak ikut untuk menambah yang baru.` : `${libP().length} dari maksimal ${CFG.maxPemainAkun || 100} pemain per akun.`}</p>` : ""}
         <label style="margin-top:12px">Cari nama<input id="libQ" value="${esc(S.libQ)}" placeholder="Ketik nama…" autocomplete="off"></label>
         <div class="lib" id="libList"><p class="muted">Memuat…</p></div></div>
       <p class="tiny">Mengubah data di sini tidak mengubah tim yang sudah diajukan/disetujui panitia. Data musim berjalan diperiksa ulang panitia setiap kali didaftarkan.</p>`;
@@ -832,6 +833,7 @@ dialog.cardview{width:min(720px,96vw)}
       if (!rec) {
         const dup = S.anggota.find((x) => x.jenis === jenis && (jenis === "pemain" ? keyP(x) === keyP(row) : keyO(x) === keyO(row)));
         if (dup) throw new Error(`${dup.nama} sudah ada di Pemain. Pakai tombol Ubah.`);
+        if (jenis === "pemain" && libP().length >= (CFG.maxPemainAkun || 100)) throw new Error(`Batas ${CFG.maxPemainAkun || 100} pemain per akun sudah tercapai. Hapus pemain lama yang sudah tidak ikut.`);
         const { data, error } = await sb.from("anggota").insert({ ...row, jenis, school_id: S.user.id }).select().single();
         if (error) throw error; rec = data; S.anggota.push(rec);
       }

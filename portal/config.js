@@ -21,6 +21,7 @@ window.SFL_PORTAL = {
   },
   minPemain: 7,
   maxPemain: 14,
+  maxPemainAkun: 100,   // batas pemain tersimpan per akun (menu Pemain)
   // Official tim (opsional): ID card hanya dicetak untuk yang diisi & disetujui panitia
   officials: { pelatih: 1, asisten_pelatih: 2 },
 

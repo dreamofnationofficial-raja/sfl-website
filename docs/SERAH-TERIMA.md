@@ -158,3 +158,6 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 - `stat.js` (GoatCounter, tanpa cookie) dipasang di beranda, FAQ, Kebijakan Privasi, 404, dan halaman Akun Tim. TIDAK di admin/LO/cek.
 - Aktif setelah `KODE` di `stat.js` diisi kode akun GoatCounter pemilik (mis. "sfliga"). Event klik: klik-daftar-akun, klik-masuk-akun, klik-whatsapp, klik-instagram, klik-faq, klik-partner, putar-video-highlight.
 - Kebijakan Privasi sudah menjelaskan statistik ini.
+
+## Batas pemain per akun (20 Des 2026)
+- Maks **100 pemain** tersimpan per akun (menu Pemain), keputusan pemilik. `CFG.maxPemainAkun` (UI) + `anggota_guard` di DB (`supabase/patch-batas-pemain.sql`). Admin/kunci induk tidak dibatasi. Per tim tetap 7–14.

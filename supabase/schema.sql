@@ -1130,6 +1130,11 @@ begin
   end if;
   if tg_op = 'UPDATE' then new.id := old.id; new.created_at := old.created_at; end if;
   new.school_id := auth.uid();
+  -- batas 100 pemain tersimpan per akun
+  if new.jenis = 'pemain' and (tg_op = 'INSERT' or old.jenis <> 'pemain')
+     and (select count(*) from public.anggota a where a.school_id = new.school_id and a.jenis = 'pemain' and a.id <> new.id) >= 100 then
+    raise exception 'Batas 100 pemain per akun sudah tercapai. Hapus pemain lama yang sudah tidak ikut.';
+  end if;
   return new;
 end $$;
 drop trigger if exists anggota_guard on public.anggota;
