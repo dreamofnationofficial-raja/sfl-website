@@ -182,7 +182,7 @@
       <div class="l-qb">${qr}<div class="l-kd">${esc(p.kode || "-")}</div><div class="l-sm">Berlaku seluruh musim ${esc(p.season)}<br>Temukan kartu ini? Serahkan ke panitia</div></div>
       <div class="l-grass">${GRASS}</div>
       <img class="l-m1" src="/img/maskot/monster-sapa.webp" alt=""><img class="l-m2" src="/img/maskot/tetes-sapa.webp" alt="">
-      <div class="l-bf">sfliga.com · @sfleaguee</div></div>`;
+      <div class="l-bf">sfliga.com · @sfl.junior</div></div>`;
   }
   function front(p, d) { return (d || desain()) === "potret" ? frontP(p) : frontL(p); }
   function back(p, d) { return (d || desain()) === "potret" ? backP(p) : backL(p); }
@@ -209,7 +209,7 @@
       <p class="c-ins">Tunjukkan & <b>scan di meja registrasi</b> setiap hari pertandingan.</p>
       <ul class="c-ul"><li>Hanya berlaku untuk pemilik kartu; foto dicocokkan panitia.</li><li>Berlaku seluruh musim ${esc(p.season)} untuk semua event yang diikuti tim.</li><li>Bila menemukan kartu ini, serahkan ke panitia SFL.</li></ul>
       <div class="c-mas"><img src="/img/maskot/tetes-sapa.webp" alt=""><img src="/img/maskot/monster-sapa.webp" alt=""></div>
-      <div class="c-ft"><span>sfliga.com</span><span>@sfleaguee</span></div></div>`;
+      <div class="c-ft"><span>sfliga.com</span><span>@sfl.junior</span></div></div>`;
   }
   /* Saat mencetak: latar foto diganti otomatis dengan latar template kartu.
      Diproses di perangkat sekolah (MediaPipe, open source). Foto asli di database tidak diubah.
