@@ -161,3 +161,7 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 
 ## Batas pemain per akun (20 Des 2026)
 - Maks **100 pemain** tersimpan per akun (menu Pemain), keputusan pemilik. `CFG.maxPemainAkun` (UI) + `anggota_guard` di DB (`supabase/patch-batas-pemain.sql`). Admin/kunci induk tidak dibatasi. Per tim tetap 7–14.
+
+## Data percobaan dibersihkan (21 Des 2026)
+- Semua akun sekolah percobaan (5) + tim/pemain/file dihapus. Tersisa 4 akun admin, kalender 7 event, kompetisi Regional Jakarta U-8 (kosong).
+- Email resmi noreply@sfliga.com aktif (Resend, domain terverifikasi; Supabase Confirm email ON; template docs/email/).
