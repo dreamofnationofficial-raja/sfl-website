@@ -79,6 +79,23 @@ dialog.cardview{width:min(720px,96vw)}
 .seg2 button[aria-selected=true]{background:var(--navy);color:#fff}
 .cardview .ft{justify-content:space-between}
 @media(max-width:600px){.idgrid{grid-template-columns:minmax(0,1fr)}.idmini.ls{zoom:.82}.idmini.big.ls{zoom:.98}.idmini.big.pt{zoom:1.25}.idlock{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.cardview .ft .btn{flex:1 1 auto}}
+.stk{display:grid;justify-items:center;gap:12px;margin-top:16px;outline:0}
+.stk-deck{position:relative;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stk-card{position:absolute;left:50%;top:0;perspective:1600px;transform-origin:50% 100%;will-change:transform;cursor:grab}
+.stk-card:active{cursor:grabbing}
+.stk-card .fl{position:relative;transform-style:preserve-3d;transition:transform 300ms cubic-bezier(.22,1,.36,1)}
+.stk-card.flip .fl{transform:rotateY(180deg)}
+.stk-card .fc{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.stk-card .fc.bk{position:absolute;inset:0;transform:rotateY(180deg)}
+.stk-card .idmini.stkc.ls{zoom:1.15}.stk-card .idmini.stkc.pt{zoom:1.25}
+.stk-info{text-align:center;display:grid;gap:2px}.stk-info b{font:400 18px "Archivo Black",Archivo,sans-serif}
+.stk-nav{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.stk-nav .cnt{font:700 14px Archivo,sans-serif;color:var(--soft);min-width:64px;text-align:center}
+.stk-nav .rnd{width:44px;height:44px;border-radius:50%;padding:0;font-size:22px}
+.stk-hint{margin:0;text-align:center}
+.idgrid[hidden],.stkwrap[hidden]{display:none}
+.stk-mode{display:flex;justify-content:center;margin-top:12px}
+@media(max-width:600px){.stk-card .idmini.stkc.ls{zoom:.95}.stk-card .idmini.stkc.pt{zoom:1.05}}
 .cardprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0;zoom:1.6}.cardprev.ls{zoom:1.25}
 @media(max-width:600px){.cardprev{zoom:1.15}.cardprev.ls{zoom:1}.mt{grid-template-columns:52px minmax(0,1fr) auto}}
 @media(max-width:480px){.prog{gap:3px}.prog li{font-size:10.5px}}
@@ -569,14 +586,96 @@ dialog.cardview{width:min(720px,96vw)}
             <div><b>ID card terbuka setelah tim disetujui panitia</b><p class="muted small" style="margin:4px 0 10px">Lengkapi pemain, dokumen, dan surat sekolah, lalu ajukan verifikasi. Setelah disetujui, kartu setiap pemain & official muncul di sini dan bisa langsung dicetak.</p>
             <a class="btn ghost sm" href="#tim/${t.id}">Buka halaman tim</a></div></div></section>`;
         }
-        return `<section class="card">${head}<div class="idgrid">${items.map((it, i) => `<button class="idtile" type="button" data-view="${t.id}" data-i="${i}" aria-label="Lihat ID card ${esc(it.nama)}">
+        return `<section class="card">${head}<div class="stkwrap" data-stk="${t.id}" data-mv-off ${IDMODE() === "grid" ? "hidden" : ""}></div><div class="idgrid" ${IDMODE() === "grid" ? "" : "hidden"}>${items.map((it, i) => `<button class="idtile" type="button" data-view="${t.id}" data-i="${i}" aria-label="Lihat ID card ${esc(it.nama)}">
             <div class="idmini ${LS()}">${C.front(it)}</div><b>${esc(it.nama)}</b><span class="tiny">${it.peran ? esc(PERAN[it.peran] || "Official") : `Pemain · No. ${esc(it.no ?? "-")}`} · ${esc(it.kode)}</span></button>`).join("")}</div>
+          <div class="stk-mode"><button class="btn ghost sm" type="button" data-idmode>${IDMODE() === "grid" ? "Tampilan tumpuk" : "Lihat semua kartu"}</button></div>
           ${tunggu ? `<p class="tiny" style="margin:12px 0 0">${tunggu} orang lagi masih menunggu persetujuan panitia. Kartunya muncul di sini setelah disetujui.</p>` : ""}</section>`;
-      }).join("") + `<p class="tiny" style="margin-top:14px">Ketuk kartu untuk melihat depan & belakang. Saat dicetak, latar foto otomatis dirapikan dengan latar template SFL. Cetak bolak-balik (balik di sisi panjang), skala 100%, di kertas tebal lalu laminasi.</p>`;
+      }).join("") + `<p class="tiny" style="margin-top:14px">Geser kartu untuk melihat kartu berikutnya, ketuk untuk membalik ke sisi QR. Kartu di HP sah dipakai saat registrasi. Saat dicetak, latar foto otomatis dirapikan dengan latar template SFL. Cetak bolak-balik (balik di sisi panjang), skala 100%, di kertas tebal lalu laminasi.</p>`;
       $$("[data-pall]").forEach((b) => (b.onclick = async () => { const t = S.teams.find((x) => x.id === b.dataset.pall);
         toast("Menyiapkan ID card…"); await C.print(IDV.all[t.id], null, `${S.school.nama} · ${t.kategori} · SFL ${t.season}`); }));
       $$("[data-view]").forEach((b) => (b.onclick = () => openCard(IDV.all[b.dataset.view], +b.dataset.i)));
+      $$("[data-stk]").forEach((el) => mountStack(el, IDV.all[el.dataset.stk]));
+      $$("[data-idmode]").forEach((b) => (b.onclick = () => { localStorage.setItem("sfl-idmode", IDMODE() === "grid" ? "stack" : "grid"); renderIdcard(); }));
     });
+  }
+  const IDMODE = () => localStorage.getItem("sfl-idmode") || "stack";
+
+  /* card stack ID card: geser = kartu berikutnya, ketuk = balik, ‹ = kartu sebelumnya */
+  function mountStack(el, items) {
+    if (!el || !items || !items.length) return;
+    const C = window.SFLCARD, n = items.length, EASE = "cubic-bezier(.22,1,.36,1)";
+    const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const st = { i: 0, busy: false };
+    el.innerHTML = `<div class="stk" tabindex="0" aria-roledescription="tumpukan kartu" aria-label="ID card, geser untuk kartu berikutnya">
+      <div class="stk-deck"></div>
+      <div class="stk-info" aria-live="polite"><b></b><span class="tiny"></span></div>
+      <div class="stk-nav"><button class="btn ghost rnd" type="button" data-a="prev" aria-label="Kartu sebelumnya">‹</button><span class="cnt"></span><button class="btn ghost rnd" type="button" data-a="next" aria-label="Kartu berikutnya">›</button></div>
+      <div class="stk-nav"><button class="btn ghost sm" type="button" data-a="flip">Balik kartu</button><button class="btn ghost sm" type="button" data-a="big">Perbesar</button><button class="btn gold sm" type="button" data-a="print">Cetak kartu ini</button></div>
+      <p class="tiny stk-hint">Geser kartu ke kiri/kanan · ketuk untuk membalik</p></div>`;
+    const deck = el.querySelector(".stk-deck"), root = el.querySelector(".stk");
+    const pose = (k) => k === 0 ? "translate(-50%,0) scale(1)" : `translate(-50%,${k * 14}px) scale(${1 - k * .05})`;
+    const face = (it, back) => `<div class="idmini stkc ${LS()}">${back ? C.back(it) : C.front(it)}</div>`;
+    function draw() {
+      const shown = Math.min(3, n);
+      deck.innerHTML = Array.from({ length: shown }, (_, k) => {
+        const it = items[(st.i + k) % n];
+        return `<div class="stk-card" data-k="${k}" style="z-index:${10 - k};transform:${pose(k)};opacity:${k === 2 ? .55 : 1}">
+          <div class="fl"><div class="fc">${face(it)}</div>${k === 0 ? `<div class="fc bk">${face(it, true)}</div>` : ""}</div></div>`;
+      }).reverse().join("");
+      const top = deck.querySelector('[data-k="0"]');
+      deck.style.height = top.offsetHeight + (shown - 1) * 14 + 6 + "px";
+      const it = items[st.i];
+      el.querySelector(".stk-info b").textContent = it.nama;
+      el.querySelector(".stk-info span").textContent = `${it.peran ? PERAN[it.peran] || "Official" : `Pemain · No. ${it.no ?? "-"}`} · ID ${it.kode}`;
+      el.querySelector(".cnt").textContent = `${st.i + 1} / ${n}`;
+      el.querySelectorAll('[data-a="prev"],[data-a="next"]').forEach((b) => (b.disabled = n < 2));
+      bindDrag(top);
+    }
+    function rise() {   // kartu di belakang naik satu posisi (spring)
+      if (RM) return;
+      deck.querySelectorAll(".stk-card").forEach((c) => { const k = +c.dataset.k;
+        c.animate([{ transform: pose(k + 1), opacity: k + 1 >= 2 ? .55 : 1 }, { transform: pose(k), opacity: k === 2 ? .55 : 1 }],
+          { duration: 300, easing: "cubic-bezier(.34,1.4,.64,1)" }); });
+    }
+    function next(dir) {
+      if (st.busy || n < 2) return; st.busy = true;
+      const top = deck.querySelector('[data-k="0"]'), from = top.style.transform;
+      const done = () => { st.i = (st.i + 1) % n; draw(); rise(); st.busy = false; };
+      if (RM) return done();
+      const a = top.animate([{ transform: from, opacity: 1 }, { transform: `translate(calc(-50% + ${dir * 420}px),-20px) rotate(${dir * 18}deg)`, opacity: 0 }],
+        { duration: 250, easing: EASE, fill: "forwards" });
+      a.onfinish = done;
+    }
+    function prev() {
+      if (st.busy || n < 2) return;
+      st.i = (st.i - 1 + n) % n; draw();
+      if (RM) return;
+      deck.querySelector('[data-k="0"]').animate([{ transform: "translate(calc(-50% - 420px),-20px) rotate(-18deg)", opacity: 0 }, { transform: pose(0), opacity: 1 }],
+        { duration: 300, easing: "cubic-bezier(.34,1.4,.64,1)" });
+      deck.querySelectorAll('.stk-card:not([data-k="0"])').forEach((c) => { const k = +c.dataset.k;
+        c.animate([{ transform: pose(k - 1) }, { transform: pose(k) }], { duration: 250, easing: EASE }); });
+    }
+    const flip = () => { const top = deck.querySelector('[data-k="0"]'); top && top.classList.toggle("flip"); };
+    function bindDrag(card) {
+      let x0 = 0, y0 = 0, dx = 0, drag = false, id = null;
+      card.addEventListener("pointerdown", (e) => { if (st.busy || e.button) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; card.setPointerCapture(id); });
+      card.addEventListener("pointermove", (e) => { if (e.pointerId !== id) return; dx = e.clientX - x0;
+        if (!drag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - y0)) drag = true;
+        if (drag) card.style.transform = `translate(calc(-50% + ${dx}px),${Math.abs(dx) * -.04}px) rotate(${dx / 18}deg)`; });
+      const end = (e) => { if (e.pointerId !== id) return; id = null;
+        if (!drag) return flip();
+        if (Math.abs(dx) > 80 && n > 1) return next(Math.sign(dx));
+        const from = card.style.transform; card.style.transform = pose(0);
+        if (!RM) card.animate([{ transform: from }, { transform: pose(0) }], { duration: 300, easing: "cubic-bezier(.34,1.56,.64,1)" }); };
+      card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+    }
+    el.querySelector('[data-a="next"]').onclick = () => next(-1);
+    el.querySelector('[data-a="prev"]').onclick = prev;
+    el.querySelector('[data-a="flip"]').onclick = flip;
+    el.querySelector('[data-a="big"]').onclick = () => openCard(items, st.i);
+    el.querySelector('[data-a="print"]').onclick = async () => { const it = items[st.i]; toast("Menyiapkan kartu…"); await C.print([it], null, `${it.nama} · ${it.kategori} · SFL ${it.season}`); };
+    root.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") next(-1); if (e.key === "ArrowLeft") prev(); if (e.key === " " || e.key === "Enter") { if (e.target === root) { e.preventDefault(); flip(); } } });
+    draw();
   }
   function openCard(list, i) {
     let d = $("#dlgCard");

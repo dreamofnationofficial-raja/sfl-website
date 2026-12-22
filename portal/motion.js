@@ -103,6 +103,7 @@
     var stack = [root], guard = 0;
     while (stack.length && guard++ < 600) {
       var n = stack.pop();
+      if (n.hasAttribute && n.hasAttribute("data-mv-off")) continue;
       var kids = n.children; if (!kids || !kids.length) continue;
       if (kids.length >= 3 && !SKIP.test(n.tagName) && n.tagName !== "SELECT") {
         var s0 = sig(kids[0]), same = 0;
