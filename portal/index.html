@@ -55,6 +55,18 @@
 .t-pink.ping .tic svg{animation:ring 1.6s cubic-bezier(.22,1,.36,1) infinite;transform-origin:50% 10%}
 @keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}40%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.t-pink.ping .tic svg{animation:none}.tile,.tile .tm{transition:none}}
+.hero-mini[data-vt]{position:relative;isolation:isolate;overflow:hidden;padding-right:140px;border-radius:24px}
+.hero-mini[data-vt]::after{content:"";position:absolute;z-index:-1;inset:0;opacity:.45;background-image:radial-gradient(circle,rgba(255,255,255,.55) 1.6px,transparent 2px);background-size:18px 18px;mask-image:linear-gradient(200deg,#000,transparent 60%);-webkit-mask-image:linear-gradient(200deg,#000,transparent 60%)}
+.hero-mini .hic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);margin-bottom:10px}
+.hero-mini .hic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hero-mini .hm{position:absolute;right:14px;bottom:-14px;width:118px;transform:rotate(-6deg);pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.2))}
+.hero-mini.t-blue p,.hero-mini.t-pink p{color:#fff;opacity:.95}.hero-mini.t-pink h1,.hero-mini.t-pink p{text-shadow:0 1px 3px rgba(140,30,80,.45)}.hero-mini.t-lime{color:var(--navy)}.hero-mini.t-lime p{color:#2b3a12}
+.hero-mini.t-lime .hic{background:rgba(11,37,71,.1);box-shadow:inset 0 0 0 1.5px rgba(11,37,71,.15)}
+::view-transition-group(kartu),::view-transition-group(kartu-ic),::view-transition-group(kartu-m){animation-duration:320ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-group(kartu){overflow:clip;border-radius:24px}
+::view-transition-old(kartu),::view-transition-new(kartu){height:100%;width:100%;object-fit:cover;object-position:left top;animation-duration:260ms}
+::view-transition-old(root),::view-transition-new(root){animation-duration:200ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@media(max-width:600px){.hero-mini[data-vt]{padding-right:96px}.hero-mini .hm{width:84px;right:6px}}
 .nxs{display:grid;gap:12px;margin-top:14px}
 .nx{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-radius:22px;padding:16px 18px 16px 24px;background:#fff;
   box-shadow:0 0 0 1px var(--line),0 14px 26px -20px rgba(11,37,71,.55)}
@@ -361,7 +373,7 @@ dialog.cardview{width:min(720px,96vw)}
       <h3>${esc(r.judul)}</h3><div class="ix">${teks(r.isi)}</div></article>`;
   function renderInfo() {
     const since = seenAt();
-    app.innerHTML = `${pnav("info")}<div class="hero-mini"><h1>Pengumuman</h1><p>Kabar resmi dari panitia SFL untuk ${esc(S.school.nama)}: technical meeting, jadwal, lokasi, dan info penting lain.</p></div>
+    app.innerHTML = `${pnav("info")}<div class="hero-mini t-pink" data-vt="info"><span class="hic"><svg viewBox="0 0 24 24">${IC.bell}</svg></span><h1>Pengumuman</h1><p>Kabar resmi dari panitia SFL untuk ${esc(S.school.nama)}: technical meeting, jadwal, lokasi, dan info penting lain.</p></div>
       <div class="anns">${infoOrder().map((r) => infoCard(r, since)).join("") || `<div class="card"><p class="muted" style="margin:0">Belum ada pengumuman. Kabar dari panitia akan muncul di sini.</p></div>`}</div>`;
     if (S.info.length) { try { localStorage.setItem(seenKey(), new Date().toISOString()); } catch {} }
     const b = $(".pnav a[href='#info'] b"); if (b) b.remove();
@@ -407,7 +419,7 @@ dialog.cardview{width:min(720px,96vw)}
   function renderLib() {
     const jenis = S.libTab, q = S.libQ.toLowerCase().trim();
     const list = (jenis === "pemain" ? libP() : libO()).filter((a) => !q || a.nama.toLowerCase().includes(q)).sort((a, b) => a.nama.localeCompare(b.nama, "id"));
-    app.innerHTML = `${pnav("lib")}<div class="hero-mini"><h1>Pemain</h1><p>Data pemain & pelatih ${esc(S.school.nama)} tersimpan di akun ini selamanya. Saat mendaftar tim, cukup pilih dari daftar ini. Pemain baru? Tambahkan di sini kapan saja.</p></div>
+    app.innerHTML = `${pnav("lib")}<div class="hero-mini t-blue" data-vt="pemain"><span class="hic"><svg viewBox="0 0 24 24">${IC.user}</svg></span><img class="hm" src="/img/maskot/monster-sapa.webp" alt=""><h1>Pemain</h1><p>Data pemain & pelatih ${esc(S.school.nama)} tersimpan di akun ini selamanya. Saat mendaftar tim, cukup pilih dari daftar ini. Pemain baru? Tambahkan di sini kapan saja.</p></div>
       <div class="card"><div class="spread"><div class="tabs" role="tablist"><button type="button" role="tab" data-lt="pemain" aria-selected="${jenis === "pemain"}">Pemain (${libP().length})</button><button type="button" role="tab" data-lt="official" aria-selected="${jenis === "official"}">Pelatih & official (${libO().length})</button></div>
         <button class="btn gold sm" type="button" id="libAdd" ${jenis === "pemain" && libP().length >= (CFG.maxPemainAkun || 100) ? "disabled" : ""}>+ Tambah ${jenis === "pemain" ? "pemain" : "pelatih / official"}</button></div>
         ${jenis === "pemain" ? `<p class="tiny" style="margin:8px 0 0">${libP().length >= (CFG.maxPemainAkun || 100) ? `<b>Batas ${CFG.maxPemainAkun || 100} pemain per akun sudah tercapai.</b> Hapus pemain lama yang sudah tidak ikut untuk menambah yang baru.` : `${libP().length} dari maksimal ${CFG.maxPemainAkun || 100} pemain per akun.`}</p>` : ""}
@@ -536,7 +548,7 @@ dialog.cardview{width:min(720px,96vw)}
     const okTeams = mine.filter((t) => t.status === "disetujui").map((t) => t.id);
     const kartu = [...S.players, ...S.officials].filter((x) => okTeams.includes(x.team_id) && x.status === "disetujui" && x.kode_id).length;
     const kurangDok = S.players.filter((p) => mine.some((t) => t.id === p.team_id) && !(p.foto_path && p.akta_path && p.raport_path)).length;
-    const tile = (href, ic, val, lab, cls = "", extra = "") => `<a class="tile ${cls}" href="${href}"><span class="tic"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${val}</b><span class="tl">${lab}</span>${extra}</a>`;
+    const tile = (href, ic, val, lab, cls = "", extra = "") => `<a class="tile ${cls}" href="${href}" data-k="${href.startsWith("#tim/") ? "tim" : href.slice(1)}"><span class="tic"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${val}</b><span class="tl">${lab}</span>${extra}</a>`;
     // langkah berikutnya per tim
     const aksi = (t) => {
       const st = teamSteps(t);
@@ -606,6 +618,7 @@ dialog.cardview{width:min(720px,96vw)}
       } catch (x) { toast(errMsg(x), true); }
     };
     $$("[data-team]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); go(`#tim/${b.dataset.team}`); });
+    $$(".tile").forEach((a) => (a.onclick = (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); vtGo(a.getAttribute("href")); }));
     $$("[data-kal]").forEach((b) => b.onclick = (e) => { e.preventDefault(); $("#kalender").scrollIntoView({ behavior: "smooth" }); });
     $$("[data-ikut]").forEach((b) => b.onclick = () => { const [id, k] = b.dataset.ikut.split("|"); newTeam(S.agenda.find((a) => a.id === id), k, b); });
   }
@@ -691,7 +704,7 @@ dialog.cardview{width:min(720px,96vw)}
   function renderIdcard() {
     const C = window.SFLCARD; C.css();
     const teams = S.teams.filter((t) => t.season === CFG.season).sort((a, b) => evName(a).localeCompare(evName(b)) || a.kategori.localeCompare(b.kategori, "id", { numeric: true }));
-    app.innerHTML = `${pnav("idcard")}<div class="hero-mini"><h1>ID card</h1><p>Kartu resmi pemain & official ${esc(S.school.nama)} musim ${CFG.season}. Satu kartu berlaku untuk semua event musim ini dan discan di meja registrasi setiap hari pertandingan.</p></div>
+    app.innerHTML = `${pnav("idcard")}<div class="hero-mini t-lime" data-vt="idcard"><span class="hic"><svg viewBox="0 0 24 24">${IC.card}</svg></span><img class="hm" src="/img/maskot/tetes-bola.webp" alt=""><h1>ID card</h1><p>Kartu resmi pemain & official ${esc(S.school.nama)} musim ${CFG.season}. Satu kartu berlaku untuk semua event musim ini dan discan di meja registrasi setiap hari pertandingan.</p></div>
       <div id="idWrap">${teams.length ? `<div class="loading">Menyiapkan kartu…</div>` : `<div class="card"><h2>Belum ada tim</h2><p class="muted">ID card muncul di sini setelah sekolahmu mendaftarkan tim dan disetujui panitia.</p><a class="btn gold" href="#">Pilih event di kalender</a></div>`}</div>`;
     if (!teams.length) return;
     Promise.all(teams.map(async (t) => [t, t.status === "disetujui" ? await cardItems(t) : []])).then((blocks) => {
@@ -862,7 +875,7 @@ dialog.cardview{width:min(720px,96vw)}
     }[t.status];
 
     app.innerHTML = `<div class="noprint"><button class="backlink" type="button" id="back"><i aria-hidden="true"></i><span><small>Kembali</small>Tim saya & kalender</span></button></div>
-      <div class="card"><div class="spread"><div><h1>Tim ${esc(t.kategori)}</h1><p class="muted" style="margin:2px 0 0">${esc(S.school.nama)} · ${esc(evName(t))}${agendaOf(t) ? ` · ${tgl(agendaOf(t))}` : ""}</p></div>
+      <div class="card" data-vt="tim"><div class="spread"><div><h1>Tim ${esc(t.kategori)}</h1><p class="muted" style="margin:2px 0 0">${esc(S.school.nama)} · ${esc(evName(t))}${agendaOf(t) ? ` · ${tgl(agendaOf(t))}` : ""}</p></div>
         <div class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</div></div>
         ${progHtml(t)}
         <p class="note ${statusNote[0]}">${statusNote[1]}</p></div>
@@ -922,7 +935,7 @@ dialog.cardview{width:min(720px,96vw)}
              <p class="tiny" style="margin-top:8px">Di jendela cetak pilih <b>Simpan sebagai PDF</b> untuk mengunduh, atau langsung cetak. Cetak <b>bolak-balik, balik di sisi panjang</b>, skala 100% (jangan “fit to page”). Gunakan kertas tebal/art carton lalu laminasi supaya QR mudah discan.</p>`
           : `<p class="muted small" style="margin:2px 0 0">ID card bisa diunduh di sini setelah tim <b>disetujui</b> panitia. Hanya pemain & official yang disetujui yang mendapat kartu.</p>`}</div>`;
 
-    $("#back").onclick = () => go("#");
+    $("#back").onclick = () => vtGo("#");
     if ($("#printCards")) {
       cardItems(t).then((it) => { if (it[0] && $("#cardPrev")) $("#cardPrev").innerHTML = (window.SFLCARD.css(), window.SFLCARD.front(it.find((x) => !x.peran) || it[0]) + window.SFLCARD.back(it.find((x) => !x.peran) || it[0])); });
       $("#printCards").onclick = async () => { toast("Menyiapkan ID card…"); await window.SFLCARD.print(await cardItems(t), null, `${S.school.nama} · ${t.kategori} · SFL ${t.season}`); };
@@ -1190,6 +1203,34 @@ dialog.cardview{width:min(720px,96vw)}
   /* ---------------- ROUTER ---------------- */
   const go = (h) => { if (location.hash === h || (h === "#" && !location.hash)) route(); else location.hash = h; };
   async function refresh() { await load(); route(); }
+
+  /* Shared element: kartu di beranda "membesar" menjadi kepala halaman tujuan (dan sebaliknya saat kembali).
+     Memakai View Transitions API; peramban tanpa dukungan / "kurangi gerakan" → pindah halaman biasa. */
+  const VT_RM = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const vtName = (el) => { if (!el) return; el.style.viewTransitionName = "kartu";
+    const ic = el.querySelector(".tic,.hic"); if (ic) ic.style.viewTransitionName = "kartu-ic";
+    const m = el.querySelector(".tm,.hm"); if (m) m.style.viewTransitionName = "kartu-m"; };
+  const vtClear = () => document.querySelectorAll("[style*='view-transition-name']").forEach((x) => (x.style.viewTransitionName = ""));
+  const vtWait = (sel) => new Promise((res) => {
+    const t0 = performance.now(), tick = () => (document.querySelector(sel) || performance.now() - t0 > 1500) ? res() : requestAnimationFrame(tick);
+    window.addEventListener("hashchange", () => requestAnimationFrame(tick), { once: true }); setTimeout(tick, 400);
+  });
+  function vtGo(href) {
+    if (!document.startViewTransition || VT_RM()) return go(href);
+    const back = href === "#";
+    const from = back ? document.querySelector("#app [data-vt]") : document.querySelector(`.tile[href="${CSS.escape(href)}"]`);
+    if (!from) return go(href);
+    const key = back ? from.dataset.vt : from.dataset.k, sel = back ? `.tile[data-k="${key}"]` : `[data-vt="${key}"]`;
+    vtClear(); vtName(from);
+    const tr = document.startViewTransition(async () => { go(href); await vtWait(sel); vtName(document.querySelector(sel)); });
+    tr.finished.finally(vtClear);
+  }
+  // tautan kembali ke beranda (menu atas/bawah) dari halaman yang punya kepala kartu
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('.pnav a[href="#"], .bnav a[href="#"]');
+    if (!a || e.metaKey || e.ctrlKey || !document.querySelector("#app [data-vt]")) return;
+    e.preventDefault(); vtGo("#");
+  }, true);
   function route() {
     if (!S.user) return renderAuth();
     if (!S.school) {
