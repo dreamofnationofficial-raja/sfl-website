@@ -18,6 +18,56 @@
 .pnav a b{background:var(--gold);color:#14240a;border-radius:99px;padding:0 8px;font-size:13px}
 .pnav a b.nw{background:#f272c4;color:#fff}
 @media(max-width:560px){.pnav{flex-wrap:wrap;overflow:visible}.pnav a{min-height:38px;padding:0 13px;font-size:14px}}
+/* dashboard peserta */
+.dhero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;border-radius:20px;padding:22px 22px 22px;color:#fff;
+  background:radial-gradient(60% 120% at 100% 0%,rgba(212,255,26,.22),transparent 60%),radial-gradient(50% 80% at 0% 100%,rgba(242,114,196,.18),transparent 60%),linear-gradient(135deg,#1a4785,#0b2547)}
+.dhero .dl{display:flex;gap:14px;align-items:center;min-width:0;position:relative;z-index:1}
+.dhero .lg{flex:none;width:64px;height:64px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden;font:400 26px "Bagel Fat One",sans-serif;color:var(--navy)}
+.dhero .lg img{width:100%;height:100%;object-fit:contain;padding:6px}
+.dhero .kick{font:400 12px "Archivo Black",sans-serif;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase}
+.dhero h1{margin:2px 0 0;font:400 clamp(24px,4vw,34px)/1.05 "Bagel Fat One",Archivo,sans-serif;overflow-wrap:anywhere}
+.dhero p{margin:4px 0 0;color:#cfdcff;font-size:14px}
+.cd{position:relative;z-index:1;display:grid;justify-items:center;text-align:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 18px;min-width:150px;backdrop-filter:blur(4px)}
+.cd b{font:400 44px/1 "Bagel Fat One",sans-serif;color:var(--gold)}
+.cd span{font:400 13px "Archivo Black",sans-serif;letter-spacing:1px;text-transform:uppercase}
+.cd small{font-size:12px;color:#cfdcff;margin-top:4px;max-width:180px}
+.dhero .ms{position:absolute;right:-8px;bottom:-26px;width:120px;opacity:.95;pointer-events:none}
+.dhero:has(.cd) .ms{right:236px;bottom:-30px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{display:grid;gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.tile:hover{border-color:var(--blue);box-shadow:0 8px 22px rgba(11,37,71,.1)}
+.tile i{font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#eef3ff;margin-bottom:6px}
+.tile i svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font:400 26px/1.05 "Archivo Black",Archivo,sans-serif}.tile b small{font:700 14px Archivo,sans-serif;color:var(--mute)}
+.tile span{font-size:13px;color:var(--soft);font-weight:600}
+.tile.warn i{background:#fff1f6}.tile.warn i svg{stroke:#d63384}.tile.ok i{background:var(--okbg)}.tile.ok i svg{stroke:var(--ok)}
+.nxs{display:grid;gap:10px;margin-top:12px}
+.nx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(180deg,#fff,#f8faff)}
+.nx.bad{border-color:#f3b5c9;background:#fff8fb}.nx.ok{border-color:#b9e27a;background:#fbfff0}
+.ring{position:relative;width:64px;height:64px}.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}.ring .bg{stroke:#e3e9f4}.ring .fg{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset .3s cubic-bezier(.22,1,.36,1)}
+.nx.bad .ring .fg{stroke:var(--bad)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:400 16px "Archivo Black",sans-serif}
+.nx h3{margin:0;font-size:17px}.nx .tx{font-size:14px;margin-top:3px;color:var(--soft)}.nx.bad .tx{color:var(--bad)}
+.nx .lbl{font:400 11px "Archivo Black",sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--blue)}
+.empty{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.empty img{width:120px}
+.bnav{display:none}
+@media(max-width:600px){
+  .dhero{grid-template-columns:minmax(0,1fr);padding:18px}.dhero .ms{width:92px;right:-6px;bottom:auto;top:10px}.dhero:has(.cd) .ms{right:-6px}
+  .dhero .dl{padding-right:70px}.cd{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:12px;min-width:0}.cd b{grid-row:span 2;font-size:38px}.cd small{margin:0;max-width:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nx{grid-template-columns:auto minmax(0,1fr);gap:12px}.nx .btn{grid-column:1/-1;width:100%}
+  .empty{grid-template-columns:84px minmax(0,1fr)}.empty img{width:84px}
+  .pnav{display:none}
+  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav a{position:relative;display:grid;justify-items:center;gap:3px;padding:6px 2px;border-radius:12px;text-decoration:none;font:700 11px Archivo,sans-serif;color:var(--mute)}
+  .bnav a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .bnav a[aria-current=page]{color:var(--navy)}.bnav a[aria-current=page] svg{stroke:var(--blue)}
+  .bnav a[aria-current=page]::before{content:"";position:absolute;top:-7px;width:28px;height:4px;border-radius:0 0 4px 4px;background:var(--gold)}
+  .bnav a .dot{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#f272c4;color:#fff;font-size:10px;display:grid;place-items:center}
+  body:has(.bnav){padding-bottom:78px}
+}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
 .li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
 .li .ph{width:64px;height:80px;border-radius:10px;object-fit:cover;background:#e8edf6;display:block}
@@ -304,7 +354,17 @@ dialog.cardview{width:min(720px,96vw)}
     <a href="#pemain" ${cur === "lib" ? 'aria-current="page"' : ""}>Pemain <b>${libP().length}</b></a>
     <a href="#jadwal" ${cur === "jadwal" ? 'aria-current="page"' : ""}>Jadwal & hasil</a>
     <a href="#idcard" ${cur === "idcard" ? 'aria-current="page"' : ""}>ID card</a>
-    <a href="#info" ${cur === "info" ? 'aria-current="page"' : ""}>Pengumuman${unread() ? ` <b class="nw">${unread()}</b>` : ""}</a></nav>`;
+    <a href="#info" ${cur === "info" ? 'aria-current="page"' : ""}>Pengumuman${unread() ? ` <b class="nw">${unread()}</b>` : ""}</a></nav>
+    <nav class="bnav" aria-label="Menu akun">${[["dash", "#", "Beranda", IC.home], ["lib", "#pemain", "Pemain", IC.user], ["jadwal", "#jadwal", "Jadwal", IC.cal], ["idcard", "#idcard", "ID card", IC.card], ["info", "#info", "Info", IC.bell]]
+      .map(([k, h, l, ic]) => `<a href="${h}" ${cur === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24">${ic}</svg>${l}${k === "info" && unread() ? `<span class="dot">${unread()}</span>` : ""}</a>`).join("")}</nav>`;
+  const IC = {
+    home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    user: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    card: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.4 1.6-2 3-2s2.4.6 3 2M14 10h4.5M14 13.5h3"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'
+  };
   // simpan/perbarui data di "Pemain" setiap kali pemain/official tim diisi
   async function syncLib(jenis, row, id) {
     const base = jenis === "pemain"
@@ -418,10 +478,6 @@ dialog.cardview{width:min(720px,96vw)}
     const sc = S.school;
     $("#who").innerHTML = `${esc(sc.nama)}<br><span style="color:#8ea0c4">${esc(S.user.email)}</span>`;
     const mine = thisSeason().sort((x, y) => evName(x).localeCompare(evName(y)) || x.kategori.localeCompare(y.kategori));
-    const myTeams = mine.map((t) => `<button class="myt team" type="button" data-team="${t.id}" style="cursor:pointer">
-        <div class="spread"><h3>${esc(t.kategori)} · ${esc(evName(t))}</h3><span class="row">${badge(TEAM_STATUS, t.status)}${badge(PAY_STATUS, t.status_bayar)}</span></div>
-        <span class="tiny">${agendaOf(t) ? tgl(agendaOf(t)) + " · " : ""}${teamProgress(t).ps.length} pemain</span>
-        ${progHtml(t)}</button>`).join("");
     const evs = S.agenda === null ? `<p class="note info">Kalender event sedang disiapkan panitia.</p>`
       : !S.agenda.length ? `<p class="muted">Belum ada event musim ${CFG.season}.</p>`
       : `<div class="evs">${urutAgenda().map((a) => {
@@ -446,7 +502,49 @@ dialog.cardview{width:min(720px,96vw)}
     const rek = CFG.rekening || {};
     const wa = waLink(`Halo panitia SFL, saya dari ${sc.nama} (akun ${S.user.email}). Saya mau bertanya soal pendaftaran SFL ${CFG.season}.`);
     const top = infoOrder().filter((r) => r.sematkan || isNew(r)).slice(0, 2);
-    app.innerHTML = `${pnav("dash")}<div class="hero-mini"><h1>${esc(sc.nama)}</h1><p>Akun tim SFL · ${esc(sc.kota || "")} · Musim ${CFG.season}</p></div>
+    // hitung mundur ke event terdekat (utamakan event yang diikuti tim sekolah)
+    const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+    const up = (S.agenda || []).filter((a) => a.tgl_mulai && a.tgl_mulai >= today).sort((x, y) => x.tgl_mulai.localeCompare(y.tgl_mulai));
+    const nextEv = up.find((a) => mine.some((t) => t.agenda_id === a.id)) || up.find((a) => ["buka", "segera"].includes(a.status));
+    const hari = nextEv ? Math.round((new Date(nextEv.tgl_mulai + "T00:00:00") - new Date(today + "T00:00:00")) / 864e5) : null;
+    // angka ringkas
+    const okTeams = mine.filter((t) => t.status === "disetujui").map((t) => t.id);
+    const kartu = [...S.players, ...S.officials].filter((x) => okTeams.includes(x.team_id) && x.status === "disetujui" && x.kode_id).length;
+    const kurangDok = S.players.filter((p) => mine.some((t) => t.id === p.team_id) && !(p.foto_path && p.akta_path && p.raport_path)).length;
+    const tile = (href, ic, val, lab, cls = "") => `<a class="tile ${cls}" href="${href}"><i><svg viewBox="0 0 24 24">${ic}</svg></i><b>${val}</b><span>${lab}</span></a>`;
+    // langkah berikutnya per tim
+    const aksi = (t) => {
+      const st = teamSteps(t);
+      if (st.done[4]) return ["Lihat ID card", "#idcard", "gold"];
+      if (t.status === "perlu_perbaikan") return ["Perbaiki data", `#tim/${t.id}`, "gold"];
+      if (t.status === "draft") return [st.done[0] ? "Ajukan verifikasi" : "Lengkapi data tim", `#tim/${t.id}`, "gold"];
+      if (t.status === "disetujui" && ["belum", "ditolak"].includes(t.status_bayar)) return ["Upload bukti bayar", `#tim/${t.id}`, "gold"];
+      return ["Lihat tim", `#tim/${t.id}`, "ghost"];
+    };
+    const nx = mine.map((t) => {
+      const st = teamSteps(t), n = st.done.filter(Boolean).length, C = 2 * Math.PI * 27, [lab, href, kls] = aksi(t);
+      return `<div class="nx ${st.bad ? "bad" : st.done[4] ? "ok" : ""}">
+        <div class="ring" aria-label="${n} dari 5 langkah"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - n / 5)}"/></svg><b>${n}/5</b></div>
+        <div><span class="lbl">${st.done[4] ? "Siap main" : st.bad ? "Perlu perbaikan" : "Langkah berikutnya"}</span><h3>${esc(t.kategori)} · ${esc(evName(t))}</h3><div class="tx">${st.next}</div></div>
+        <a class="btn ${kls}" href="${href}">${lab}</a></div>`;
+    }).join("");
+    app.innerHTML = `${pnav("dash")}
+      <section class="dhero"><div class="dl"><span class="lg">${sc.logo_path ? `<img src="${logoUrl(sc.logo_path)}" alt="">` : esc((sc.nama || "S").trim()[0].toUpperCase())}</span>
+          <div><span class="kick">Akun Tim · ${CFG.season}</span><h1>${esc(sc.nama)}</h1><p>${esc(sc.kota ? "Regional " + sc.kota : "Student Football League")}</p></div></div>
+        ${nextEv ? `<div class="cd"><b>${hari === 0 ? "H" : hari}</b><span>${hari === 0 ? "Hari ini!" : "hari lagi"}</span><small>${esc(nextEv.nama)} · ${fmtDate(nextEv.tgl_mulai)}</small></div>` : ""}
+        <img class="ms" src="/img/maskot/${mine.length ? "tetes-bola" : "tetes-sapa"}.webp" alt=""></section>
+      <div class="tiles">
+        ${tile("#pemain", IC.user, `${libP().length}<small> / ${CFG.maxPemainAkun || 100}</small>`, "Pemain tersimpan")}
+        ${tile("#idcard", IC.card, kartu, "ID card siap", kartu ? "ok" : "")}
+        ${tile("#info", IC.bell, unread(), "Pengumuman baru", unread() ? "warn" : "")}
+        ${tile(mine[0] ? `#tim/${mine[0].id}` : "#pemain", IC.doc, kurangDok ? kurangDok : "✓", kurangDok ? "Pemain kurang dokumen" : "Dokumen tim lengkap", kurangDok ? "warn" : "ok")}
+      </div>
+      <div class="card"><h2>${mine.length ? "Langkah berikutnya" : "Yuk mulai!"}</h2>
+        ${mine.length ? `<div class="nxs">${nx}</div>` : `<div class="empty" style="margin-top:8px"><img src="/img/maskot/monster-sapa.webp" alt="">
+          <div><b>Belum ada tim musim ini.</b><p class="muted small" style="margin:4px 0 10px">Simpan dulu pemain & pelatih di menu Pemain. Saat pendaftaran event dibuka, tinggal tekan “Ikut” di kalender lalu pilih pemainnya.</p>
+          <div class="row"><a class="btn gold sm" href="#pemain">Tambah pemain</a><a class="btn ghost sm" href="#kalender" data-kal>Lihat kalender</a></div></div></div>`}
+        ${mine.length ? (libP().length || libO().length ? `<p class="note ok">✓ ${libP().length} pemain & ${libO().length} pelatih/official tersimpan di <a href="#pemain"><b>Pemain</b></a>. Di halaman tim, tekan <b>“Ambil dari Pemain”</b>, tidak perlu input ulang.</p>`
+          : `<p class="note info">Tips: simpan dulu semua pemain & pelatih di <a href="#pemain"><b>Pemain</b></a>. Setelah itu mendaftarkan tim tinggal pilih.</p>`) : ""}</div>
       ${top.length ? `<div class="card"><div class="spread"><h2>Pengumuman</h2><a class="btn ghost sm" href="#info">Lihat semua (${S.info.length})</a></div><div class="anns">${top.map((r) => infoCard(r)).join("")}</div></div>` : ""}
       <div class="card"><div class="spread" style="align-items:flex-start"><div><h2>Profil sekolah</h2>
           <p class="muted small" style="margin:2px 0 0">Logo dipakai di website, bagan, dan konten Instagram SFL. <b>Wajib</b> sebelum mengajukan verifikasi.</p>
@@ -454,10 +552,6 @@ dialog.cardview{width:min(720px,96vw)}
           <div class="row">${sc.logo_path ? `<img src="${logoUrl(sc.logo_path)}" alt="Logo ${esc(sc.nama)}" style="width:84px;height:84px;object-fit:contain;background:#f2f5fb;border:1px solid var(--line);border-radius:12px;padding:6px">`
             : `<span class="badge bad">Logo belum diupload</span>`}
             <label class="btn ${sc.logo_path ? "ghost sm" : "gold"}" style="display:inline-flex">${sc.logo_path ? "Ganti logo" : "Upload logo sekolah"}<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div></div></div>
-      <div class="card"><h2>Tim saya · ${CFG.season}</h2>
-        ${mine.length ? `<div class="myts">${myTeams}</div>` : `<p class="muted small" style="margin:4px 0 0">Belum ada tim. Pilih event di <b>Kalender event</b> di bawah, lalu tekan “Ikut”.</p>`}
-        ${libP().length || libO().length ? `<p class="note ok">✓ ${libP().length} pemain & ${libO().length} pelatih/official tersimpan di <a href="#pemain"><b>Pemain</b></a>. Di halaman tim, tekan <b>“Ambil dari Pemain”</b>, tidak perlu input ulang.</p>`
-          : `<p class="note info">Tips: simpan dulu semua pemain & pelatih di <a href="#pemain"><b>Pemain</b></a>. Setelah itu mendaftarkan tim tinggal pilih.</p>`}</div>
       <div class="card" id="kalender"><h2>Kalender event SFL ${CFG.season}</h2>
         <p class="muted small" style="margin:2px 0 0">Satu sekolah boleh ikut lebih dari satu event. Satu tim per kategori umur di tiap event.</p>${evs}</div>
       <div class="grid g2">
@@ -483,6 +577,7 @@ dialog.cardview{width:min(720px,96vw)}
       } catch (x) { toast(errMsg(x), true); }
     };
     $$("[data-team]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); go(`#tim/${b.dataset.team}`); });
+    $$("[data-kal]").forEach((b) => b.onclick = (e) => { e.preventDefault(); $("#kalender").scrollIntoView({ behavior: "smooth" }); });
     $$("[data-ikut]").forEach((b) => b.onclick = () => { const [id, k] = b.dataset.ikut.split("|"); newTeam(S.agenda.find((a) => a.id === id), k, b); });
   }
 

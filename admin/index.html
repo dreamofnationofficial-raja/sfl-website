@@ -28,6 +28,15 @@ body{display:flex;flex-direction:column}
 #views iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 #views iframe[hidden]{display:none}
 #app{flex:1}
+@media(min-width:1100px){
+  body{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  body>.top,#app{grid-column:1/-1}
+  .tabs:not(.hide){display:block;border-bottom:0;border-right:1px solid var(--line);background:#fff;overflow-y:auto}
+  .tabs .in{flex-direction:column;gap:4px;padding:14px 12px;margin:0;max-width:none}
+  .tabs button{width:100%;border-bottom:0;border-left:4px solid transparent;border-radius:12px;padding:10px 12px}
+  .tabs button[aria-selected=true]{border-bottom:0;border-left-color:var(--blue)}
+  #views{grid-column:2}
+}
 @media(max-width:560px){.tabs .in{gap:0;padding:6px 8px 0}.tabs button{flex:1 1 0;justify-content:center;padding:10px 4px 11px;font-size:13px}.tabs button span,.tabs .ic,.tabs .t .nm{display:none}.tabs .t .sh{display:inline}.tabs .t{text-align:center}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -52,6 +61,7 @@ body{display:flex;flex-direction:column}
 
   // Menu panel. Tambah menu baru cukup di sini (modul di /admin/<path>/).
   const MENU = [
+    { id: "ringkasan", path: "/admin/ringkasan/", ic: "★", nama: "Ringkasan", short: "Ringkas", ket: "Tindakan, kuota & uang" },
     { id: "pendaftaran", path: "/admin/pendaftaran/", ic: "1", nama: "Pendaftaran", short: "Daftar", ket: "Verifikasi, bayar, ID card" },
     { id: "registrasi", path: "/admin/registrasi/", ic: "2", nama: "Registrasi", short: "Scan", ket: "Scan ID card di venue" },
     { id: "pertandingan", path: "/admin/pertandingan/", ic: "3", nama: "Pertandingan", short: "Laga", ket: "Jadwal, skor & bagan" },
@@ -70,12 +80,12 @@ body{display:flex;flex-direction:column}
       if (error) toast(errMsg(error), true); };
   }
 
-  function show(id) {
+  function show(id, sub) {
     const m = MENU.find((x) => x.id === id) || MENU[0];
     if (!frames[m.id]) {
       const f = document.createElement("iframe");
-      f.title = m.nama; f.allow = "camera"; f.src = m.path; frames[m.id] = f; $("#views").appendChild(f);
-    }
+      f.title = m.nama; f.allow = "camera"; f.src = m.path + (sub || ""); frames[m.id] = f; $("#views").appendChild(f);
+    } else if (sub !== undefined) { try { frames[m.id].contentWindow.location.hash = sub; } catch (e) { frames[m.id].src = m.path + sub; } }
     for (const k in frames) frames[k].hidden = k !== m.id;
     document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.id === m.id));
     document.title = m.nama + " · Panel Admin SFL";
@@ -89,6 +99,9 @@ body{display:flex;flex-direction:column}
     $("#tabs").classList.remove("hide"); $("#views").classList.remove("hide");
     show(location.hash.slice(1));
   }
+  // modul (mis. Ringkasan) bisa meminta pindah tab: { sflGo: { tab, hash } }
+  window.addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || !e.data.sflGo) return;
+    const { tab, hash } = e.data.sflGo; if (MENU.some((m) => m.id === tab)) show(tab, hash || ""); });
   window.addEventListener("hashchange", () => { if (!$("#tabs").classList.contains("hide")) show(location.hash.slice(1)); });
   $("#logout").onclick = async () => { await sb.auth.signOut(); location.replace("/admin/"); };
 

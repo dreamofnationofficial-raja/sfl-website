@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>/* modul ini tampil di dalam Panel Admin (/admin/). Dibuka langsung → arahkan ke panel. */
+if (window.top === window.self) location.replace("/admin/#ringkasan"); else document.documentElement.classList.add("embed");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07142e">
+<title>Ringkasan · Admin SFL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/portal/portal.css">
+<script src="/portal/motion.js" defer></script>
+<style>
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.kp a,.kp div{display:grid;gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.kp b{font:400 28px/1.05 "Archivo Black",Archivo,sans-serif}.kp span{font-size:13px;color:var(--soft);font-weight:600}.kp small{font-size:12px;color:var(--mute)}
+.kp .money{background:linear-gradient(135deg,#153a6b,#0b2547);color:#fff;border:0}.kp .money span,.kp .money small{color:#cfdcff}.kp .money b{color:var(--gold);font-size:clamp(20px,2.4vw,28px);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.two>.card{margin:0}
+.todo{display:grid;gap:8px;margin-top:10px}
+.td{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.td i{font-style:normal;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:400 15px "Archivo Black",sans-serif}
+.td.v i{background:#eef3ff;color:var(--blue)}.td.p i{background:#fff6dd;color:#9a6a00}.td.f i{background:var(--badbg);color:var(--bad)}
+.td b{display:block;font-size:15px;overflow-wrap:anywhere}.td span{font-size:13px;color:var(--soft)}
+.allok{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}.allok img{width:72px}
+.kq{display:grid;gap:14px;margin-top:10px}
+.kq h3{margin:0 0 6px;font-size:16px}
+.mr{display:grid;grid-template-columns:48px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
+.mr b{font:400 13px "Archivo Black",sans-serif}.mr em{font-style:normal;text-align:right;color:var(--soft);font-weight:700}
+.bar{height:10px;border-radius:99px;background:#e9eef7;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.mr.full .bar i{background:var(--bad)}.mr.full em{color:var(--bad)}
+.chart{position:relative;margin-top:10px}
+.chart svg{display:block;width:100%;height:180px;overflow:visible}
+.chart g.b{cursor:default}
+.chart .tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font:700 12px Archivo,sans-serif;padding:6px 9px;border-radius:8px;transform:translate(-50%,-110%);white-space:nowrap;opacity:0;transition:opacity .15s}
+.seg{display:inline-flex;background:#eef2f9;border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font:700 13px Archivo,sans-serif;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+@media(max-width:860px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.kp .money{grid-column:1/-1;order:-1}.kp .money b{font-size:26px}.td{grid-template-columns:auto minmax(0,1fr)}.td .btn{grid-column:1/-1}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/portal/config.js"></script>
+<script src="/portal/lib.js"></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/admin/ringkasan/"><img class="logo" src="/img/logo-sfl.webp" alt="SFL" width="44" height="42"><div><b>Ringkasan</b><span>Panel Admin SFL</span></div></a>
+  <button class="btn ghost sm hide" id="logout" type="button">Keluar</button>
+</div></header>
+<main id="app"><div class="loading">Memuat…</div></main>
+<script>
+(() => {
+  const { CFG, $, $$, esc, sb, configured, toast, errMsg, notConfigured, fmtDate } = window.SFLX;
+  const app = $("#app");
+  if (!configured()) { notConfigured(app); return; }
+  const D = { teams: [], schools: [], pemain: 0, agenda: [], kuota: [], mode: "akun" };
+  const NOMINAL = parseInt(String(CFG.biayaPendaftaran || "").replace(/\D/g, ""), 10) || 0;
+  const rp = (n) => "Rp" + n.toLocaleString("id-ID");
+  // pindah ke tab lain di Panel Admin (mis. detail tim di Pendaftaran)
+  const go = (tab, hash = "") => window.parent !== window ? parent.postMessage({ sflGo: { tab, hash } }, location.origin) : (location.href = "/admin/#" + tab);
+
+  function renderLogin() {
+    app.innerHTML = `<div class="auth"><div class="card"><h2>Masuk admin</h2>
+      <form id="fl" class="grid" style="margin-top:12px"><label>Email<input name="e" type="email" autocomplete="username" required></label>
+      <label>Password<input name="p" type="password" autocomplete="current-password" required></label><button class="btn gold">Masuk</button></form></div></div>`;
+    $("#fl").onsubmit = async (e) => { e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: e.target.e.value.trim(), password: e.target.p.value });
+      if (error) toast(errMsg(error), true); else boot(); };
+  }
+
+  async function load() {
+    const [t, s, p, a, k] = await Promise.all([
+      sb.from("teams").select("id,school_id,kategori,status,status_bayar,created_at,submitted_at,agenda_id,catatan_admin,schools(nama)").eq("season", CFG.season),
+      sb.from("schools").select("id,created_at"),
+      sb.from("players").select("id,teams!inner(season)", { count: "exact" }).eq("teams.season", CFG.season).limit(1),
+      sb.from("agenda").select("id,nama,status,tgl_mulai,kategori,kuota").eq("season", CFG.season).order("tgl_mulai", { nullsFirst: false }),
+      sb.rpc("agenda_kuota", { p_season: CFG.season })
+    ]);
+    if (t.error) throw t.error;
+    D.teams = t.data || []; D.schools = s.data || []; D.pemain = p.count || 0; D.agenda = a.data || []; D.kuota = k.error ? [] : (k.data || []);
+  }
+
+  const terisi = (ag, kat) => D.kuota.find((x) => x.agenda_id === ag && x.kategori === kat)?.terisi || 0;
+  const evNama = (t) => D.agenda.find((a) => a.id === t.agenda_id)?.nama || "Tanpa event";
+
+  // grafik batang: jumlah per hari, 14 hari terakhir
+  function chart(W) {
+    const days = 14, today = new Date(Date.now() + 7 * 36e5); today.setUTCHours(0, 0, 0, 0);
+    const src = D.mode === "akun" ? D.schools.map((x) => x.created_at) : D.teams.map((x) => x.created_at);
+    const rows = Array.from({ length: days }, (_, i) => {
+      const d = new Date(today - (days - 1 - i) * 864e5), key = d.toISOString().slice(0, 10);
+      return { key, n: src.filter((c) => c && new Date(new Date(c).getTime() + 7 * 36e5).toISOString().slice(0, 10) === key).length };
+    });
+    const max = Math.max(4, ...rows.map((r) => r.n)), H = 180, L = 26, B = 22, bw = (W - L) / days;
+    const y = (v) => (H - B) - (v / max) * (H - B - 8);
+    const ticks = [0, Math.round(max / 2), max];
+    const lab = (k) => new Date(k + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${D.mode === "akun" ? "Akun tim baru" : "Tim terdaftar"} per hari, 14 hari terakhir. Total ${rows.reduce((a, r) => a + r.n, 0)}.">
+      ${ticks.map((v) => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e9f4" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#7c8aa5">${v}</text>`).join("")}
+      ${rows.map((r, i) => { const w = Math.min(bw - 6, 28), x = L + i * bw + (bw - w) / 2, top = y(r.n), h = (H - B) - top;
+        return `<g class="b" data-tip="${lab(r.key)}: ${r.n} ${D.mode === "akun" ? "akun" : "tim"}"><rect x="${L + i * bw}" y="0" width="${bw}" height="${H - B}" fill="transparent"/>
+          ${r.n ? `<path d="M${x},${H - B} V${top + 4} a4,4 0 0 1 4,-4 h${w - 8} a4,4 0 0 1 4,4 V${H - B} Z" fill="#1f5fd6"/>` : ""}
+          ${i % 2 === (days - 1) % 2 ? `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#7c8aa5">${lab(r.key)}</text>` : ""}</g>`; }).join("")}
+    </svg><div class="tip"></div>`;
+  }
+
+  function render() {
+    const T = D.teams, lunas = T.filter((t) => t.status_bayar === "lunas"), cek = T.filter((t) => t.status_bayar === "menunggu_cek");
+    const verif = T.filter((t) => t.status === "diajukan"), perbaikan = T.filter((t) => t.status === "perlu_perbaikan");
+    const todo = [
+      ...verif.map((t) => ({ c: "v", ic: "✓", t, judul: "Verifikasi data tim", btn: "Periksa" })),
+      ...cek.map((t) => ({ c: "p", ic: "Rp", t, judul: "Cek bukti transfer", btn: "Cek bayar" }))
+    ].sort((a, b) => (a.t.submitted_at || a.t.created_at).localeCompare(b.t.submitted_at || b.t.created_at));
+    const evAktif = D.agenda.filter((a) => a.status !== "selesai" && a.kategori?.length);
+    app.innerHTML = `<div class="spread"><div><h1>Ringkasan SFL ${CFG.season}</h1><p class="muted small" style="margin:4px 0 0">Gambaran pendaftaran & hal yang perlu ditangani hari ini.</p></div>
+        <button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button></div>
+      <div class="kp">
+        <a href="#" data-go="pendaftaran|#akun"><b>${D.schools.length}</b><span>Akun sekolah</span><small>terdaftar di Akun Tim</small></a>
+        <a href="#" data-go="pendaftaran|"><b>${T.length}</b><span>Tim terdaftar</span><small>${T.filter((t) => t.status === "disetujui").length} disetujui</small></a>
+        <div><b>${D.pemain}</b><span>Pemain di tim</span><small>musim ${CFG.season}</small></div>
+        <div class="money"><b>${rp(lunas.length * NOMINAL)}</b><span>Uang masuk</span><small>${lunas.length} tim lunas${cek.length ? ` · ${rp(cek.length * NOMINAL)} menunggu dicek` : ""}</small></div>
+      </div>
+      <div class="two">
+        <div class="card"><div class="spread"><h2>Perlu tindakan ${todo.length ? `<span class="badge bad">${todo.length}</span>` : ""}</h2></div>
+          ${todo.length ? `<div class="todo">${todo.slice(0, 8).map((x) => `<div class="td ${x.c}"><i>${x.ic}</i><div><b>${esc(x.t.schools?.nama || "-")} · ${esc(x.t.kategori)}</b><span>${x.judul} · ${esc(evNama(x.t))}</span></div>
+              <button class="btn ${x.c === "v" ? "gold" : "ghost"} sm" type="button" data-go="pendaftaran|#tim/${x.t.id}">${x.btn}</button></div>`).join("")}</div>
+              ${todo.length > 8 ? `<p class="tiny" style="margin:8px 0 0">+${todo.length - 8} lagi di tab Pendaftaran.</p>` : ""}`
+            : `<div class="allok"><img src="/img/maskot/tetes-sapa.webp" alt=""><div><b>Semua beres!</b><p class="muted small" style="margin:2px 0 0">Tidak ada tim yang menunggu verifikasi atau cek bayar.</p></div></div>`}
+          ${perbaikan.length ? `<p class="note info" style="margin-top:12px">${perbaikan.length} tim sedang memperbaiki data (menunggu sekolah): ${perbaikan.map((t) => esc(t.schools?.nama || "-") + " " + esc(t.kategori)).join(", ")}.</p>` : ""}</div>
+        <div class="card"><div class="spread"><h2>Kuota event</h2><button class="btn ghost sm" type="button" data-go="pendaftaran|#event">Kelola kalender</button></div>
+          <div class="kq">${evAktif.map((a) => `<div><h3>${esc(a.nama)} <span class="tiny">· ${a.tgl_mulai ? fmtDate(a.tgl_mulai) : "tanggal belum ada"}</span></h3>
+            ${a.kategori.map((k) => { const n = terisi(a.id, k), q = a.kuota || 0, full = q && n >= q;
+              return `<div class="mr ${full ? "full" : ""}"><b>${k}</b><div class="bar" role="img" aria-label="${k}: ${n} dari ${q || "tanpa batas"} tim"><i style="width:${q ? Math.min(100, n / q * 100) : 0}%"></i></div><em>${n}${q ? ` / ${q}` : ""}${full ? " penuh" : ""}</em></div>`; }).join("")}</div>`).join("") || `<p class="muted">Belum ada event aktif.</p>`}</div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><div class="spread"><h2>Pendaftaran 14 hari terakhir</h2>
+          <div class="seg" role="group" aria-label="Pilih data"><button type="button" data-m="akun" aria-pressed="${D.mode === "akun"}">Akun baru</button><button type="button" data-m="tim" aria-pressed="${D.mode === "tim"}">Tim terdaftar</button></div></div>
+        <div class="chart" id="ch"></div></div>`;
+    $("#rf").onclick = refresh;
+    $$("[data-go]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); const [tab, h] = b.dataset.go.split("|"); go(tab, h); }));
+    $$("[data-m]").forEach((b) => (b.onclick = () => { D.mode = b.dataset.m; render(); }));
+    const ch = $("#ch"); ch.innerHTML = chart(Math.max(300, ch.clientWidth || 560)); const tip = ch.querySelector(".tip");
+    ch.querySelectorAll("g.b").forEach((g) => {
+      g.addEventListener("pointerenter", () => { const r = g.getBoundingClientRect(), c = ch.getBoundingClientRect();
+        tip.textContent = g.dataset.tip; tip.style.left = r.left - c.left + r.width / 2 + "px"; tip.style.top = "40px"; tip.style.opacity = 1; });
+      g.addEventListener("pointerleave", () => (tip.style.opacity = 0));
+    });
+  }
+
+  async function refresh() {
+    app.innerHTML = `<div class="loading">Memuat…</div>`;
+    try { await load(); render(); } catch (e) { app.innerHTML = `<div class="card"><p class="note bad">${esc(errMsg(e))}</p></div>`; }
+  }
+  $("#logout").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  async function boot() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return renderLogin();
+    $("#logout").classList.remove("hide");
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (!isAdmin) { app.innerHTML = `<div class="card auth"><h2>Bukan akun admin</h2><p class="muted">Akun ${esc(session.user.email)} tidak punya akses admin.</p></div>`; return; }
+    refresh();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
