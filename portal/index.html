@@ -128,6 +128,14 @@
 .ev.buka{border-color:#9cc93a;box-shadow:0 0 0 2px #e9ffb0 inset}
 .ev.gc{border-color:#d9b54a}
 .ev h3{margin:0;font:400 22px/1.1 "Bagel Fat One",Archivo,sans-serif;color:var(--navy)}
+.ev{align-self:start}.ev summary,.fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.ev summary::-webkit-details-marker,.fold summary::-webkit-details-marker{display:none}
+.ev .sh{flex:1;min-width:0;display:grid;gap:4px}.ev .sd{font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.ev .sd b{color:var(--ok)}
+.cv{flex:none;width:28px;height:28px;border-radius:50%;background:#eef2fa;display:grid;place-items:center;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.cv::before{content:"";width:7px;height:7px;border-right:2.2px solid var(--navy);border-bottom:2.2px solid var(--navy);transform:translateY(-2px) rotate(45deg)}
+details[open]>summary .cv{transform:rotate(180deg)}
+.ev:not([open]){padding:12px 14px}.ev:not([open]) h3{font-size:18px}
+.fold summary h3{flex:1;margin:0}.fold[open] summary{margin-bottom:6px}.fold summary .tiny{white-space:nowrap}
+.prof{display:flex;align-items:center;gap:12px}.prof img{width:52px;height:52px;object-fit:contain;background:#f2f5fb;border:1px solid var(--line);border-radius:12px;padding:4px;flex:none}.prof>div{flex:1;min-width:0}.prof h3{font-size:17px;margin:0}
 .ev .meta{display:grid;gap:3px;font-size:14px;color:var(--soft)}
 .ev .meta b{color:var(--ink)}
 .ev .kat{display:grid;gap:6px}
@@ -196,6 +204,16 @@ dialog.cardview{width:min(720px,96vw)}
 .cardprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0;zoom:1.6}.cardprev.ls{zoom:1.25}
 @media(max-width:600px){.cardprev{zoom:1.15}.cardprev.ls{zoom:1}.mt{grid-template-columns:52px minmax(0,1fr) auto}}
 @media(max-width:480px){.prog{gap:3px}.prog li{font-size:10.5px}}
+@media(max-width:600px){
+  .tile{min-height:104px;padding:12px 12px 14px;border-radius:18px}.tile .tic{width:34px;height:34px;border-radius:11px;margin-bottom:6px}.tile .tic svg{width:18px;height:18px}.tile b{font-size:26px}.tile .tl{font-size:12.5px;line-height:1.2}.tile .tm{width:48px}
+  .dhero{padding:14px 16px;border-radius:18px;gap:10px}.dhero .lg{width:48px;height:48px;border-radius:12px}.dhero .ms{width:72px;top:6px}.dhero .dl{padding-right:56px}.cd{padding:8px 12px}.cd b{font-size:30px}
+  main .card{margin-top:12px;padding:14px;border-radius:16px}
+  .evs{gap:8px}.ev{padding:12px 14px;gap:8px;border-radius:14px}.ev h3{font-size:18px}.ev .meta{font-size:13px}
+  .li{grid-template-columns:44px minmax(0,1fr) auto;gap:10px;padding:10px;border-radius:12px}.li .ph{width:44px;height:56px;border-radius:8px}.li h3{font-size:15.5px}
+  .li .tg{gap:3px;margin-top:4px}.li .chip{font-size:11px;padding:1px 6px}.li .act{grid-column:auto;flex-direction:column;gap:4px}.li .act .btn{min-height:30px;padding:0 10px;font-size:12.5px}.lib{gap:8px}
+  .phead p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}.phead h1{font-size:26px}.phead .pk{font-size:10px}
+  .fold summary .tiny{display:none}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
@@ -536,15 +554,16 @@ dialog.cardview{width:min(720px,96vw)}
             : st === "buka" && !penuh ? `<button class="btn gold sm" type="button" data-ikut="${a.id}|${k}">Ikut ${k}</button>` : "";
           return `<div class="kr"><span><b>${k}</b><span class="tiny">${CFG.kategori[k] ? `Lahir ${CFG.kategori[k].lahirMin.slice(0, 4)}–${CFG.kategori[k].lahirMax.slice(0, 4)} · ` : ""}${sisa}</span></span>${aksi}</div>`;
         }).join("");
-        return `<article class="ev ${st}${a.kompetisi === "Grand Champions" ? " gc" : ""}">
-          <div class="spread" style="align-items:flex-start"><h3>${esc(a.nama)}</h3><span class="st ${st}">${AG_ST[st]}</span></div>
+        const punya = mine.some((x) => x.agenda_id === a.id);
+        return `<details class="ev ${st}${a.kompetisi === "Grand Champions" ? " gc" : ""}"${st === "buka" || punya ? " open" : ""}>
+          <summary><span class="sh"><h3>${esc(a.nama)}</h3><span class="sd"><span class="st ${st}">${AG_ST[st]}</span>${tgl(a)}${punya ? " · <b>Tim kamu ikut</b>" : ""}</span></span><i class="cv" aria-hidden="true"></i></summary>
           <div class="meta"><span>📅 <b>${tgl(a)}</b></span><span>📍 ${a.venue ? esc(a.venue) : "Lokasi diumumkan kemudian"}</span>
             ${a.batas_daftar && st === "buka" ? `<span>⏳ Daftar paling lambat <b>${fmtDate(a.batas_daftar)}</b></span>` : ""}
             ${st === "buka" || a.biaya ? `<span>💳 ${esc(a.biaya || CFG.biayaPendaftaran || "Biaya diumumkan panitia")}</span>` : ""}
             ${a.keterangan ? `<span>${esc(a.keterangan)}</span>` : ""}</div>
           ${a.kategori.length ? `<div class="kat">${kat}</div>` : ""}
           ${st === "segera" ? `<span class="tiny">Pendaftaran belum dibuka. Simpan dulu pemainmu di Pemain supaya nanti tinggal pilih.</span>` : ""}
-          ${st === "undangan" ? `<span class="tiny">Tidak perlu mendaftar: tim yang lolos dihubungi panitia.</span>` : ""}</article>`;
+          ${st === "undangan" ? `<span class="tiny">Tidak perlu mendaftar: tim yang lolos dihubungi panitia.</span>` : ""}</details>`;
       }).join("")}</div>`;
     const rek = CFG.rekening || {};
     const wa = waLink(`Halo panitia SFL, saya dari ${sc.nama} (akun ${S.user.email}). Saya mau bertanya soal pendaftaran SFL ${CFG.season}.`);
@@ -597,24 +616,25 @@ dialog.cardview{width:min(720px,96vw)}
         ${mine.length ? (libP().length || libO().length ? `<p class="note ok">✓ ${libP().length} pemain & ${libO().length} pelatih/official tersimpan di <a href="#pemain"><b>Pemain</b></a>. Di halaman tim, tekan <b>“Ambil dari Pemain”</b>, tidak perlu input ulang.</p>`
           : `<p class="note info">Tips: simpan dulu semua pemain & pelatih di <a href="#pemain"><b>Pemain</b></a>. Setelah itu mendaftarkan tim tinggal pilih.</p>`) : ""}</div>
       ${top.length ? `<div class="card"><div class="spread"><h2>Pengumuman</h2><a class="btn ghost sm" href="#info">Lihat semua (${S.info.length})</a></div><div class="anns">${top.map((r) => infoCard(r)).join("")}</div></div>` : ""}
-      <div class="card"><div class="spread" style="align-items:flex-start"><div><h2>Profil sekolah</h2>
+      ${sc.logo_path ? `<div class="card prof"><img src="${logoUrl(sc.logo_path)}" alt="Logo ${esc(sc.nama)}"><div><h3>Profil sekolah</h3><span class="tiny">Logo sudah diupload ✓ · dipakai di website, bagan & ID card</span></div>
+          <label class="btn ghost sm">Ganti logo<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div>`
+        : `<div class="card"><div class="spread" style="align-items:flex-start"><div><h2>Profil sekolah</h2>
           <p class="muted small" style="margin:2px 0 0">Logo dipakai di website, bagan, dan konten Instagram SFL. <b>Wajib</b> sebelum mengajukan verifikasi.</p>
           <p class="tiny" style="margin:4px 0 0">PNG/JPG maks 2 MB, sebaiknya PNG latar transparan berbentuk persegi.</p></div>
-          <div class="row">${sc.logo_path ? `<img src="${logoUrl(sc.logo_path)}" alt="Logo ${esc(sc.nama)}" style="width:84px;height:84px;object-fit:contain;background:#f2f5fb;border:1px solid var(--line);border-radius:12px;padding:6px">`
-            : `<span class="badge bad">Logo belum diupload</span>`}
-            <label class="btn ${sc.logo_path ? "ghost sm" : "gold"}" style="display:inline-flex">${sc.logo_path ? "Ganti logo" : "Upload logo sekolah"}<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div></div></div>
+          <div class="row"><span class="badge bad">Logo belum diupload</span>
+            <label class="btn gold" style="display:inline-flex">Upload logo sekolah<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hide"></label></div></div></div>`}
       <div class="card" id="kalender"><h2>Kalender event SFL ${CFG.season}</h2>
         <p class="muted small" style="margin:2px 0 0">Satu sekolah boleh ikut lebih dari satu event. Satu tim per kategori umur di tiap event.</p>${evs}</div>
       <div class="grid g2">
-        <div class="card"><h3>Alur pendaftaran</h3><ol class="steps">
+        <details class="card fold"${mine.length ? "" : " open"}><summary><h3>Alur pendaftaran</h3><i class="cv" aria-hidden="true"></i></summary><ol class="steps">
           <li class="${sc.logo_path ? "done" : ""}"><i>${sc.logo_path ? "✓" : "0"}</i>Upload logo sekolah</li><li><i>1</i>Pilih event & kategori di kalender, tekan “Ikut”</li><li><i>2</i>Isi pemain (ambil dari Pemain) + foto, akta, rapor</li>
           <li><i>3</i>Upload surat keterangan sekolah (ttd kepala sekolah & head coach)</li><li><i>4</i>Ajukan verifikasi ke panitia</li>
-          <li><i>5</i>Transfer biaya & upload bukti bayar</li><li><i>6</i>Panitia menyetujui → ID card pemain dicetak</li></ol></div>
-        <div class="card"><h3>Pembayaran</h3>
+          <li><i>5</i>Transfer biaya & upload bukti bayar</li><li><i>6</i>Panitia menyetujui → ID card pemain dicetak</li></ol></details>
+        <details class="card fold"><summary><h3>Pembayaran</h3><i class="cv" aria-hidden="true"></i></summary>
           ${CFG.biayaPendaftaran ? `<p style="margin:6px 0"><b>${esc(CFG.biayaPendaftaran)}</b></p>` : `<p class="muted">Biaya pendaftaran diumumkan panitia.</p>`}
           ${rek.nomor ? `<p class="small" style="margin:0">Transfer ke <b>${esc(rek.bank)} ${esc(rek.nomor)}</b><br>a.n. ${esc(rek.atasNama)}</p>` : ""}
           <p class="tiny">Upload bukti transfer di halaman masing-masing tim.</p>
-          ${wa ? `<a class="btn ghost sm" href="${wa}" target="_blank" rel="noopener">Tanya panitia via WhatsApp</a>` : ""}</div>
+          ${wa ? `<a class="btn ghost sm" href="${wa}" target="_blank" rel="noopener">Tanya panitia via WhatsApp</a>` : ""}</details>
       </div>`;
     $("#logoFile").onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
@@ -646,7 +666,7 @@ dialog.cardview{width:min(720px,96vw)}
   let jadwalTimer = null;
   async function renderJadwal(silent) {
     clearTimeout(jadwalTimer);
-    if (!silent) app.innerHTML = `${pnav("jadwal")}<div class="hero-mini"><h1>Jadwal & hasil</h1><p>Memuat jadwal tim ${esc(S.school.nama)}…</p></div>`;
+    if (!silent) app.innerHTML = `${pnav("jadwal")}<header class="phead"><span class="pbadge t-navy"><span class="bi"><svg viewBox="0 0 24 24">${IC.cal}</svg></span></span><div class="ptx"><span class="pk">Akun Tim · ${CFG.season}</span><h1>Jadwal & hasil</h1><p>Memuat jadwal tim ${esc(S.school.nama)}…</p></div></header>`;
     const { data: D, error } = await sb.rpc("tim_laga", { p_season: CFG.season });
     if (location.hash !== "#jadwal") return;
     const SM = window.SFLM, mine = new Set(D?.saya || []);
@@ -695,7 +715,7 @@ dialog.cardview{width:min(720px,96vw)}
         <details style="margin-top:12px"><summary class="small"><b>Semua laga ${esc(ev.kategori)} (${ms.length})</b></summary><div class="lg-list">${ms.map(laga).join("")}</div></details></div>`;
     }).join("");
     const live = !error && D.matches.some((m) => m.status === "berlangsung");
-    app.innerHTML = `${pnav("jadwal")}<div class="hero-mini"><h1>Jadwal & hasil</h1><p>Jadwal, skor, klasemen, dan pencetak gol tim ${esc(S.school.nama)} musim ${CFG.season}.${live ? " Skor diperbarui otomatis." : ""}</p></div>${body}`;
+    app.innerHTML = `${pnav("jadwal")}<header class="phead"><span class="pbadge t-navy"><span class="bi"><svg viewBox="0 0 24 24">${IC.cal}</svg></span></span><div class="ptx"><span class="pk">Akun Tim · ${CFG.season}</span><h1>Jadwal & hasil</h1><p>Jadwal, skor, klasemen, dan pencetak gol tim ${esc(S.school.nama)} musim ${CFG.season}.${live ? " Skor diperbarui otomatis." : ""}</p></div></header>${body}`;
     if (!error && D.events.length) jadwalTimer = setTimeout(() => location.hash === "#jadwal" && renderJadwal(true), live ? 20000 : 60000);
   }
 

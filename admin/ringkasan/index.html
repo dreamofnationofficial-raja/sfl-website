@@ -51,7 +51,12 @@ if (window.top === window.self) location.replace("/admin/#ringkasan"); else docu
 .seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font:700 13px Archivo,sans-serif;color:var(--soft);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 @media(max-width:860px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.kp{gap:10px}.kp>*{min-height:124px;border-radius:20px;padding:14px}.kp b{font-size:28px}.kp .tm{width:60px}.kp .money{grid-column:1/-1;order:-1}.kp .money b{font-size:26px}.td{grid-template-columns:auto minmax(0,1fr)}.td .btn{grid-column:1/-1}}
+@media(max-width:560px){h1{font-size:26px}.kp{gap:8px;margin-top:10px}.kp>*{min-height:0;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+  .kp .tic{grid-row:span 2;width:34px;height:34px;border-radius:11px;margin:0}.kp .tic svg{width:18px;height:18px}.kp b{font-size:22px}.kp span{font-size:12px;line-height:1.15}.kp small,.kp .tm{display:none}
+  .kp .money{grid-column:1/-1;order:-1}.kp .money b{font-size:22px}.kp .money small{display:block;grid-column:2}
+  .kp{grid-template-columns:repeat(3,minmax(0,1fr))}.kp>:not(.money){grid-template-columns:minmax(0,1fr);padding:10px}.kp>:not(.money) .tic{display:none}
+  .two{gap:10px;margin-top:10px}.card{padding:14px}.kq{gap:10px}.kq h3{font-size:14px;margin-bottom:4px}.mrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .mr{grid-template-columns:auto minmax(0,1fr);gap:3px 6px;margin-top:0;font-size:12px}.mr .bar{grid-column:1/-1;grid-row:2;height:7px}.chart svg{height:140px}.td{grid-template-columns:auto minmax(0,1fr)}.td .btn{grid-column:1/-1}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
@@ -143,9 +148,9 @@ if (window.top === window.self) location.replace("/admin/#ringkasan"); else docu
             : `<div class="allok"><img src="/img/maskot/tetes-sapa.webp" alt=""><div><b>Semua beres!</b><p class="muted small" style="margin:2px 0 0">Tidak ada tim yang menunggu verifikasi atau cek bayar.</p></div></div>`}
           ${perbaikan.length ? `<p class="note info" style="margin-top:12px">${perbaikan.length} tim sedang memperbaiki data (menunggu sekolah): ${perbaikan.map((t) => esc(t.schools?.nama || "-") + " " + esc(t.kategori)).join(", ")}.</p>` : ""}</div>
         <div class="card"><div class="spread"><h2>Kuota event</h2><button class="btn ghost sm" type="button" data-go="pendaftaran|#event">Kelola kalender</button></div>
-          <div class="kq">${evAktif.map((a) => `<div><h3>${esc(a.nama)} <span class="tiny">· ${a.tgl_mulai ? fmtDate(a.tgl_mulai) : "tanggal belum ada"}</span></h3>
+          <div class="kq">${evAktif.map((a) => `<div><h3>${esc(a.nama)} <span class="tiny">· ${a.tgl_mulai ? fmtDate(a.tgl_mulai) : "tanggal belum ada"}</span></h3><div class="mrs">
             ${a.kategori.map((k) => { const n = terisi(a.id, k), q = a.kuota || 0, full = q && n >= q;
-              return `<div class="mr ${full ? "full" : ""}"><b>${k}</b><div class="bar" role="img" aria-label="${k}: ${n} dari ${q || "tanpa batas"} tim"><i style="width:${q ? Math.min(100, n / q * 100) : 0}%"></i></div><em>${n}${q ? ` / ${q}` : ""}${full ? " penuh" : ""}</em></div>`; }).join("")}</div>`).join("") || `<p class="muted">Belum ada event aktif.</p>`}</div></div>
+              return `<div class="mr ${full ? "full" : ""}"><b>${k}</b><div class="bar" role="img" aria-label="${k}: ${n} dari ${q || "tanpa batas"} tim"><i style="width:${q ? Math.min(100, n / q * 100) : 0}%"></i></div><em>${n}${q ? ` / ${q}` : ""}${full ? " penuh" : ""}</em></div>`; }).join("")}</div></div>`).join("") || `<p class="muted">Belum ada event aktif.</p>`}</div></div>
       </div>
       <div class="card" style="margin-top:14px"><div class="spread"><h2>Pendaftaran 14 hari terakhir</h2>
           <div class="seg" role="group" aria-label="Pilih data"><button type="button" data-m="akun" aria-pressed="${D.mode === "akun"}">Akun baru</button><button type="button" data-m="tim" aria-pressed="${D.mode === "tim"}">Tim terdaftar</button></div></div>

@@ -80,19 +80,20 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
       </div>
       <div class="filters">
         <input id="q" type="search" placeholder="Cari nama sekolah" value="${esc(f.q)}" aria-label="Cari sekolah">
+        <details class="fbox"${innerWidth > 560 ? " open" : ""}><summary class="btn ghost sm">Filter${["ev", "kota", "kategori", "status", "bayar"].filter((x) => f[x]).length ? ` (${["ev", "kota", "kategori", "status", "bayar"].filter((x) => f[x]).length})` : ""}</summary><div>
         <select data-f="ev" aria-label="Event"><option value="">Semua event</option>${opt([...new Map(T.filter((t) => t.agenda_id).map((t) => [t.agenda_id, t.agenda?.nama || "-"])).entries()], f.ev)}</select>
         <select data-f="kota" aria-label="Kota"><option value="">Semua kota</option>${opt(CFG.kota.map((x) => [x, x]), f.kota)}</select>
         <select data-f="kategori" aria-label="Kategori"><option value="">Semua kategori</option>${opt(Object.keys(CFG.kategori).map((x) => [x, x]), f.kategori)}</select>
         <select data-f="status" aria-label="Status"><option value="">Semua status</option>${opt(Object.entries(TEAM_STATUS).map(([a, b]) => [a, b[0]]), f.status)}</select>
         <select data-f="bayar" aria-label="Pembayaran"><option value="">Semua pembayaran</option>${opt(Object.entries(PAY_STATUS).map(([a, b]) => [a, b[0]]), f.bayar)}</select>
-      </div>
-      <div class="card" style="padding:0"><div class="tbl" style="margin:0"><table>
+      </div></details></div>
+      <div class="card" style="padding:0"><div class="tbl" style="margin:0"><table class="tcard">
         <thead><tr><th>Sekolah</th><th>Kategori</th><th>Event</th><th>Pemain</th><th>Status</th><th>Bayar</th><th>Diajukan</th><th></th></tr></thead>
         <tbody>${list.map((t) => {
           const ps = playersOf(t.id), bad = ps.filter((p) => ageIssue(p.tgl_lahir, t.kategori)).length;
           return `<tr><td><b>${esc(t.schools?.nama)}</b><br><span class="tiny">${esc(t.schools?.pic_nama)} · ${esc(t.schools?.pic_wa)}</span></td>
             <td>${esc(t.kategori)}</td><td>${esc(t.agenda?.nama || t.kompetisi + " " + t.kota)}</td>
-            <td>${ps.length}${bad ? ` <span class="badge bad">⚠ ${bad} umur</span>` : ""}</td>
+            <td data-l="pemain">${ps.length}${bad ? ` <span class="badge bad">⚠ ${bad} umur</span>` : ""}</td>
             <td>${badge(TEAM_STATUS, t.status)}</td><td>${badge(PAY_STATUS, t.status_bayar)}</td>
             <td class="tiny">${t.submitted_at ? fmtDate(t.submitted_at.slice(0, 10)) : "-"}</td>
             <td><a class="btn sm" href="#tim/${t.id}">Periksa</a></td></tr>`; }).join("") || `<tr><td colspan="8" class="muted">Tidak ada tim untuk filter ini.</td></tr>`}</tbody></table></div></div>

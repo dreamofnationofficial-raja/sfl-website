@@ -28,7 +28,10 @@ if (window.top === window.self) location.replace("/admin/#lo"); else document.do
 .role{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;border-radius:8px;padding:3px 10px;background:#eef3ff;color:#173f9a}
 .role.reg{background:#f3ffc4;color:#3d5200}
 .sum{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
-@media(max-width:620px){.loi{grid-template-columns:minmax(0,1fr)}}
+.more{display:contents}.more>summary{display:none}.more>div{display:contents}
+@media(max-width:620px){.loi{padding:12px 14px;gap:8px 10px}.loi h3{font-size:17px}.loi .meta{font-size:12.5px;gap:4px 8px}.loi .link{display:none}.loi .pin{font-size:20px;letter-spacing:2px}
+  .more{display:block}.more>summary{display:inline-flex;list-style:none}.more>summary::-webkit-details-marker{display:none}.more[open]>summary{background:#eef2fa}
+  .more>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.loi .act{align-items:flex-start}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
@@ -128,12 +131,13 @@ if (window.top === window.self) location.replace("/admin/#lo"); else document.do
       <div style="text-align:right"><span class="tiny">PIN</span><div class="pin">${esc(r.pin)}</div></div>
       <div class="act">
         <button class="btn gold sm" type="button" data-a="wa" data-id="${r.id}">Kirim via WhatsApp</button>
+        <details class="more"${innerWidth > 620 ? " open" : ""}><summary class="btn ghost sm">Lainnya</summary><div>
         <button class="btn ghost sm" type="button" data-a="copy" data-id="${r.id}">Salin pesan</button>
         <a class="btn ghost sm" href="${esc(linkOf(r))}" target="_blank" rel="noopener">Buka panel</a>
         <button class="btn ghost sm" type="button" data-a="edit" data-id="${r.id}">Ubah</button>
         <button class="btn ghost sm" type="button" data-a="pin" data-id="${r.id}">Ganti PIN</button>
         <button class="btn ghost sm" type="button" data-a="toggle" data-id="${r.id}">${r.aktif ? "Nonaktifkan" : "Aktifkan"}</button>
-        <button class="btn red sm" type="button" data-a="del" data-id="${r.id}">Hapus</button></div></div>`;
+        <button class="btn red sm" type="button" data-a="del" data-id="${r.id}">Hapus</button></div></details></div></div>`;
   }
 
   async function action(a, r) {

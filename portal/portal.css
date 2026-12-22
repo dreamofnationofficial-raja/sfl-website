@@ -96,7 +96,11 @@ dialog .ft{position:sticky;bottom:0;background:#fff;padding:14px 20px;border-top
 .preview .pdf{aspect-ratio:3/4;display:grid;place-items:center;color:var(--soft);font-weight:700;text-decoration:none}
 @media(max-width:860px){.teams,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.nav{gap:2px;margin-right:2px}.nav a{padding:8px 5px;font-size:12.5px}.top:has(.nav) .brand div{display:none}.teams,.g2,.g3,.preview{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.top .who{display:none}.filters select,.filters input{flex:1}}
-@media(max-width:560px){.ptable thead{display:none}.ptable tr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}.ptable td{border:0;padding:0}.ptable td:first-child{display:none}.ptable td:nth-child(2){grid-row:span 4}.ptable td:last-child:empty{display:none}}
+@media(max-width:560px){.ptable thead{display:none}.ptable tbody{display:grid}.ptable tr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}.ptable td{border:0;padding:0;font-size:14px}
+  .ptable td:first-child{display:none}.ptable td:nth-child(2){grid-row:span 3}.ptable .thumb{width:40px;height:48px}.ptable td:last-child{grid-column:3;grid-row:1}.ptable td:last-child:empty{display:none}
+  .ptable td:last-child .row{gap:4px;flex-direction:column}.ptable td:last-child .btn{min-height:28px;padding:0 9px;font-size:12px}
+  .ptable td:nth-last-child(3){grid-column:2;grid-row:2}.ptable td:nth-last-child(2){grid-column:3;grid-row:2;align-self:center}.ptable td:nth-last-child(2) br,.ptable td:nth-last-child(2) .tiny{display:none}.ptable td:nth-last-child(3):only-of-type{grid-column:2/-1}
+  .ptable .docs{gap:4px;flex-wrap:nowrap}.ptable .doc{min-height:24px;font-size:11.5px;padding:1px 8px 1px 2px;gap:4px}.ptable a.doc em{display:none}.ptable .doc.miss em{font-size:10.5px}.ptable .doc i{width:19px;height:19px}.ptable .doc svg{width:11px;height:11px}.ptable .badge{font-size:11.5px;padding:2px 8px}}
 @media print{.noprint{display:none!important}body{background:#fff}}
 
 /* modul admin di dalam Panel Admin (iframe): header modul disembunyikan */
@@ -131,3 +135,24 @@ dialog .ft{position:sticky;bottom:0;background:#fff;padding:14px 20px;border-top
 .ann .ix{font-size:15px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
 .ann .ix a{font-weight:700}
 .anns{display:grid;gap:12px;margin-top:12px}
+
+/* HP: padat & rapi (portal, admin, LO) */
+.fbox{display:contents}.fbox>summary{display:none}.fbox>div{display:contents}
+@media(max-width:560px){
+  main{padding:14px 12px 56px}.card{margin-top:12px;padding:14px;border-radius:14px}
+  h1{font-size:26px}h2{font-size:21px}h3{font-size:18px}
+  .top .in{padding:8px 12px}.logo{width:36px}.top .brand b{font-size:18px}
+  .kpis{display:flex;overflow-x:auto;gap:8px;margin-top:10px;padding-bottom:2px;scrollbar-width:none}.kpis::-webkit-scrollbar{display:none}
+  .kpi{flex:0 0 auto;min-width:118px;max-width:170px;padding:8px 12px}.kpi b{font-size:22px}.kpi span{font-size:12px;display:block;line-height:1.2}
+  .filters{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}.filters select,.filters input{min-width:0;width:100%;min-height:40px;font-size:15px}
+  .fbox{display:block}.fbox>summary{display:inline-flex;list-style:none;min-height:40px}.fbox>summary::-webkit-details-marker{display:none}.fbox[open]>summary{background:#eef2fa}.fbox select{font-size:14px;padding:6px 8px}
+  .fbox>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;position:absolute;left:12px;right:12px;margin-top:6px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 18px 40px -16px rgba(11,37,71,.45)}
+  .tcard thead{display:none}.tcard,.tcard tbody{display:block}.tcard tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .tcard td{border:0;padding:0;font-size:13px}.tcard td:first-child{flex:1 0 100%}.tcard td:first-child .tiny{font-size:12px}
+  .tcard td[data-l]::after{content:" " attr(data-l);color:var(--mute)}.tcard td.tiny{display:none}.tcard td:last-child{margin-left:auto}.tcard .badge{font-size:11.5px;padding:2px 8px}
+  .tcard td:nth-child(2){font-weight:800}.tcard td:nth-child(3){color:var(--soft)}
+  .tabs button{min-height:36px;padding:0 12px;font-size:14px}
+  .btn.sm{min-height:34px;padding:0 11px;font-size:13.5px}.ann{padding:12px 14px}.ann h3{font-size:17px}.ann .row{gap:6px}
+  .note{padding:10px 12px;font-size:14px}
+  dialog .hd{padding:12px 14px}dialog .bd{padding:14px;gap:12px}dialog .ft{padding:10px 14px}
+}
