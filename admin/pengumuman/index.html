@@ -80,6 +80,7 @@ if (window.top === window.self) location.replace("/admin/#info"); else document.
     ]);
     if (p.error) throw p.error;
     D.rows = p.data || []; D.agenda = a.data || []; D.teams = t.data || []; D.schools = (s.data || []).length;
+    const ns = await sb.rpc("notif_siap"); D.notif = ns.error ? null : ns.data;   // null = patch email belum dijalankan
   }
 
   // berapa akun sekolah yang bisa membaca pengumuman ini (aturan sama dengan database)
@@ -98,15 +99,17 @@ if (window.top === window.self) location.replace("/admin/#info"); else document.
     const tampil = D.rows.filter((r) => r.tampil).length;
     app.innerHTML = `<div class="spread"><h1>Pengumuman</h1><div class="row"><button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button><button class="btn gold" id="new" type="button">+ Tulis pengumuman</button></div></div>
       <p class="muted small" style="margin:6px 0 0">Pengumuman tampil di Akun Tim sekolah (menu <b>Pengumuman</b>), lengkap dengan tanda “baru”. Kirim ke semua sekolah, atau hanya peserta event / kategori tertentu.</p>
-      <div class="sumrow" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><span class="badge ok">Tampil: ${tampil}</span><span class="badge">Disembunyikan: ${D.rows.length - tampil}</span><span class="badge info">Akun sekolah: ${D.schools}</span></div>
+      <div class="sumrow" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><span class="badge ok">Tampil: ${tampil}</span><span class="badge">Disembunyikan: ${D.rows.length - tampil}</span><span class="badge info">Akun sekolah: ${D.schools}</span>${D.notif ? `<span class="badge ok">✉ Email otomatis aktif</span>` : `<span class="badge warn">✉ Email otomatis belum aktif</span>`}</div>
+      ${D.notif ? "" : `<p class="note warn" style="margin-top:10px">Kirim ke email belum bisa dipakai: ${D.notif === null ? "pembaruan database notifikasi email belum dijalankan" : "kunci email (resend_api_key) belum disimpan di Supabase Vault"}. Pengumuman tetap tampil di Akun Tim seperti biasa.</p>`}
       <div class="anns">${ordered().map((r) => `<article class="ann${r.penting ? " penting" : ""}${r.tampil ? "" : " mati"}">
           <div class="im">${r.sematkan ? `<span class="tg pin">📌 Disematkan</span>` : ""}${r.penting ? `<span class="tg pk">Penting</span>` : ""}${r.tampil ? "" : `<span class="tg off">Disembunyikan</span>`}
             <span class="tg">${esc(target(r))}</span><span>${fmtWaktu(r.created_at)}${r.updated_at && r.updated_at.slice(0, 16) !== r.created_at.slice(0, 16) ? " · diubah " + fmtWaktu(r.updated_at) : ""}</span></div>
           <h3>${esc(r.judul)}</h3>
           <div class="ix">${teks(r.isi)}</div>
-          <p class="tiny" style="margin:0">Terlihat oleh <b>${reach(r.agenda_id, r.kategori)} akun sekolah</b></p>
+          <p class="tiny" style="margin:0">Terlihat oleh <b>${reach(r.agenda_id, r.kategori)} akun sekolah</b>${r.email_terkirim_at ? ` · ✉ terkirim ke <b>${r.email_jumlah ?? 0} email</b> (${fmtWaktu(r.email_terkirim_at)})` : ""}</p>
           <div class="act"><button class="btn ghost sm" type="button" data-ed="${r.id}">Ubah</button>
             <button class="btn ghost sm" type="button" data-tg="${r.id}">${r.tampil ? "Sembunyikan" : "Tampilkan"}</button>
+            ${r.tampil ? `<button class="btn ${r.email_terkirim_at ? "ghost" : "gold"} sm" type="button" data-em="${r.id}" ${D.notif ? "" : "disabled"}>${r.email_terkirim_at ? "Kirim ulang ke email" : "✉ Kirim ke email sekolah"}</button>` : ""}
             <button class="btn ghost sm" type="button" data-wa="${r.id}">Salin untuk WhatsApp</button>
             <button class="btn ghost sm" type="button" data-del="${r.id}" style="color:var(--bad)">Hapus</button></div>
         </article>`).join("") || `<div class="card"><p class="muted" style="margin:0">Belum ada pengumuman. Tekan <b>+ Tulis pengumuman</b> untuk membuat yang pertama.</p></div>`}</div>`;
@@ -118,6 +121,16 @@ if (window.top === window.self) location.replace("/admin/#info"); else document.
       const { error } = await sb.from("pengumuman").update({ tampil: !r.tampil }).eq("id", r.id);
       if (error) return toast(errMsg(error), true);
       r.tampil = !r.tampil; toast(r.tampil ? "Pengumuman ditampilkan lagi." : "Pengumuman disembunyikan dari akun sekolah."); render();
+    }));
+    $$("[data-em]").forEach((b) => (b.onclick = async () => {
+      const r = D.rows.find((x) => x.id === b.dataset.em), n = reach(r.agenda_id, r.kategori);
+      if (!n) return toast("Belum ada akun sekolah yang dituju pengumuman ini.", true);
+      if (!confirm(`${r.email_terkirim_at ? "Kirim ULANG" : "Kirim"} “${r.judul}” ke email ${n} akun sekolah?\n\nEmail dikirim dari noreply@sfliga.com. Batas paket gratis: 100 email per hari.`)) return;
+      b.disabled = true;
+      const { data, error } = await sb.rpc("kirim_pengumuman_email", { p_id: r.id, p_ulang: !!r.email_terkirim_at });
+      b.disabled = false;
+      if (error) return toast(errMsg(error), true);
+      r.email_terkirim_at = new Date().toISOString(); r.email_jumlah = data; toast(`Pengumuman dikirim ke ${data} email sekolah.`); render();
     }));
     $$("[data-wa]").forEach((b) => (b.onclick = async () => {
       const r = D.rows.find((x) => x.id === b.dataset.wa);

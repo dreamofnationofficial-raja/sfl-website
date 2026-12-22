@@ -31,7 +31,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
 <script>
 (() => {
   const { CFG, $, $$, esc, sb, configured, toast, errMsg, signedMany, isPdf, ageIssue, fmtDate, umur, logoUrl,
-          TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, notConfigured, PERAN, qrUrl, qrSvg } = window.SFLX;
+          TEAM_STATUS, PAY_STATUS, PLAYER_STATUS, badge, notConfigured, PERAN, qrUrl, qrSvg, fmtWaktu } = window.SFLX;
   const app = $("#app");
   if (!configured()) { notConfigured(app); return; }
   const S = { user: null, teams: [], players: [], officials: [], f: { kota: "", kategori: "", status: "", bayar: "", q: "" } };
@@ -261,6 +261,7 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
                ${t.status_bayar === "ditolak" ? `<span class="done-bad">✗ Bukti ditolak</span>` : `<button class="btn red sm" id="payBad" type="button" ${t.bukti_bayar_path ? "" : "disabled"}>Tolak bukti</button>`}`}</div></div>
       </div>
 
+      <div class="card" id="mailLog"><div class="spread"><h3>Email otomatis ke sekolah</h3><span class="tiny">ke ${esc(sc.email || "email akun")}</span></div><p class="tiny" style="margin:6px 0 0">Memuat…</p></div>
       <div class="card"><h2>Pemain (${ps.length})</h2>
         ${ps.map((p, i) => { const ai = ageIssue(p.tgl_lahir, t.kategori);
           return `<div style="border-top:1px solid var(--line);padding:14px 0;margin-top:${i ? 0 : 10}px">
@@ -286,6 +287,14 @@ if (window.top === window.self) location.replace("/admin/#pendaftaran"); else do
             : o.status === "ditolak" ? `<span class="done-bad">✗ Ditolak</span><button class="btn ghost sm" data-ook="${o.id}" type="button">Setujui ulang</button>`
             : `<button class="btn green sm" data-ook="${o.id}" type="button">Setujui</button><button class="btn red sm" data-ono="${o.id}" type="button">Tolak</button>`}</div></div></div>`).join("") || `<p class="muted small">Sekolah tidak mengisi official.</p>`}</div>`;
 
+    // riwayat email otomatis (dikirim database saat status tim berubah)
+    sb.from("notif_log").select("created_at,jenis,status,subjek").eq("team_id", t.id).order("created_at", { ascending: false }).limit(10).then(({ data, error }) => {
+      const box = $("#mailLog"); if (!box) return;
+      const ST = { dikirim: ["ok", "Terkirim"], tanpa_kunci: ["warn", "Belum aktif"], tanpa_email: ["bad", "Tanpa email"], gagal: ["bad", "Gagal"] };
+      box.querySelector("p").outerHTML = error ? `<p class="tiny" style="margin:6px 0 0">Riwayat email belum tersedia (pembaruan database notifikasi email belum dijalankan).</p>`
+        : !data.length ? `<p class="tiny" style="margin:6px 0 0">Belum ada email. Sekolah otomatis menerima email saat tim diajukan, disetujui, diminta perbaikan, dan saat pembayaran lunas/ditolak.</p>`
+        : `<div style="display:grid;gap:6px;margin-top:8px">${data.map((x) => `<div class="spread" style="border-top:1px solid var(--line);padding-top:6px"><span class="small"><b>${esc(x.subjek || x.jenis)}</b><br><span class="tiny">${fmtWaktu(x.created_at)}</span></span><span class="badge ${(ST[x.status] || ["", x.status])[0]}">${(ST[x.status] || ["", x.status])[1]}</span></div>`).join("")}</div>`;
+    });
     const upd = async (table, match, patch, msg) => {
       const { error } = await sb.from(table).update(patch).match(match);
       if (error) return toast(errMsg(error), true);
