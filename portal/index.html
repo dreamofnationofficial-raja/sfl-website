@@ -33,31 +33,56 @@
 .cd small{font-size:12px;color:#cfdcff;margin-top:4px;max-width:180px}
 .dhero .ms{position:absolute;right:-8px;bottom:-26px;width:120px;opacity:.95;pointer-events:none}
 .dhero:has(.cd) .ms{right:236px;bottom:-30px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.tile{display:grid;gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink)}
-.tile:hover{border-color:var(--blue);box-shadow:0 8px 22px rgba(11,37,71,.1)}
-.tile i{font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#eef3ff;margin-bottom:6px}
-.tile i svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tile b{font:400 26px/1.05 "Archivo Black",Archivo,sans-serif}.tile b small{font:700 14px Archivo,sans-serif;color:var(--mute)}
-.tile span{font-size:13px;color:var(--soft);font-weight:600}
-.tile.warn i{background:#fff1f6}.tile.warn i svg{stroke:#d63384}.tile.ok i{background:var(--okbg)}.tile.ok i svg{stroke:var(--ok)}
-.nxs{display:grid;gap:10px;margin-top:12px}
-.nx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(180deg,#fff,#f8faff)}
-.nx.bad{border-color:#f3b5c9;background:#fff8fb}.nx.ok{border-color:#b9e27a;background:#fbfff0}
-.ring{position:relative;width:64px;height:64px}.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:7}.ring .bg{stroke:#e3e9f4}.ring .fg{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset .3s cubic-bezier(.22,1,.36,1)}
-.nx.bad .ring .fg{stroke:var(--bad)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:400 16px "Archivo Black",sans-serif}
-.nx h3{margin:0;font-size:17px}.nx .tx{font-size:14px;margin-top:3px;color:var(--soft)}.nx.bad .tx{color:var(--bad)}
-.nx .lbl{font:400 11px "Archivo Black",sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--blue)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:146px;border-radius:24px;padding:16px 16px 18px;text-decoration:none;
+  box-shadow:0 14px 26px -18px rgba(11,37,71,.6),inset 0 -4px 0 rgba(0,0,0,.08);transition:transform 250ms cubic-bezier(.22,1,.36,1),box-shadow 250ms cubic-bezier(.22,1,.36,1)}
+.tile::before{content:"";position:absolute;z-index:-1;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18)}
+.tile::after{content:"";position:absolute;z-index:-1;inset:0;opacity:.5;background-image:radial-gradient(circle,rgba(255,255,255,.55) 1.6px,transparent 2px);background-size:18px 18px;mask-image:linear-gradient(200deg,#000,transparent 55%);-webkit-mask-image:linear-gradient(200deg,#000,transparent 55%)}
+.tile:hover{transform:translateY(-4px) rotate(-.8deg);box-shadow:0 20px 30px -18px rgba(11,37,71,.7),inset 0 -4px 0 rgba(0,0,0,.08)}
+.tile .tic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.26);margin-bottom:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.tile .tic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font:400 36px/1 "Bagel Fat One",Archivo,sans-serif;letter-spacing:.5px}.tile b small{font:700 14px Archivo,sans-serif;opacity:.75;letter-spacing:0}
+.tile .tl{font:700 14px/1.25 Archivo,sans-serif;margin-top:4px;max-width:70%}
+.tile .tbar{margin-top:auto;height:7px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;max-width:62%}.tile .tbar i{display:block;height:100%;border-radius:9px;background:var(--gold)}
+.tile .tm{position:absolute;right:-6px;bottom:-12px;width:84px;transform:rotate(-8deg);transition:transform 250ms cubic-bezier(.34,1.56,.64,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+.tile:hover .tm{transform:rotate(0deg) translateY(-6px) scale(1.05)}
+.t-blue{background:linear-gradient(145deg,#4a86ff,#1d4fc4 70%);color:#fff}
+.t-lime{background:linear-gradient(145deg,#f1ff9e,#cdf500 65%,#b5e000);color:var(--navy)}.t-lime .tic{background:rgba(11,37,71,.1);box-shadow:inset 0 0 0 1.5px rgba(11,37,71,.15)}
+.t-lime::after{background-image:radial-gradient(circle,rgba(11,37,71,.18) 1.6px,transparent 2px)}
+.t-pink{background:linear-gradient(145deg,#f272c4,#f6a0a0 55%,#f9cf7c);color:#fff}
+.t-mint{background:linear-gradient(145deg,#c9f7dd,#7fdca6);color:#0b3d24}.t-mint .tic{background:rgba(255,255,255,.55)}
+.t-navy{background:radial-gradient(80% 90% at 100% 0%,rgba(212,255,26,.22),transparent 60%),linear-gradient(145deg,#16407a,#0b2547);color:#fff}.t-navy b{color:var(--gold)}
+.t-pink.ping .tic svg{animation:ring 1.6s cubic-bezier(.22,1,.36,1) infinite;transform-origin:50% 10%}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}40%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.t-pink.ping .tic svg{animation:none}.tile,.tile .tm{transition:none}}
+.nxs{display:grid;gap:12px;margin-top:14px}
+.nx{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;border-radius:22px;padding:16px 18px 16px 24px;background:#fff;
+  box-shadow:0 0 0 1px var(--line),0 14px 26px -20px rgba(11,37,71,.55)}
+.nx::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#4a86ff,#1d4fc4)}
+.nx.ok{background:linear-gradient(115deg,#f8ffd9,#fff 55%)}.nx.ok::before{background:linear-gradient(180deg,#e4ff6b,#9fd400)}
+.nx.ok::after{content:"";position:absolute;z-index:-1;inset:0;background-image:radial-gradient(circle,#f272c4 2px,transparent 2.5px),radial-gradient(circle,#4a86ff 2px,transparent 2.5px),radial-gradient(circle,#c6f000 2.2px,transparent 2.7px);background-size:46px 40px,58px 52px,38px 44px;background-position:0 0,20px 14px,8px 26px;opacity:.35;mask-image:linear-gradient(90deg,transparent 30%,#000);-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000)}
+.nx.bad{background:linear-gradient(115deg,#fff1f7,#fff 55%)}.nx.bad::before{background:var(--grad)}
+.ring{position:relative;width:72px;height:72px}.ring svg{width:72px;height:72px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.ring .bg{stroke:#e8edf7}.ring .fg{stroke:url(#rg);stroke-linecap:round}
+.nx.bad .ring .fg{stroke:url(#rb)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:400 20px "Bagel Fat One",sans-serif;color:var(--navy)}
+.nx .lbl{display:inline-block;font:400 11px "Archivo Black",sans-serif;letter-spacing:1px;text-transform:uppercase;color:#fff;background:var(--blue);border-radius:99px;padding:3px 10px}
+.nx.ok .lbl{background:var(--navy);color:var(--gold)}.nx.bad .lbl{background:#e2559f}
+.nx h3{margin:7px 0 0;font-size:18px}.nx .tx{font-size:14px;margin-top:4px;color:var(--soft)}.nx.bad .tx{color:#b0306f}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.dots li{display:inline-flex;align-items:center;gap:5px;font:700 12px Archivo,sans-serif;color:var(--mute);background:#f0f3f9;border-radius:99px;padding:4px 10px 4px 5px}
+.dots li::before{content:"";width:16px;height:16px;border-radius:50%;background:#dfe6f2}
+.dots li.done{color:#1a6b3c;background:#e3f7ea}.dots li.done::before{background:#22a35a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.4' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.dots li.now{color:var(--navy);background:#eaf0ff;box-shadow:inset 0 0 0 1.5px var(--blue)}.dots li.now::before{background:var(--blue);box-shadow:0 0 0 3px #cfdcff}
+.nx.bad .dots li.now{background:#fff0f7;box-shadow:inset 0 0 0 1.5px #e2559f}.nx.bad .dots li.now::before{background:#e2559f;box-shadow:0 0 0 3px #fbd3e7}
 .empty{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
 .empty img{width:120px}
 .bnav{display:none}
 @media(max-width:600px){
   .dhero{grid-template-columns:minmax(0,1fr);padding:18px}.dhero .ms{width:92px;right:-6px;bottom:auto;top:10px}.dhero:has(.cd) .ms{right:-6px}
   .dhero .dl{padding-right:70px}.cd{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:12px;min-width:0}.cd b{grid-row:span 2;font-size:38px}.cd small{margin:0;max-width:none}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .nx{grid-template-columns:auto minmax(0,1fr);gap:12px}.nx .btn{grid-column:1/-1;width:100%}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{min-height:128px;padding:14px;border-radius:20px}.tile b{font-size:30px}.tile .tm{width:56px;right:-10px;bottom:-14px}.tile .tl{max-width:none}.tile:has(.tm) .tl{max-width:64%}.tile .tbar{max-width:55%}
+  .nx{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 14px 14px 20px}.ring,.ring svg{width:60px;height:60px}.ring b{font-size:17px}.nx .dots,.nx .btn{grid-column:1/-1}.nx .btn{width:100%}.nx .dots{margin:0}
   .empty{grid-template-columns:84px minmax(0,1fr)}.empty img{width:84px}
   .pnav{display:none}
   .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -511,7 +536,7 @@ dialog.cardview{width:min(720px,96vw)}
     const okTeams = mine.filter((t) => t.status === "disetujui").map((t) => t.id);
     const kartu = [...S.players, ...S.officials].filter((x) => okTeams.includes(x.team_id) && x.status === "disetujui" && x.kode_id).length;
     const kurangDok = S.players.filter((p) => mine.some((t) => t.id === p.team_id) && !(p.foto_path && p.akta_path && p.raport_path)).length;
-    const tile = (href, ic, val, lab, cls = "") => `<a class="tile ${cls}" href="${href}"><i><svg viewBox="0 0 24 24">${ic}</svg></i><b>${val}</b><span>${lab}</span></a>`;
+    const tile = (href, ic, val, lab, cls = "", extra = "") => `<a class="tile ${cls}" href="${href}"><span class="tic"><svg viewBox="0 0 24 24">${ic}</svg></span><b>${val}</b><span class="tl">${lab}</span>${extra}</a>`;
     // langkah berikutnya per tim
     const aksi = (t) => {
       const st = teamSteps(t);
@@ -522,10 +547,11 @@ dialog.cardview{width:min(720px,96vw)}
       return ["Lihat tim", `#tim/${t.id}`, "ghost"];
     };
     const nx = mine.map((t) => {
-      const st = teamSteps(t), n = st.done.filter(Boolean).length, C = 2 * Math.PI * 27, [lab, href, kls] = aksi(t);
+      const st = teamSteps(t), n = st.done.filter(Boolean).length, C = 2 * Math.PI * 30, [lab, href, kls] = aksi(t);
       return `<div class="nx ${st.bad ? "bad" : st.done[4] ? "ok" : ""}">
-        <div class="ring" aria-label="${n} dari 5 langkah"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - n / 5)}"/></svg><b>${n}/5</b></div>
-        <div><span class="lbl">${st.done[4] ? "Siap main" : st.bad ? "Perlu perbaikan" : "Langkah berikutnya"}</span><h3>${esc(t.kategori)} · ${esc(evName(t))}</h3><div class="tx">${st.next}</div></div>
+        <div class="ring" aria-label="${n} dari 5 langkah"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" cx="36" cy="36" r="30" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - n / 5)}"/></svg><b>${n}/5</b></div>
+        <div><span class="lbl">${st.done[4] ? "🎉 Siap main" : st.bad ? "Perlu perbaikan" : "Langkah berikutnya"}</span><h3>${esc(t.kategori)} · ${esc(evName(t))}</h3><div class="tx">${st.next}</div>
+          <ol class="dots" aria-label="Status pendaftaran">${["Lengkap", "Diajukan", "Disetujui", "Lunas", "Siap main"].map((l, i) => `<li class="${st.done[i] ? "done" : i === st.now ? "now" : ""}">${l}</li>`).join("")}</ol></div>
         <a class="btn ${kls}" href="${href}">${lab}</a></div>`;
     }).join("");
     app.innerHTML = `${pnav("dash")}
@@ -534,11 +560,14 @@ dialog.cardview{width:min(720px,96vw)}
         ${nextEv ? `<div class="cd"><b>${hari === 0 ? "H" : hari}</b><span>${hari === 0 ? "Hari ini!" : "hari lagi"}</span><small>${esc(nextEv.nama)} · ${fmtDate(nextEv.tgl_mulai)}</small></div>` : ""}
         <img class="ms" src="/img/maskot/${mine.length ? "tetes-bola" : "tetes-sapa"}.webp" alt=""></section>
       <div class="tiles">
-        ${tile("#pemain", IC.user, `${libP().length}<small> / ${CFG.maxPemainAkun || 100}</small>`, "Pemain tersimpan")}
-        ${tile("#idcard", IC.card, kartu, "ID card siap", kartu ? "ok" : "")}
-        ${tile("#info", IC.bell, unread(), "Pengumuman baru", unread() ? "warn" : "")}
-        ${tile(mine[0] ? `#tim/${mine[0].id}` : "#pemain", IC.doc, kurangDok ? kurangDok : "✓", kurangDok ? "Pemain kurang dokumen" : "Dokumen tim lengkap", kurangDok ? "warn" : "ok")}
+        ${tile("#pemain", IC.user, `${libP().length}<small> / ${CFG.maxPemainAkun || 100}</small>`, "Pemain tersimpan", "t-blue",
+          `<span class="tbar"><i style="width:${Math.min(100, libP().length / (CFG.maxPemainAkun || 100) * 100)}%"></i></span><img class="tm" src="/img/maskot/monster-sapa.webp" alt="">`)}
+        ${tile("#idcard", IC.card, kartu, "ID card siap", "t-lime", `<img class="tm" src="/img/maskot/tetes-bola.webp" alt="">`)}
+        ${tile("#info", IC.bell, unread(), unread() ? "Pengumuman baru" : "Pengumuman", "t-pink" + (unread() ? " ping" : ""))}
+        ${tile(mine[0] ? `#tim/${mine[0].id}` : "#pemain", IC.doc, kurangDok ? kurangDok : "✓", kurangDok ? "Pemain kurang dokumen" : "Dokumen tim lengkap", kurangDok ? "t-navy" : "t-mint")}
       </div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6f000"/><stop offset="1" stop-color="#1fa35a"/></linearGradient>
+        <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f272c4"/><stop offset="1" stop-color="#f9a27c"/></linearGradient></defs></svg>
       <div class="card"><h2>${mine.length ? "Langkah berikutnya" : "Yuk mulai!"}</h2>
         ${mine.length ? `<div class="nxs">${nx}</div>` : `<div class="empty" style="margin-top:8px"><img src="/img/maskot/monster-sapa.webp" alt="">
           <div><b>Belum ada tim musim ini.</b><p class="muted small" style="margin:4px 0 10px">Simpan dulu pemain & pelatih di menu Pemain. Saat pendaftaran event dibuka, tinggal tekan “Ikut” di kalender lalu pilih pemainnya.</p>

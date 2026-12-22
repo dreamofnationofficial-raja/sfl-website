@@ -14,15 +14,26 @@ if (window.top === window.self) location.replace("/admin/#ringkasan"); else docu
 <link rel="stylesheet" href="/portal/portal.css">
 <script src="/portal/motion.js" defer></script>
 <style>
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
-.kp a,.kp div{display:grid;gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink)}
-.kp b{font:400 28px/1.05 "Archivo Black",Archivo,sans-serif}.kp span{font-size:13px;color:var(--soft);font-weight:600}.kp small{font-size:12px;color:var(--mute)}
-.kp .money{background:linear-gradient(135deg,#153a6b,#0b2547);color:#fff;border:0}.kp .money span,.kp .money small{color:#cfdcff}.kp .money b{color:var(--gold);font-size:clamp(20px,2.4vw,28px);overflow-wrap:anywhere}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.kp>*{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:138px;border-radius:24px;padding:16px;text-decoration:none;
+  box-shadow:0 14px 26px -18px rgba(11,37,71,.6),inset 0 -4px 0 rgba(0,0,0,.08);transition:transform 250ms cubic-bezier(.22,1,.36,1)}
+.kp>*::before{content:"";position:absolute;z-index:-1;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18)}
+.kp>*::after{content:"";position:absolute;z-index:-1;inset:0;opacity:.5;background-image:radial-gradient(circle,rgba(255,255,255,.55) 1.6px,transparent 2px);background-size:18px 18px;mask-image:linear-gradient(200deg,#000,transparent 55%);-webkit-mask-image:linear-gradient(200deg,#000,transparent 55%)}
+.kp a:hover{transform:translateY(-4px) rotate(-.8deg)}
+.kp .tic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.26);margin-bottom:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.kp .tic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kp b{font:400 34px/1 "Bagel Fat One",Archivo,sans-serif}.kp span{font:700 14px Archivo,sans-serif}.kp small{font-size:12px;opacity:.8}
+.kp .c1{background:linear-gradient(145deg,#4a86ff,#1d4fc4 70%);color:#fff}
+.kp .c2{background:linear-gradient(145deg,#f1ff9e,#cdf500 65%,#b5e000);color:var(--navy)}.kp .c2 .tic{background:rgba(11,37,71,.1)}.kp .c2::after{background-image:radial-gradient(circle,rgba(11,37,71,.18) 1.6px,transparent 2px)}
+.kp .c3{background:linear-gradient(145deg,#f272c4,#f6a0a0 55%,#f9cf7c);color:#fff}
+.kp .money{background:radial-gradient(80% 90% at 100% 0%,rgba(212,255,26,.22),transparent 60%),linear-gradient(145deg,#16407a,#0b2547);color:#fff}
+.kp .money b{color:var(--gold);font-size:clamp(20px,2.4vw,30px);overflow-wrap:anywhere}
+.kp .tm{position:absolute;right:-6px;bottom:-12px;width:78px;transform:rotate(-8deg);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
 .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .two>.card{margin:0}
 .todo{display:grid;gap:8px;margin-top:10px}
-.td{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
-.td i{font-style:normal;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:400 15px "Archivo Black",sans-serif}
+.td{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:#fff;box-shadow:0 8px 18px -16px rgba(11,37,71,.6)}
+.td i{font-style:normal;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:400 15px "Archivo Black",sans-serif}
 .td.v i{background:#eef3ff;color:var(--blue)}.td.p i{background:#fff6dd;color:#9a6a00}.td.f i{background:var(--badbg);color:var(--bad)}
 .td b{display:block;font-size:15px;overflow-wrap:anywhere}.td span{font-size:13px;color:var(--soft)}
 .allok{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}.allok img{width:72px}
@@ -40,7 +51,7 @@ if (window.top === window.self) location.replace("/admin/#ringkasan"); else docu
 .seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font:700 13px Archivo,sans-serif;color:var(--soft);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 @media(max-width:860px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.kp .money{grid-column:1/-1;order:-1}.kp .money b{font-size:26px}.td{grid-template-columns:auto minmax(0,1fr)}.td .btn{grid-column:1/-1}}
+@media(max-width:560px){.kp{gap:10px}.kp>*{min-height:124px;border-radius:20px;padding:14px}.kp b{font-size:28px}.kp .tm{width:60px}.kp .money{grid-column:1/-1;order:-1}.kp .money b{font-size:26px}.td{grid-template-columns:auto minmax(0,1fr)}.td .btn{grid-column:1/-1}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/portal/config.js"></script>
@@ -119,10 +130,10 @@ if (window.top === window.self) location.replace("/admin/#ringkasan"); else docu
     app.innerHTML = `<div class="spread"><div><h1>Ringkasan SFL ${CFG.season}</h1><p class="muted small" style="margin:4px 0 0">Gambaran pendaftaran & hal yang perlu ditangani hari ini.</p></div>
         <button class="btn ghost sm" id="rf" type="button">↻ Muat ulang</button></div>
       <div class="kp">
-        <a href="#" data-go="pendaftaran|#akun"><b>${D.schools.length}</b><span>Akun sekolah</span><small>terdaftar di Akun Tim</small></a>
-        <a href="#" data-go="pendaftaran|"><b>${T.length}</b><span>Tim terdaftar</span><small>${T.filter((t) => t.status === "disetujui").length} disetujui</small></a>
-        <div><b>${D.pemain}</b><span>Pemain di tim</span><small>musim ${CFG.season}</small></div>
-        <div class="money"><b>${rp(lunas.length * NOMINAL)}</b><span>Uang masuk</span><small>${lunas.length} tim lunas${cek.length ? ` · ${rp(cek.length * NOMINAL)} menunggu dicek` : ""}</small></div>
+        <a class="c1" href="#" data-go="pendaftaran|#akun"><span class="tic"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><b>${D.schools.length}</b><span>Akun sekolah</span><small>terdaftar di Akun Tim</small></a>
+        <a class="c2" href="#" data-go="pendaftaran|"><span class="tic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><b>${T.length}</b><span>Tim terdaftar</span><small>${T.filter((t) => t.status === "disetujui").length} disetujui</small><img class="tm" src="/img/maskot/tetes-bola.webp" alt=""></a>
+        <div class="c3"><span class="tic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg></span><b>${D.pemain}</b><span>Pemain di tim</span><small>musim ${CFG.season}</small><img class="tm" src="/img/maskot/monster-sapa.webp" alt=""></div>
+        <div class="money"><span class="tic"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><b>${rp(lunas.length * NOMINAL)}</b><span>Uang masuk</span><small>${lunas.length} tim lunas${cek.length ? ` · ${rp(cek.length * NOMINAL)} menunggu dicek` : ""}</small></div>
       </div>
       <div class="two">
         <div class="card"><div class="spread"><h2>Perlu tindakan ${todo.length ? `<span class="badge bad">${todo.length}</span>` : ""}</h2></div>
