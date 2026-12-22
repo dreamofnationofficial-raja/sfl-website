@@ -165,3 +165,5 @@ Konten Instagram: diparkir, jangan diangkat kecuali pemilik minta.
 ## Data percobaan dibersihkan (21 Des 2026)
 - Semua akun sekolah percobaan (5) + tim/pemain/file dihapus. Tersisa 4 akun admin, kalender 7 event, kompetisi Regional Jakarta U-8 (kosong).
 - Email resmi noreply@sfliga.com aktif (Resend, domain terverifikasi; Supabase Confirm email ON; template docs/email/).
+
+- **Notifikasi email otomatis** (22 Des 2026): trigger `teams_notif` + RPC `kirim_pengumuman_email`, log di tabel `notif_log`, kunci Resend di Supabase Vault `resend_api_key`. Panduan: `docs/SETUP-EMAIL.md`.

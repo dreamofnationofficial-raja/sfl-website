@@ -37,3 +37,19 @@ Supabase → project SFL:
 Buat akun percobaan di sfliga.com/portal dengan email pribadi → cek email masuk dari
 `noreply@sfliga.com` (bukan spam), klik tombol → akun aktif. Uji juga "Lupa password".
 Hapus akun percobaan setelahnya.
+
+## Notifikasi email otomatis ke sekolah
+
+Database mengirim email lewat Resend (dari noreply@sfliga.com) saat status tim berubah:
+diajukan → "sedang diperiksa", disetujui → "silakan transfer", perlu perbaikan (beserta catatan),
+pembayaran lunas → "siap main + ID card", bukti bayar ditolak. Pengumuman dikirim ke email hanya bila admin
+menekan **✉ Kirim ke email sekolah** di tab Pengumuman. Riwayat email per tim ada di detail tim (tab Pendaftaran).
+
+Pemasangan (sekali):
+1. Supabase → SQL Editor → jalankan `supabase/patch-notif-email.sql`.
+2. Resend → API Keys → Create API Key (nama `sfl-notif`, Sending access, domain sfliga.com) → salin.
+3. Supabase → Project Settings → **Vault** (atau Integrations → Vault) → Add new secret:
+   name `resend_api_key`, value = kunci tadi. Kunci tidak pernah ditulis di repo.
+4. Tab Pengumuman menampilkan "✉ Email otomatis aktif".
+
+Batas paket gratis Resend: 100 email/hari, 3.000/bulan. Email tanpa kunci hanya dicatat (status "Belum aktif").
