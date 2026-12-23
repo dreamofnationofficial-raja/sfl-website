@@ -1,0 +1,7 @@
+# sfliga.com: halaman publik boleh dibaca mesin pencari.
+# Panel admin, LO, cek QR & portal sudah diberi tanda "noindex" di halamannya.
+User-agent: *
+Disallow: /docs/
+Disallow: /supabase/
+
+Sitemap: https://sfliga.com/sitemap.xml
