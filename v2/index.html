@@ -187,6 +187,213 @@ footer{background:var(--navy);color:#c3d3ec;padding:34px 6vw;display:flex;justif
 footer b{color:#fff}
 .demo{position:fixed;left:14px;bottom:14px;z-index:60;font:400 11px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase;background:var(--pink);color:#fff;padding:9px 12px;border-radius:999px;border:2px solid var(--navy)}
 
+
+/* KABAR */
+.kabar{padding:clamp(70px,8vw,110px) 6vw clamp(40px,5vw,70px);background:var(--paper)}
+.kabar .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kabar h2{font:400 clamp(44px,5.5vw,84px)/.92 var(--fd)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:34px}
+.notes article{position:relative;border:2.5px solid var(--navy);border-radius:16px;padding:22px 20px 22px;background:#fff;box-shadow:5px 5px 0 var(--navy);display:flex;flex-direction:column;gap:10px}
+.notes article:nth-child(1){background:var(--lime);transform:rotate(-1.2deg)}
+.notes article:nth-child(2){transform:rotate(.8deg)}
+.notes article:nth-child(3){background:#ffe9c4;transform:rotate(-.5deg)}
+.notes time{font:400 12px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.notes h3{font:400 24px/1.1 var(--fd)}
+.notes p{font-size:15px;line-height:1.5}
+.notes .baru{position:absolute;top:-14px;right:16px;background:var(--pink);color:#fff;font:400 11px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border-radius:999px;border:2px solid var(--navy)}
+@media(max-width:900px){.notes{grid-template-columns:1fr}}
+
+/* VIDEO */
+.vid{background:var(--navy);color:#fff;padding:clamp(80px,10vw,140px) 6vw}
+.vid .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:30px;align-items:end;margin-bottom:34px}
+.vid h2{font:400 clamp(44px,6vw,96px)/.9 var(--fd);color:var(--lime)}
+.vid p{color:#c3d3ec;font-size:17px;line-height:1.6}
+.vbox{position:relative;border-radius:24px;overflow:hidden;border:4px solid var(--lime);aspect-ratio:16/9;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.vbox video{width:100%;height:100%;object-fit:cover;display:block}
+.vbox .play{position:absolute;inset:0;border:0;background:linear-gradient(180deg,rgba(11,37,71,0) 40%,rgba(11,37,71,.7));cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:400 15px/1 var(--fl);letter-spacing:.08em}
+.vbox .play i{width:clamp(76px,9vw,110px);aspect-ratio:1;border-radius:50%;background:var(--lime);border:3px solid var(--navy);display:grid;place-items:center;transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 10px rgba(212,255,26,.25)}
+.vbox .play i::after{content:"";margin-left:7px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent var(--navy)}
+.vbox .play:hover i{transform:scale(1.08)}
+.vbox.on .play{display:none}
+.vid .sticker{position:absolute;width:clamp(90px,10vw,140px);right:-10px;bottom:-24px;z-index:2;pointer-events:none}
+.vwrap{position:relative}
+@media(max-width:900px){.vid .head{grid-template-columns:1fr}}
+
+/* KENAPA */
+.kenapa{padding:clamp(80px,10vw,140px) 6vw;background:#fff}
+.kenapa h2{font:400 clamp(44px,6vw,92px)/.92 var(--fd);margin:14px 0 34px;max-width:14ch}
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.why article{position:relative;min-height:380px;border-radius:20px;overflow:hidden;border:3px solid var(--navy);display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:#fff;isolation:isolate;box-shadow:5px 5px 0 var(--navy);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.why article:hover{transform:translateY(-8px) rotate(-1deg)}
+.why img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s}
+.why article:hover img{transform:scale(1.06)}
+.why article::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,37,71,0) 25%,rgba(11,37,71,.95) 80%)}
+.why .n{font:400 56px/1 var(--fd);color:var(--lime);-webkit-text-stroke:2px var(--navy);paint-order:stroke fill}
+.why h3{font:400 24px/1.1 var(--fd);margin:6px 0 8px}
+.why p{font-size:14.5px;line-height:1.5;color:#dbe5ff}
+@media(max-width:1000px){.why{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.why{grid-template-columns:1fr}.why article{min-height:300px}}
+
+/* BAGAN */
+#bagan{--card:#153a6b;--line:#2a5289;--mute:#93abd0;--soft:#c3d3ec;--gold:#d4ff1a;--gold2:#e6ff7a;--ink:#f6f9ff;--bg:#0b2547;--bg2:#10305a;--fd:"Bagel Fat One","Archivo Black",system-ui,sans-serif;--fl:"Archivo Black",Archivo,system-ui,sans-serif;
+  position:relative;z-index:2;margin-top:-64px;background:var(--navy2);color:#f6f9ff;padding:clamp(110px,12vw,160px) 6vw clamp(90px,10vw,140px);border-radius:28px 28px 0 0}
+#bagan .ftab{position:absolute;top:0;left:6vw;display:flex;align-items:center;gap:12px;height:56px;padding:0 22px;background:var(--lime);color:var(--navy);border-radius:0 0 16px 16px;font:400 14px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase}
+#bagan .ftab .dot{width:10px;height:10px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 0 4px rgba(255,77,61,.25);animation:lvb 1.2s infinite}
+#bagan>h2{font:400 clamp(44px,6vw,96px)/.9 var(--fd);color:var(--lime);margin:14px 0 26px}
+#bagan .kicker{color:#c3d3ec}
+#bagan .tabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);padding:5px;border-radius:12px;width:max-content;max-width:100%;flex-wrap:wrap}
+#bagan .tabs button{min-height:44px;min-width:72px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--soft);font:700 16px Archivo,sans-serif;cursor:pointer}
+#bagan .tabs button[aria-selected=true]{background:var(--gold);color:#14240a}
+#bagan .stage-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0 16px}
+#bagan .stage-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:76px;padding:12px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 clamp(22px,3vw,30px) "Archivo Black",Archivo,sans-serif;text-transform:uppercase;cursor:pointer;text-align:left}
+#bagan .stage-tabs button small{font:700 13px Archivo,sans-serif;color:var(--mute);text-transform:none}
+#bagan .stage-tabs button[aria-selected=true]{border-color:var(--gold);background:linear-gradient(135deg,#2a63a3,#153a6b);box-shadow:0 0 0 4px rgba(212,255,26,.15)}
+#bagan .stage-tabs button[data-stage=grand][aria-selected=true]{border-color:var(--gc);box-shadow:0 0 0 4px rgba(245,183,0,.18)}#bagan .stage-tabs button[data-stage=grand][aria-selected=true] small{color:var(--gc2)}
+#bagan .stage-tabs button[aria-selected=true] small{color:var(--gold2)}
+#bagan .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+#bagan .bk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:4px 0 14px}
+#bagan .bk-head h3{font-size:clamp(26px,3.4vw,36px)}#bagan .bk-head span{color:var(--soft)}
+#bagan .tree{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));column-gap:46px;min-width:860px;min-height:480px;padding:6px 2px 10px}
+#bagan .round{display:flex;flex-direction:column;position:relative}
+#bagan .round>h4{margin:0 0 10px;font:700 14px Archivo,sans-serif;color:var(--mute)}
+#bagan .round .body{flex:1;display:flex;flex-direction:column}
+#bagan .pair{flex:1;display:flex;flex-direction:column;position:relative}
+#bagan .pair::after{content:"";position:absolute;right:-24px;top:25%;bottom:25%;width:24px;border:2px solid #34528f;border-left:0;border-radius:0 8px 8px 0}
+#bagan .slot{flex:1;display:flex;align-items:center;position:relative;padding:6px 0}
+#bagan .round.lead-in .slot::before,#bagan .round.lead-in .solo::before{content:"";position:absolute;left:-22px;top:50%;width:22px;border-top:2px solid #34528f}
+#bagan .solo{flex:1;display:flex;align-items:center;position:relative}
+#bagan .m{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#bagan .m .code{display:block;font-size:12px;color:var(--mute);padding:6px 12px 0}
+#bagan .m p{margin:0;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-size:15px;border-left:4px solid var(--blue2)}
+#bagan .m p+p{border-top:1px solid var(--line);border-left-color:var(--gold)}
+#bagan .m p span{color:var(--mute);flex:none}
+#bagan .m p.q{color:var(--gold2);font-weight:700}
+#bagan .result{width:100%;border-radius:14px;padding:16px;background:linear-gradient(160deg,#173a85,#0e2554);border:1px solid #2f58b0}
+#bagan .result h5{margin:0 0 8px;font:800 20px "Archivo Black",sans-serif;text-transform:uppercase;color:var(--gold2)}
+#bagan .result p{margin:6px 0;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+#bagan .result p b{color:var(--ink)}#bagan .result .btn{width:100%;margin-top:10px;min-height:44px}
+#bagan .gcmark{display:grid;place-items:center;width:84px;height:84px;margin:4px auto 12px;border-radius:50%;font-size:44px;line-height:1;color:#2a1a00;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b700 55%,#b97a00);box-shadow:0 0 0 5px rgba(245,183,0,.2),0 10px 24px rgba(0,0,0,.4)}
+#bagan .result.champ{text-align:center;border-color:var(--gc);background:linear-gradient(160deg,#1d4f8f,#12345f)}#bagan .result.champ b{color:var(--gc2)}
+#bagan .result.champ{text-align:center}#bagan .result.champ img{width:72%;margin:0 auto 8px}#bagan .result.champ b{font:800 22px "Archivo Black",sans-serif;display:block}
+#bagan .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#bagan .swipe{display:none;color:var(--mute);font-size:14px;margin:0 0 8px}
+@media(max-width:900px){#bagan .swipe{display:block}}
+#bagan .note{color:var(--mute);font-size:14px;margin-top:14px}
+/* live: hasil, klasemen, jadwal, top skor */
+#bagan .lv-meta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+#bagan .lv-live{display:inline-flex;align-items:center;gap:6px;color:#ff6b5e;font-weight:800;font-size:13px;letter-spacing:.5px}
+#bagan .lv-live::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 0 4px rgba(255,77,61,.2);animation:lvb 1.2s infinite}
+@keyframes lvb{50%{opacity:.3}}
+#bagan .bk-head .lv-tabs{flex-basis:100%;margin:6px 0 0}
+#bagan .lv-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}
+#bagan .lv-tabs button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:700 15px Archivo,sans-serif;cursor:pointer}
+#bagan .lv-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#bagan .glb{display:inline-block;background:var(--gold);color:#14240a;border-radius:5px;padding:1px 6px;font:800 11px Archivo,sans-serif;letter-spacing:.8px;vertical-align:1px}
+#bagan .m p.w{color:var(--ink);font-weight:800}#bagan .m p.w span{color:var(--gold2)}#bagan .m p.l{color:var(--mute)}
+#bagan .m .gx{display:block;font-size:12px;color:var(--gold2);padding:0 12px 8px}
+#bagan .m .code .lv-live{font-size:11px}
+#bagan .lbl{color:var(--mute);font-style:italic}
+#bagan .grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+#bagan .grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow-x:auto}
+#bagan .grp h4{margin:0 0 6px;font:800 22px "Archivo Black",sans-serif}
+#bagan .grp table{width:100%;border-collapse:collapse;font-size:15px}
+#bagan .grp th{color:var(--mute);font-weight:600;font-size:13px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+#bagan .grp td{padding:9px 6px;border-bottom:1px solid var(--line)}#bagan .grp .n{text-align:center;white-space:nowrap}#bagan .grp tr.q td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+#bagan .grp td small{display:block;color:var(--mute);font-size:12px}
+#bagan .fx{display:grid;gap:8px}
+#bagan .fx h4{margin:14px 0 2px;font:700 15px Archivo,sans-serif;color:var(--gold2)}
+#bagan .fxr{display:grid;grid-template-columns:58px minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#bagan .fxr .tm{font:800 18px "Archivo Black",sans-serif}#bagan .fxr .tm small{display:block;font:600 12px Archivo,sans-serif;color:var(--mute)}
+#bagan .fxr .h{text-align:right}#bagan .fxr .sc{font:800 24px "Archivo Black",sans-serif;text-align:center;min-width:64px}
+#bagan .fxr .sc small{display:block;font:600 11px Archivo,sans-serif;color:var(--mute)}
+#bagan .fxr .gs{grid-column:2/-1;font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:10px}
+#bagan .fxr .gs div:last-child{text-align:right}
+#bagan .fxr b.win{color:var(--gold2)}
+#bagan .ts{width:100%;border-collapse:collapse;font-size:16px;max-width:720px}
+#bagan .ts th{color:var(--mute);font-weight:600;font-size:13px;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+#bagan .ts td{padding:12px 8px;border-bottom:1px solid var(--line)}#bagan .ts td.g{font:800 24px "Archivo Black",sans-serif;color:var(--gold2);text-align:right}
+#bagan .rr{width:100%;border-collapse:collapse;min-width:520px;font-size:15px}
+#bagan .rr th{color:var(--mute);font-weight:600;text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+#bagan .rr td{padding:12px 10px;border-bottom:1px solid var(--line)}#bagan .rr td.n{text-align:right;color:var(--soft)}
+#bagan .rr th.n{text-align:right}
+#bagan .tabs button{font-family:Archivo;color:#f6f9ff;background:transparent;cursor:pointer}
+#bagan .tabs button[aria-selected=true]{color:#14240a;background:var(--gold)}
+#bagan .stage-tabs button{color:#f6f9ff;cursor:pointer;font-family:var(--fd)}
+#bagan .lv-tabs button{color:#f6f9ff;background:transparent;cursor:pointer}
+#bagan .lv-tabs button[aria-selected=true]{color:#0b2547;background:#f6f9ff}
+#bagan .btn{box-shadow:none}
+
+/* LANGKAH */
+.langkah{padding:clamp(80px,10vw,140px) 6vw;background:var(--paper)}
+.langkah h2{font:400 clamp(44px,6vw,92px)/.92 var(--fd);margin:14px 0 14px}
+.langkah .lead{font-size:17px;line-height:1.6;max-width:60ch;opacity:.85}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px;counter-reset:st}
+.steps li{counter-increment:st;position:relative;background:#fff;border:2.5px solid var(--navy);border-radius:18px;padding:22px 20px;box-shadow:5px 5px 0 var(--navy)}
+.steps li::before{content:"0" counter(st);display:block;font:400 48px/1 var(--fd);color:var(--blue);margin-bottom:12px}
+.steps li:nth-child(4){background:var(--lime)}
+.steps h3{font:400 22px/1.1 var(--fd);margin-bottom:8px}
+.steps p{font-size:14.5px;line-height:1.5;opacity:.85}
+.facts2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.facts2 div{border:2px dashed rgba(11,37,71,.35);border-radius:16px;padding:18px}
+.facts2 b{display:block;font:400 20px/1.1 var(--fd);color:var(--blue);margin-bottom:6px}
+.facts2 span{font-size:14.5px;line-height:1.5}
+.langkah .more{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:1000px){.steps{grid-template-columns:1fr 1fr}.facts2{grid-template-columns:1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+
+/* DIVISI */
+.divisi{padding:clamp(70px,8vw,110px) 6vw;background:#fff}
+.divisi h2{font:400 clamp(40px,5vw,76px)/.92 var(--fd);margin:14px 0 28px}
+.divs2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.divs2 div{border:2.5px solid var(--navy);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;background:var(--paper);min-height:190px}
+.divs2 div.on{background:var(--navy);color:#fff}
+.divs2 .st{align-self:flex-start;font:400 11px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:rgba(11,37,71,.1)}
+.divs2 .on .st{background:var(--lime);color:var(--navy)}
+.divs2 h3{font:400 26px/1 var(--fd)}
+.divs2 .on h3{color:var(--lime)}
+.divs2 p{font-size:14.5px;line-height:1.5;opacity:.85}
+.divs2 img{width:56px}
+@media(max-width:900px){.divs2{grid-template-columns:1fr 1fr}}
+
+/* PARTNER */
+.partner{padding:clamp(80px,10vw,140px) 6vw;background:var(--navy);color:#fff}
+.partner h2{font:400 clamp(40px,5.5vw,84px)/.92 var(--fd);color:var(--lime);margin:14px 0 14px;max-width:16ch}
+.partner .lead{color:#c3d3ec;font-size:17px;line-height:1.6;max-width:60ch}
+.inv2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:30px 0}
+.inv2 div{border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:18px;background:rgba(255,255,255,.04)}
+.inv2 b{display:block;font:400 20px/1.1 var(--fd);color:var(--lime);margin-bottom:6px}
+.inv2 div:last-child b{color:var(--gc2)}
+.inv2 span{font-size:14.5px;color:#c3d3ec}
+.pw{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.16);color:#fff;border-radius:22px;padding:22px;display:grid;gap:16px;margin-bottom:28px}
+.pw .row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.pw .row b{font:400 12px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+.pw ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.pw li{height:52px;display:flex;align-items:center}
+.pw img{max-height:44px;max-width:140px;object-fit:contain}
+.partner .btn{background:var(--lime)}
+@media(max-width:900px){.inv2{grid-template-columns:1fr 1fr}.pw .row{grid-template-columns:1fr}}
+
+/* FAQ */
+.faq{padding:clamp(80px,10vw,130px) 6vw;background:var(--paper);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(30px,5vw,80px)}
+.faq h2{font:400 clamp(44px,5.5vw,84px)/.92 var(--fd);margin:14px 0 18px}
+.faq details{background:#fff;border:2.5px solid var(--navy);border-radius:16px;padding:0 20px;margin-bottom:12px;box-shadow:3px 3px 0 var(--navy)}
+.faq summary{cursor:pointer;list-style:none;font:700 17px/1.3 Archivo;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 28px/1 var(--fd);color:var(--blue);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 18px;font-size:15.5px;line-height:1.6;opacity:.85}
+@media(max-width:900px){.faq{grid-template-columns:1fr}}
+
+/* FOOTER */
+footer.big{background:var(--navy);color:#c3d3ec;padding:56px 6vw 28px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;font-size:15px}
+footer.big .b{display:flex;gap:12px;align-items:center;color:#fff;font:400 18px/1.1 var(--fl);margin-bottom:12px}
+footer.big .b img{width:48px}
+footer.big h4{font:400 13px/1 var(--fl);letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:14px}
+footer.big a,footer.big span{display:block;margin-bottom:9px}
+footer.big a:hover{color:#fff}
+footer.big .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:18px;font-size:13px;opacity:.7}
+@media(max-width:760px){footer.big{grid-template-columns:1fr}}
+
 /* split letters */
 .split .ch{display:inline-block;will-change:transform}
 .split .wd{display:inline-block;white-space:nowrap}
@@ -198,7 +405,7 @@ footer b{color:#fff}
 
 <nav class="nav">
   <a class="brand" href="#top"><img src="/img/logo-sfl-junior.webp" alt="SFL Junior"><span>SFL Junior 2027</span></a>
-  <ul><li><a href="#momen">Momen</a></li><li><a href="#kenal">Tentang</a></li><li><a href="#isi">Kompetisi</a></li><li><a href="#peta">Kota</a></li></ul>
+  <ul><li><a href="#kabar">Kabar</a></li><li><a href="#isi">Kompetisi</a></li><li><a href="#bagan">Bagan</a></li><li><a href="#langkah">Cara ikut</a></li><li><a href="/faq/">FAQ</a></li></ul>
   <a class="btn" href="/portal/#daftar">Buat Akun Tim</a>
 </nav>
 
@@ -229,6 +436,13 @@ footer b{color:#fff}
   <span>SFL JUNIOR 2027 <em>✱</em></span><span>REGIONAL SERIES <em>✱</em></span><span>GRAND CHAMPIONS <em>✱</em></span><span>GCS <em>✱</em></span><span>PARENT CUP <em>✱</em></span><span>SFLIGA.COM <em>✱</em></span><span>@SFL.JUNIOR <em>✱</em></span>
 </div></div>
 
+
+<!-- KABAR -->
+<section class="kabar grid-bg" id="kabar">
+  <div class="head"><div><span class="kicker">Kabar terbaru</span><h2 class="split">Pengumuman SFL</h2></div><a class="btn ghost" href="/portal/#daftar">Buat Akun Tim</a></div>
+  <div class="notes" id="news"></div>
+</section>
+
 <!-- MOMEN -->
 <section class="momen" id="momen">
   <div class="momen-pin">
@@ -246,6 +460,22 @@ footer b{color:#fff}
       <div class="mcard"><span class="tape"></span><figure><img src="/img/arsip/s1/04.webp" alt="Momen Season 1" loading="lazy"><figcaption>Jonas Mini Soccer, 30 Agustus 2025 <span class="chip s1">Season 1</span></figcaption></figure></div>
       <div class="mcard"><figure><img src="/img/arsip/s1/06.webp" alt="Momen Season 1" loading="lazy"><figcaption>Kebersamaan tim <span class="chip s1">Season 1</span></figcaption></figure></div>
     </div>
+  </div>
+</section>
+
+
+<!-- VIDEO -->
+<section class="vid dark-grid" id="highlight">
+  <div class="head">
+    <div><span class="kicker" style="color:#c3d3ec">Highlight Season 2</span><h2 class="split">Rasakan serunya hari pertandingan</h2></div>
+    <p class="rv">Satu menit dari Season 2 di Asrama BRIMOB Kedaung: dari peluit pertama sampai piala diangkat.</p>
+  </div>
+  <div class="vwrap rv">
+    <div class="vbox" id="vbox">
+      <video id="hlVid" preload="none" playsinline poster="/video/highlight-season2.webp" src="/video/highlight-season2.mp4"></video>
+      <button class="play" id="hlPlay" type="button" aria-label="Putar video highlight Season 2"><i></i>PUTAR HIGHLIGHT · 1 MENIT</button>
+    </div>
+    <img class="sticker" src="/img/maskot/tetes-tendang.webp" alt="">
   </div>
 </section>
 
@@ -271,6 +501,14 @@ footer b{color:#fff}
       <div class="stat rv"><b data-n="2">2</b><span>Season</span></div>
     </div>
   </div>
+</section>
+
+
+<!-- KENAPA -->
+<section class="kenapa" id="kenapa">
+  <span class="kicker">Kenapa ikut SFL</span>
+  <h2 class="split">Lebih dari sekadar turnamen</h2>
+  <div class="why" id="why"></div>
 </section>
 
 <!-- DAFTAR ISI -->
@@ -378,6 +616,23 @@ footer b{color:#fff}
   </div>
 </section>
 
+
+<!-- BAGAN LIVE -->
+<section id="bagan" class="dark-grid">
+  <div class="ftab"><span class="dot"></span> Bagan &amp; hasil live</div>
+  <span class="kicker">Bagan kompetisi</span>
+  <h2 class="split">Jalan menuju Grand Champions</h2>
+  <div class="stage-tabs" role="tablist" aria-label="Kompetisi" id="stageTabs"></div>
+  <div class="filters">
+    <div class="tabs" role="tablist" aria-label="Kota" id="cityTabs"></div>
+    <div class="tabs" role="tablist" aria-label="Kategori umur" id="catTabs"></div>
+  </div>
+  <div class="bk-head" id="bkHead"></div>
+  <p class="swipe">Geser ke samping untuk melihat seluruh bagan →</p>
+  <div class="scroll"><div id="tree"></div></div>
+  <p class="note" id="bkNote"></p>
+</section>
+
 <!-- PETA -->
 <section class="peta" id="peta">
   <div class="head">
@@ -403,10 +658,51 @@ footer b{color:#fff}
   </div>
 </section>
 
+
+<!-- LANGKAH -->
+<section class="langkah grid-bg" id="langkah">
+  <span class="kicker">Untuk orang tua &amp; sekolah</span>
+  <h2 class="split">Ikut SFL dalam 4 langkah</h2>
+  <p class="lead rv">Semua lewat Akun Tim SFL. Panitia memeriksa setiap pemain sebelum bertanding, jadi kompetisinya adil untuk semua anak.</p>
+  <ol class="steps" id="flow"></ol>
+  <div class="facts2" id="facts"></div>
+  <div class="more"><a class="btn" href="/portal/#daftar">Buat Akun Tim →</a><a class="btn ghost" href="/panduan/">Panduan pendaftaran</a></div>
+</section>
+
+<!-- DIVISI -->
+<section class="divisi" id="divisi">
+  <span class="kicker">Divisi SFL</span>
+  <h2 class="split">Satu keluarga, banyak divisi</h2>
+  <div class="divs2" id="divs"></div>
+</section>
+
 <!-- SEKOLAH -->
 <section class="sek">
   <h3 class="split">Sekolah yang pernah bertanding</h3>
   <div class="logos" id="logos"></div>
+</section>
+
+
+<!-- PARTNER -->
+<section class="partner dark-grid" id="partner">
+  <span class="kicker" style="color:#c3d3ec">Untuk brand &amp; sponsor</span>
+  <h2 class="split">Satu musim, banyak panggung untuk brand Anda</h2>
+  <p class="lead rv">Setiap kompetisi SFL bisa menjadi properti sponsor tersendiri, dari panggung lokal di tiap kota sampai puncak musim.</p>
+  <div class="inv2" id="inv"></div>
+  <div class="pw rv" id="pwall"></div>
+  <a class="btn" href="#kontak" id="partnerBtn" target="_blank" rel="noopener">Hubungi tim partnership</a>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div><span class="kicker">Ada pertanyaan?</span><h2 class="split">Pertanyaan umum</h2><a class="btn ghost" href="/faq/">FAQ lengkap →</a></div>
+  <div class="rv">
+    <details><summary>Siapa yang bisa ikut SFL?</summary><p>Tim sekolah untuk kategori U-8, U-10, dan U-12 di divisi SFL Junior. Satu sekolah boleh mendaftarkan lebih dari satu kategori.</p></details>
+    <details><summary>Berapa biaya dan syarat pemain?</summary><p>Biaya pendaftaran Rp1.500.000 per tim per kategori umur. Sekolah yang mendaftarkan lebih dari satu tim membayar untuk setiap tim. Pemain lahir sesuai batas kategori dan dokumennya diperiksa panitia.</p></details>
+    <details><summary>Bagaimana cara lolos ke Grand Champions?</summary><p>Juara 1 setiap kategori di setiap Regional Series lolos ke Grand Champions untuk memperebutkan gelar tertinggi musim itu.</p></details>
+    <details><summary>Bagaimana tim dipilih untuk GCS?</summary><p>Lima tim per kategori diundang ke GCS. Kriteria seleksinya diumumkan bersama jadwal musim berjalan.</p></details>
+    <details><summary>Kapan jadwal musim ini?</summary><p>Regional Series dimulai 31 Januari 2027 di Jakarta. Jadwal lain mengikuti kalender akademik dan diumumkan lewat Akun Tim.</p></details>
+  </div>
 </section>
 
 <!-- CTA -->
@@ -418,13 +714,224 @@ footer b{color:#fff}
   <p>Buat Akun Tim sekolahmu, simpan data pemain sekali, dan ikut event SFL sepanjang musim.</p>
   <div class="btns"><a class="btn" href="/portal/#daftar">Buat Akun Tim →</a><a class="btn ghost" href="/faq/">Tanya jawab</a></div>
 </section>
-<footer><span><b>SFL · Student Football League</b> · Jabodeta</span><span>sfliga.com · @sfl.junior</span></footer>
+<footer class="big" id="kontak">
+  <div><div class="b"><img src="/img/logo-sfl.webp" alt="">SFL · Student Football League</div><p>Federasi dan promotor sepak bola sekolah. Tangerang Selatan &amp; Jabodeta.</p></div>
+  <div><h4>Kompetisi</h4><a href="#c1">Parent Cup</a><a href="#c2">GCS</a><a href="#c3">Regional Series</a><a href="#c4">Grand Champions</a></div>
+  <div><h4>Kontak</h4><span id="footWa">WhatsApp panitia: segera diumumkan</span><a href="https://www.instagram.com/sfl.junior" target="_blank" rel="noopener">Instagram @sfl.junior</a><a href="/panduan/">Panduan pendaftaran</a><a href="/faq/">FAQ lengkap</a><a href="/kebijakan-privasi/">Kebijakan Privasi</a></div>
+  <p class="copy" id="copyLine"></p>
+</footer>
 
+<script src="/portal/config.js"></script>
+<script src="/portal/match-lib.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script>
 (() => {
   const SEK = ["al-azhar-15-pamulang","al-jabr","al-syukro-universal","al-wildan-4-jakarta","al-zahra-indonesia","bm-400","cikal-harapan-bsd","insan-cendekia-madani","jakarta-islamic-school","mentari-intercultural-school-jakarta","sd-al-jannah","sd-islam-al-azkiya-depok","sd-islam-ruhama","sd-yasporbi-1","sdi-asysyakirin","sdit-auliya","sdit-finsa","sds-alam-madinah-school","tara-salvia"];
+
+  /* ===== data (sama dengan beranda lama) ===== */
+  const CONFIG = { waNumber: "", instagramUrl: "https://www.instagram.com/sfl.junior" };
+  const SFL = {
+    year: 2027, cities: ["Jakarta", "Bogor", "Depok", "Tangerang"], categories: ["U-8", "U-10", "U-12"],
+    competitions: {
+      grand: { name: "Grand Champions", tier: "Puncak musim", who: "4 sekolah per kategori (juara 4 Regional Series)", when: "Akhir tahun, penutup musim" },
+      cup: { name: "GCS — Gladiator Community Shield", tier: "Ajang komunitas", who: "5 tim terpilih per kategori" },
+      regional: { name: "Regional Series", tier: "Kualifikasi wilayah", when: "Mulai 31 Januari 2027" },
+      parent: { name: "Parent Cup", tier: "Komunitas" }
+    },
+    divisions: [
+      { name: "SFL Junior", status: "Aktif", desc: "Sepak bola sekolah U-8, U-10, U-12.", logo: true, on: true },
+      { name: "Parent Cup", status: "Mulai 2027", desc: "Kompetisi orang tua dan wali murid.", on: true },
+      { name: "SFL Senior", status: "Segera", desc: "Divisi untuk usia remaja dan dewasa." },
+      { name: "SFL Legends", status: "Segera", desc: "Divisi veteran untuk para senior." }
+    ],
+    partners: [
+      { season: "Season 2", list: [["bakso-atom", "Bakso Atom"], ["bank-jakarta", "Bank Jakarta"], ["bles-picture", "Bles Picture"], ["teh-botol-sosro", "Teh Botol Sosro"]] },
+      { season: "Season 1", list: [["bri", "BRI"], ["doomo", "doomo"], ["kampio", "Kampio"], ["sportpreneur", "Sportpreneur Indonesia"], ["arirang", "Arirang"], ["greenfields", "Greenfields"], ["bakso-atom", "Bakso Atom"], ["nadhira-kitchen", "Nadhira Kitchen"], ["bles-picture", "Bles Picture"]] }
+    ],
+    news: [
+      { tgl: "13 Des 2026", tag: "Baru", judul: "Regional Series Jakarta dimulai 31 Januari 2027", isi: "Seri pembuka SFL 2027 di ACS Jakarta (East Campus), Cipayung, Jakarta Timur. Buat akun tim sekarang supaya siap saat pendaftaran dibuka." },
+      { tgl: "13 Des 2026", judul: "Format: 7 lawan 7, 10 tim per kategori", isi: "Fase grup 2×10 menit, semifinal & final 2×12 menit. Kategori U-8, U-10 dan U-12." },
+      { tgl: "Nov 2026", judul: "Season 2 selesai, 30 tim bertanding", isi: "Terima kasih untuk semua sekolah, pelatih dan orang tua. Lihat foto momennya di Rekam Jejak." }
+    ],
+    why: [
+      { judul: "Format seperti liga sungguhan", isi: "Fase grup, semifinal, final, klasemen dan top skor yang bisa dipantau langsung di website.", foto: "/img/arsip/s1/02.webp" },
+      { judul: "Adil sesuai umur", isi: "Kategori U-8, U-10, U-12 berdasarkan tahun lahir. Dokumen tiap pemain diperiksa panitia.", foto: "/img/arsip/s1/03.webp" },
+      { judul: "Panggung untuk sekolah", isi: "Trofi, medali, best player, MVP dan top skor. Jalan menuju gelar Grand Champions.", foto: "/img/arsip/s1/04.webp" },
+      { judul: "Satu komunitas", isi: "Pelatih, orang tua dan sekolah ikut bermain, termasuk lewat Parent Cup.", foto: "/img/arsip/s1/07.webp" }
+    ]
+  };
+  const $ = (id) => document.getElementById(id);
+  const C = SFL.competitions, Y = SFL.year;
+  const gcMark = `<span class="gcmark" aria-hidden="true">★</span>`;
+  const PCI = window.SFL_PORTAL || {};
+  $("news").innerHTML = SFL.news.slice(0, 3).map(n => `<article>${n.tag ? `<span class="baru">${n.tag}</span>` : ""}<time>${n.tgl}</time><h3>${n.judul}</h3><p>${n.isi}</p></article>`).join("");
+  $("why").innerHTML = SFL.why.map((w, i) => `<article class="rv"><img src="${w.foto}" alt="" loading="lazy"><span class="n">0${i + 1}</span><h3>${w.judul}</h3><p>${w.isi}</p></article>`).join("");
+  $("flow").innerHTML = [
+    ["Buat akun tim", "Buat akun gratis di sfliga.com/portal, lalu simpan data pemain & pelatih kapan saja."],
+    ["Ikut event", "Saat pendaftaran dibuka, pilih event & kategori di kalender akun, tekan “Ikut”, lalu lengkapi dokumen pemain."],
+    ["Verifikasi & bayar", `Panitia memeriksa data pemain. Biaya ${PCI.biayaPendaftaran || "Rp1.500.000 per tim"}.`],
+    ["Bertanding", "Ikut technical meeting dan undian grup, lalu main di Regional Series kota Anda."]
+  ].map(([h, p]) => `<li class="rv"><h3>${h}</h3><p>${p}</p></li>`).join("");
+  $("facts").innerHTML = [
+    ["Kategori umur", Object.entries(PCI.kategori || {}).map(([k, v]) => `${k} lahir ${v.lahirMin.slice(0, 4)}–${v.lahirMax.slice(0, 4)}`).join(" · ") || "U-8 · U-10 · U-12"],
+    ["Data anak aman", "Dokumen pemain hanya bisa dilihat panitia, sesuai UU Pelindungan Data Pribadi."],
+    ["Jadwal ramah sekolah", "Kompetisi menyesuaikan kalender akademik, tidak bentrok dengan ujian dan libur."]
+  ].map(([b, t]) => `<div class="rv"><b>${b}</b><span>${t}</span></div>`).join("");
+  $("divs").innerHTML = SFL.divisions.map(d => `<div class="rv${d.on ? " on" : ""}">${d.logo ? `<img src="/img/logo-sfl-junior.webp" alt="">` : ""}<span class="st">${d.status}</span><h3>${d.name}</h3><p>${d.desc}</p></div>`).join("");
+  $("inv").innerHTML = [["regional", `${SFL.cities.length} panggung kota`], ["cup", "Ajang undangan"], ["parent", "Aktivasi untuk keluarga"], ["grand", "Puncak musim"]]
+    .map(([k, t]) => `<div class="rv"><b>${k === "cup" ? "GCS" : C[k].name}</b><span>${t}</span></div>`).join("");
+  $("pwall").innerHTML = SFL.partners.map(g => `<div class="row"><b>${g.season}</b><ul>${g.list.map(([f, n]) => `<li><img src="/img/partner/${f}.webp" alt="${n}" title="${n}" loading="lazy"></li>`).join("")}</ul></div>`).join("");
+  $("copyLine").textContent = `© ${new Date().getFullYear()} SFL · Student Football League`;
+  if (CONFIG.waNumber) $("partnerBtn").href = `https://wa.me/${CONFIG.waNumber}`; else { $("partnerBtn").href = CONFIG.instagramUrl; }
+  // video highlight
+  $("hlPlay").onclick = () => { $("vbox").classList.add("on"); const v = $("hlVid"); v.controls = true; v.play(); };
+
+  /* ===== bagan & hasil live (sama dengan beranda lama) ===== */
+  const STAGES = ["regional", "grand"];
+  const bk = { stage: "regional", city: SFL.cities[0], cat: "U-10" };
+  const tabBtns = (el, items, key) => { el.innerHTML = items.map(v => `<button role="tab" type="button" aria-selected="${bk[key] === v}" data-v="${v}">${v}</button>`).join("");
+    el.querySelectorAll("button").forEach(b => b.onclick = () => { bk[key] = b.dataset.v; renderBk(); }); };
+  const match = (code, a, b, q = false) => `<div class="m"><span class="code">${code}</span><p class="${q ? "q" : ""}">${a}<span>–</span></p><p class="${q ? "q" : ""}">${b}<span>–</span></p></div>`;
+  const round = (title, pairs, leadIn) => `<div class="round${leadIn ? " lead-in" : ""}"><h4>${title}</h4><div class="body">${pairs.map(p => `<div class="pair">${p.map(m => `<div class="slot">${m}</div>`).join("")}</div>`).join("")}</div></div>`;
+  const solo = (title, inner) => `<div class="round lead-in"><h4>${title}</h4><div class="body"><div class="solo">${inner}</div></div></div>`;
+  function renderBk() {
+    $("stageTabs").innerHTML = STAGES.map((k, i) => `<button role="tab" type="button" aria-selected="${bk.stage === k}" data-stage="${k}"><small>${C[k].tier}</small>${C[k].name}</button>`).join("");
+    $("stageTabs").querySelectorAll("button").forEach(b => b.onclick = () => { bk.stage = b.dataset.stage; renderBk(); });
+    const cityEl = $("cityTabs"); cityEl.style.display = bk.stage === "regional" ? "" : "none";
+    tabBtns(cityEl, SFL.cities, "city"); tabBtns($("catTabs"), SFL.categories, "cat");
+    const tree = $("tree"), head = $("bkHead"), note = $("bkNote");
+    tree.style.cssText = ""; document.querySelector("#bagan .swipe").style.display = "";
+    const lv = liveEvent();
+    if (lv) return renderLive(lv, tree, head, note);
+    if (bk.stage === "regional") {
+      const c = bk.city, k = c.slice(0, 3).toUpperCase();
+      head.innerHTML = `<h3>${C.regional.name} ${c} · ${bk.cat}</h3><span>Contoh 10 sekolah · fase grup lalu semifinal · 1 tiket ke ${C.grand.name} · juara 3 bersama</span>`;
+      tree.className = "tree";
+      const grp = (g) => `<div class="m"><span class="code">${k} · Grup ${g}</span>${[1, 2, 3, 4, 5].map(i => `<p class="${i < 3 ? "q" : ""}">${g}${i} · TBA<span>${i < 3 ? "lolos" : ""}</span></p>`).join("")}</div>`;
+      tree.innerHTML = round("Fase grup", [[grp("A"), grp("B")]], false)
+        + round("Semifinal", [[match(`${k} · Semifinal 1`, "Juara Grup A", "Runner-up Grup B"), match(`${k} · Semifinal 2`, "Juara Grup B", "Runner-up Grup A")]], true)
+        + solo(`Final ${c}`, match(`${k} · Final`, "Pemenang SF1", "Pemenang SF2"))
+        + solo("Lolos", `<div class="result"><h5>Tiket ${C.grand.name}</h5><p><b>Juara ${c}</b><span>TBA</span></p><button class="btn gold" type="button" id="toGrand">Lihat ${C.grand.name}</button></div>`);
+      $("toGrand").onclick = () => { bk.stage = "grand"; renderBk(); };
+      note.textContent = "Contoh bagan: 7 lawan 7, fase grup 2×10 menit, semifinal & final 2×12 menit. Pembagian grup diundi saat technical meeting.";
+    } else if (bk.stage === "cup") {
+      head.innerHTML = `<h3>${C.cup.name} · ${bk.cat}</h3><span>${C.cup.who} · contoh format setengah kompetisi</span>`;
+      tree.className = "";
+      tree.innerHTML = `<table class="rr"><thead><tr><th>#</th><th>Tim undangan</th><th class="n">Main</th><th class="n">M-S-K</th><th class="n">Selisih gol</th><th class="n">Poin</th></tr></thead><tbody>
+        ${[1, 2, 3, 4, 5].map(i => `<tr><td>${i}</td><td>Undangan ${i} · TBA</td><td class="n">0</td><td class="n">0-0-0</td><td class="n">0</td><td class="n">0</td></tr>`).join("")}</tbody></table>`;
+      note.textContent = "Contoh format: 5 tim saling bertemu sekali (10 laga per kategori). Kriteria undangan dan format final diumumkan bersama jadwal.";
+    } else {
+      head.innerHTML = `<h3>${C.grand.name} · ${bk.cat}</h3><span>${SFL.cities.length} juara regional · satu gelar</span>`;
+      tree.className = "tree";
+      const ct = SFL.cities;
+      tree.innerHTML = round("Semifinal", [[match("GC · Semifinal 1", `Juara ${ct[0]}`, `Juara ${ct[1]}`, true), match("GC · Semifinal 2", `Juara ${ct[2]}`, `Juara ${ct[3]}`, true)]], false)
+        + solo("Final", match("GC · Final", "Pemenang SF1", "Pemenang SF2"))
+        + solo("Juara", `<div class="result champ">${gcMark}<b>${C.grand.name}</b><b>${bk.cat}</b><span>SFL ${Y}</span></div>`);
+      note.textContent = "Contoh format: juara 1 dari tiap Regional Series bertemu di Grand Champions. Format final diumumkan bersama jadwal; nama sekolah tampil setelah tiap Regional Series selesai.";
+    }
+  }
+
+  /* ---------- hasil live dari panel admin (Supabase) ---------- */
+  let LIVE = null;
+  const SM = window.SFLM, PCFG = window.SFL_PORTAL || {};
+  const lvView = {};
+  function liveEvent() {
+    if (!LIVE || !SM) return null;
+    const name = C[bk.stage].name;
+    return LIVE.events.find(e => e.kompetisi === name && e.kategori === bk.cat && (bk.stage !== "regional" || e.kota === bk.city)) || null;
+  }
+  const escH = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hm = (t) => t ? String(t).slice(0, 5) : "";
+  const tgl = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" }) : "";
+  function renderLive(ev, tree, head, note) {
+    const teams = LIVE.teams.filter(t => t.event_id === ev.id).map(t => ({ ...t, nama: t.nama }));
+    const tn = Object.fromEntries(teams.map(t => [t.team_id, t.nama]));
+    const ms = LIVE.matches.filter(m => m.event_id === ev.id);
+    const goals = LIVE.goals.filter(g => ms.some(m => m.id === g.match_id));
+    const ko = ms.filter(m => m.fase === "gugur"), K = ev.ukuran_gugur;
+    const anyLive = ms.some(m => m.status === "berlangsung");
+    const nm = (m, s) => tn[m[s + "_team_id"]] ? escH(tn[m[s + "_team_id"]]) : `<span class="lbl">${escH(m[s + "_label"] || "TBA")}</span>`;
+    const dayDate = (h) => h === 2 ? ev.tgl_hari2 : ev.tgl_hari1;
+    const upd = ev.diperbarui ? new Date(ev.diperbarui).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+    head.innerHTML = `<h3>${escH(ev.kompetisi)}${ev.kota ? " " + escH(ev.kota) : ""} · ${escH(ev.kategori)}</h3>
+      <span class="lv-meta">${anyLive ? `<span class="lv-live">LIVE</span>` : ""}${escH([ev.venue, [tgl(ev.tgl_hari1), tgl(ev.tgl_hari2)].filter(Boolean).join(" & ")].filter(Boolean).join(" · "))}${upd ? ` · diperbarui ${upd}` : ""}</span>`;
+    const views = [];
+    if (ko.length) views.push(["bagan", "Bagan"]);
+    if (ev.jumlah_grup) views.push(["klasemen", "Klasemen"]);
+    views.push(["jadwal", "Jadwal & hasil"], ["skor", "Top skor"]);
+    const koReady = ko.some(m => m.home_team_id || m.away_team_id);
+    let v = lvView[ev.id] || (koReady || !ev.jumlah_grup ? views[0][0] : ev.jumlah_grup ? "klasemen" : "jadwal");
+    if (!views.some(x => x[0] === v)) v = views[0][0];
+    const tabsHtml = `<div class="lv-tabs" role="tablist">${views.map(([k, t]) => `<button type="button" role="tab" data-lv="${k}" aria-selected="${k === v}">${t}</button>`).join("")}</div>`;
+    let body = "";
+    tree.className = "";
+    const gl = (m) => SM.isGladiator(m) ? `<span class="gx"><span class="glb">GLADIATOR</span> ${escH(SM.gladText(m).replace(/^Gladiator /, ""))}${m.glad_nama ? " · " + escH(m.glad_nama) : ""}</span>` : "";
+    if (v === "bagan") {
+      const R = SM.rondeCount(K), w = (m) => SM.winner(m);
+      const card = (m) => { const W = w(m), sc = (s) => m.status === "terjadwal" ? "–" : m["skor_" + s];
+        const cls = (s) => W ? (W === m[s + "_team_id"] ? "w" : "l") : "";
+        return `<div class="m"><span class="code">${escH(m.kode)}${m.jam ? ` · ${tgl(dayDate(m.hari))} ${hm(m.jam)}` : ""}${m.status === "berlangsung" ? ` · <span class="lv-live">LIVE</span>` : ""}</span>
+          <p class="${cls("home")}">${nm(m, "home")}<span>${sc("home")}</span></p><p class="${cls("away")}">${nm(m, "away")}<span>${sc("away")}</span></p>${gl(m)}</div>`; };
+      const rounds = Array.from({ length: R }, (_, i) => ko.filter(m => m.ronde === i + 1).sort((a, b) => a.posisi - b.posisi));
+      let html = "";
+      rounds.forEach((rm, i) => {
+        const title = SM.babakNama(K, i + 1);
+        if (rm.length === 1) html += solo(title, card(rm[0]));
+        else { const pairs = []; for (let j = 0; j < rm.length; j += 2) pairs.push([card(rm[j]), rm[j + 1] ? card(rm[j + 1]) : ""]); html += round(title, pairs, i > 0); }
+      });
+      const fin = rounds[R - 1] && rounds[R - 1][0], champ = fin && w(fin), ru = champ && (champ === fin.home_team_id ? fin.away_team_id : fin.home_team_id);
+      if (bk.stage === "grand") html += solo("Juara", `<div class="result champ">${gcMark}<b>${champ ? escH(tn[champ]) : C.grand.name}</b><b>${escH(ev.kategori)}</b><span>SFL ${Y}</span></div>`);
+      else if (bk.stage === "regional") html += solo("Lolos", `<div class="result"><h5>Tiket ${C.grand.name}</h5><p><b>Juara ${escH(ev.kota)}</b><span>${champ ? escH(tn[champ]) : "TBA"}</span></p></div>`);
+      else html += solo("Juara", `<div class="result"><h5>Juara</h5><p><b>${champ ? escH(tn[champ]) : "TBA"}</b></p></div>`);
+      const cols = R + 1;
+      tree.className = "tree";
+      tree.style.cssText = `grid-template-columns:repeat(${cols},minmax(190px,1fr));min-width:${cols * 236}px;min-height:${Math.max(300, (rounds[0] || []).length * 150)}px`;
+      tree.innerHTML = html;
+      note.innerHTML = `Skor = waktu normal. <span class="glb">GLADIATOR</span> = laga imbang yang diputuskan lewat Gladiator (3v3 golden goal).`;
+    } else if (v === "klasemen") {
+      const st = SM.standings(ev, teams, ms);
+      body = `<div class="grps">${st.groups.map(g => `<div class="grp"><h4>Grup ${g.grup}</h4><table><thead><tr><th>#</th><th>Tim</th><th class="n">Main</th><th class="n">M-S-K</th><th class="n">SG</th><th class="n">Poin</th></tr></thead>
+        <tbody>${g.rows.map(x => `<tr class="${K && x.rank <= st.q ? "q" : ""}"><td>${x.rank}</td><td><b>${escH(x.nama)}</b>${x.ket && g.complete ? `<small>${escH(x.ket)}</small>` : ""}</td><td class="n">${x.main}</td><td class="n">${x.m}-${x.s}-${x.k}</td><td class="n">${x.sg > 0 ? "+" : ""}${x.sg}</td><td class="n"><b>${x.poin}</b></td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+      note.textContent = "Urutan: poin (menang 3, seri 1, kalah 0) → head-to-head → selisih gol → jumlah gol → Gladiator." + (K ? ` Lolos ke babak gugur: ${SM.formatInfo(teams.length, ev.jumlah_grup, K).lolos.toLowerCase()}.` : "");
+    } else if (v === "jadwal") {
+      const days = [...new Set(ms.map(m => m.hari))].sort();
+      const gol = (m, tid) => goals.filter(g => g.match_id === m.id && g.team_id === tid).map(g => `${escH(g.nama || (g.no ? "#" + g.no : "Gol"))}${g.menit != null ? " " + g.menit + "'" : ""}${g.jenis === "penalti" ? " (p)" : g.jenis === "bunuh_diri" ? " (bd)" : ""}`).join(", ");
+      body = `<div class="fx">${days.map(d => `<h4>Hari ${d}${dayDate(d) ? " · " + tgl(dayDate(d)) : ""}</h4>` + ms.filter(m => m.hari === d).sort((a, b) => hm(a.jam).localeCompare(hm(b.jam)) || String(a.lapangan).localeCompare(String(b.lapangan))).map(m => {
+        const W = SM.winner(m), pen = m.fase === "penentu";
+        const stTxt = m.status === "berlangsung" ? `<span class="lv-live">LIVE</span>` : m.status === "selesai" ? "Selesai" : escH(m.kode);
+        const ph = m.fase === "grup" ? "Grup " + m.grup : pen ? "Gladiator penentu" : SM.babakNama(K, m.ronde);
+        const gs = !pen && m.status !== "terjadwal" ? `<div class="gs"><div>${gol(m, m.home_team_id)}</div><div>${gol(m, m.away_team_id)}</div></div>` : "";
+        return `<div class="fxr"><div class="tm">${hm(m.jam) || "--:--"}<small>${m.lapangan ? "Lap. " + escH(m.lapangan) : ""}</small></div>
+          <div class="h">${W === m.home_team_id ? `<b class="win">${nm(m, "home")}</b>` : nm(m, "home")}</div>
+          <div class="sc">${pen || m.status === "terjadwal" ? "vs" : `${m.skor_home}–${m.skor_away}`}<small>${stTxt} · ${escH(ph)}</small></div>
+          <div class="a">${W === m.away_team_id ? `<b class="win">${nm(m, "away")}</b>` : nm(m, "away")}</div>${gs}
+          ${SM.isGladiator(m) ? `<div class="gs" style="justify-content:center"><span><span class="glb">GLADIATOR</span> ${escH(tn[m.glad_pemenang])} · ${escH(SM.gladText(m).replace(/^Gladiator /, ""))}${m.glad_nama ? " · " + escH(m.glad_nama) : ""}</span></div>` : ""}</div>`; }).join("")).join("") || `<p class="note">Jadwal segera diumumkan.</p>`}</div>`;
+      note.textContent = "Skor = waktu normal. (p) penalti, (bd) bunuh diri.";
+    } else {
+      const top = SM.topScorers(goals); let rk = 0, pv = null;
+      body = top.length ? `<div style="overflow-x:auto"><table class="ts"><thead><tr><th>#</th><th>Pemain</th><th>Sekolah</th><th style="text-align:right">Gol</th></tr></thead><tbody>${top.slice(0, 20).map((x, i) => { if (x.gol !== pv) { rk = i + 1; pv = x.gol; }
+        return `<tr><td>${rk}</td><td><b>${escH(x.nama)}</b> <span style="color:var(--mute)">#${x.no}</span></td><td>${escH(tn[x.team_id])}</td><td class="g">${x.gol}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Belum ada gol.</p>`;
+      note.textContent = "Tidak termasuk gol bunuh diri dan gol Gladiator.";
+    }
+    if (v !== "bagan") { tree.innerHTML = body; document.querySelector("#bagan .swipe").style.display = "none"; }
+    head.insertAdjacentHTML("beforeend", tabsHtml);
+    head.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { lvView[ev.id] = b.dataset.lv; renderBk(); });
+  }
+  async function loadLive() {
+    if (!PCFG.supabaseUrl || !PCFG.supabaseAnonKey || !SM || document.hidden) return;
+    try {
+      const r = await fetch(`${PCFG.supabaseUrl}/rest/v1/rpc/sfl_public`, { method: "POST",
+        headers: { apikey: PCFG.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_season: Y }) });
+      if (!r.ok) return;
+      const d = await r.json(), sig = JSON.stringify([d.events, d.matches, d.goals]);
+      if (d && d.events && sig !== loadLive.sig) { loadLive.sig = sig; LIVE = d; renderBk(); }
+    } catch (e) { /* offline: tampilkan contoh bagan */ }
+  }
+  loadLive(); setInterval(loadLive, 45000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
+  renderBk();
+
   const lg = document.getElementById("logos");
   lg.innerHTML = [...SEK, ...SEK].map(s => `<div><img src="/img/sekolah/${s}.webp" alt="" loading="lazy"></div>`).join("");
 
