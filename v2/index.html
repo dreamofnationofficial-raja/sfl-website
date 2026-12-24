@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SFL Junior 2027 · Liga Sepak Bola Sekolah Jabodeta (contoh desain)</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Architects+Daughter&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2547;--navy2:#10305a;--blue:#2a63a3;--blue2:#6aa6ec;--lime:#d4ff1a;--lime2:#e6ff7a;--gc:#f5b700;--gc2:#ffd55c;--pink:#f272c4;--peach:#f9cf7c;
+--paper:#f3f6ec;--ink:#0b2547;--fd:"Bagel Fat One","Archivo Black",system-ui,sans-serif;--fl:"Archivo Black",Archivo,system-ui,sans-serif;--fh:"Architects Daughter",cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Archivo,system-ui,sans-serif;background:var(--paper);color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.grid-bg{background-image:linear-gradient(rgba(11,37,71,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(11,37,71,.06) 1px,transparent 1px);background-size:44px 44px}
+.dark-grid{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px}
+.kicker{font:400 13px/1 var(--fl);letter-spacing:.18em;text-transform:uppercase}
+.hand{font-family:var(--fh)}
+.outline{color:var(--lime);-webkit-text-stroke:.045em var(--navy);paint-order:stroke fill;text-shadow:.05em .06em 0 var(--navy)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:400 15px/1 var(--fl);padding:16px 24px;border-radius:999px;border:2.5px solid var(--navy);background:var(--lime);color:var(--navy);box-shadow:4px 4px 0 var(--navy);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--navy)}
+.btn:active{transform:translate(2px,2px) scale(.97);box-shadow:1px 1px 0 var(--navy)}
+.btn.ghost{background:#fff}
+
+/* NAV */
+.nav{position:fixed;inset:14px 14px auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border:2px solid var(--navy);box-shadow:3px 3px 0 var(--navy)}
+.nav .brand{display:flex;align-items:center;gap:10px;font:400 15px/1 var(--fl)}
+.nav .brand img{width:34px;height:34px;object-fit:contain}
+.nav ul{display:flex;gap:22px;list-style:none;font:600 14px/1 Archivo}
+.nav ul a{opacity:.75}.nav ul a:hover{opacity:1}
+.nav .btn{padding:11px 18px;font-size:13px;box-shadow:none;border-width:2px}
+@media(max-width:760px){.nav ul{display:none}.nav .brand span{display:none}}
+
+/* HERO */
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden}
+.hero-in{position:absolute;inset:0;display:grid;place-items:center}
+.collage{position:absolute;inset:0;pointer-events:none}
+.collage img{position:absolute;left:50%;top:50%;width:clamp(120px,17vw,250px);aspect-ratio:3/2;object-fit:cover;border:5px solid #fff;border-radius:10px;box-shadow:0 14px 30px rgba(11,37,71,.25);transform:translate(-50%,-50%) scale(.2);opacity:0}
+.title{position:relative;z-index:2;display:grid;grid-template-columns:auto auto auto;align-items:center;gap:clamp(8px,1.5vw,24px);font:400 clamp(80px,13.5vw,230px)/.82 var(--fd);letter-spacing:-.02em}
+.title .w{display:inline-block}
+.mascots{position:relative;display:flex;align-items:flex-end;justify-content:center;width:clamp(190px,24vw,380px)}
+.mascots img{width:56%;filter:drop-shadow(0 12px 16px rgba(11,37,71,.3))}
+.mascots img:first-child{margin-right:-12%;transform:rotate(-6deg)}
+.mascots img:last-child{transform:rotate(5deg)}
+.tag{position:absolute;z-index:3;font:400 clamp(16px,1.6vw,22px)/1.2 var(--fh);display:flex;align-items:center;gap:8px}
+.tag b{font:400 12px/1 var(--fl);letter-spacing:.14em;text-transform:uppercase;background:var(--navy);color:var(--lime);padding:7px 10px;border-radius:6px}
+.tag.t1{left:6vw;top:20%}.tag.t2{right:6vw;top:22%}.tag.t3{left:8vw;bottom:15%}
+.burst{position:absolute;z-index:3;right:9vw;bottom:13%;width:clamp(96px,10vw,150px);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font:400 12px/1 var(--fl);letter-spacing:.2em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.7}
+.hint i{width:2px;height:30px;background:var(--navy);animation:drip 1.6s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:760px){
+  .title{grid-template-columns:1fr;justify-items:center;font-size:30vw;gap:0}
+  .mascots{width:62vw;margin:-2vw 0}
+  .tag.t1{top:13%;left:5vw}.tag.t2{display:none}.tag.t3{bottom:11%;left:5vw}.burst{right:5vw;bottom:9%;width:84px}
+}
+
+/* TICKER */
+.ticker{position:relative;z-index:4;background:var(--lime);border-block:3px solid var(--navy);overflow:hidden;--chk:repeating-linear-gradient(90deg,var(--navy) 0 14px,var(--lime) 14px 28px)}
+.ticker::before,.ticker::after{content:"";display:block;height:10px;background:var(--chk)}
+.ticker .row{display:flex;width:max-content;animation:mq 26s linear infinite;padding:12px 0}
+.ticker span{font:400 clamp(22px,3vw,34px)/1 var(--fd);padding-right:28px;white-space:nowrap}
+.ticker span em{font-style:normal;color:var(--blue)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* MOMEN (horizontal) */
+.momen{position:relative;overflow:hidden;background:#fff}
+.momen-pin{height:100svh;min-height:560px;display:flex;align-items:center}
+.track{display:flex;gap:28px;align-items:center;padding:0 6vw;will-change:transform}
+.momen-head{flex:0 0 clamp(280px,30vw,440px)}
+.momen-head h2{font:400 clamp(56px,7vw,110px)/.9 var(--fd);margin:14px 0 18px}
+.momen-head p{font-size:17px;line-height:1.55;max-width:34ch;opacity:.8}
+.momen-head .hand{display:block;margin-top:18px;font-size:20px;color:var(--blue)}
+.mcard{flex:0 0 auto;width:clamp(260px,34vw,500px);position:relative}
+.mcard:nth-child(odd){transform:translateY(-4vh) rotate(-1.5deg)}
+.mcard:nth-child(even){transform:translateY(5vh) rotate(1.5deg)}
+.mcard figure{background:#fff;border:3px solid var(--navy);border-radius:14px;padding:10px 10px 14px;box-shadow:6px 6px 0 var(--navy)}
+.mcard img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+.mcard figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font:700 15px/1.3 Archivo}
+.chip{font:400 11px/1 var(--fl);letter-spacing:.1em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:var(--navy);color:var(--lime);white-space:nowrap}
+.chip.s1{background:var(--blue);color:#fff}
+.tape{position:absolute;top:-12px;left:50%;width:90px;height:26px;background:rgba(212,255,26,.75);transform:translateX(-50%) rotate(-4deg);border:1.5px dashed rgba(11,37,71,.3)}
+@media(max-width:760px){.momen-pin{height:auto;min-height:0;padding:90px 0 70px}.track{flex-direction:column;padding:0 22px;gap:34px}.momen-head{flex:none}.mcard{width:100%}.mcard:nth-child(n){transform:rotate(0)}}
+
+/* KENALAN */
+.kenal{padding:clamp(90px,12vw,160px) 6vw;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,6vw,90px);align-items:center}
+.polaroid{position:relative;background:#fff;border:3px solid var(--navy);border-radius:18px;padding:14px 14px 22px;box-shadow:10px 10px 0 var(--lime),10px 10px 0 2.5px var(--navy);transform:rotate(-3deg)}
+.polaroid .pic{position:relative;aspect-ratio:4/4.3;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 70%,#3d7fd0,var(--blue) 45%,var(--navy));display:flex;align-items:flex-end;justify-content:center}
+.polaroid .pic::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 110%,rgba(255,255,255,.07) 0 6deg,transparent 6deg 14deg)}
+.polaroid .pic img{position:relative;width:52%;margin:0 -6%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+.polaroid .cap{font:400 22px/1.2 var(--fh);text-align:center;margin-top:14px}
+.polaroid .tape{top:-14px}
+.kenal h2{font:400 clamp(46px,6vw,92px)/.92 var(--fd);margin:14px 0 20px}
+.kenal h2 .outline{display:inline-block}
+.kenal .lead{font-size:18px;line-height:1.6;max-width:52ch;opacity:.85}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}
+.duo div{border:2.5px solid var(--navy);border-radius:14px;padding:16px;background:#fff}
+.duo b{font:400 24px/1 var(--fd);display:block;margin-bottom:6px}
+.duo p{font-size:14.5px;line-height:1.5;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--navy);color:#fff;border-radius:14px;padding:16px 14px}
+.stat b{font:400 clamp(34px,3.6vw,52px)/1 var(--fd);color:var(--lime);display:block;font-variant-numeric:tabular-nums}
+.stat span{font:600 13px/1.3 Archivo;opacity:.85;display:block;margin-top:6px}
+@media(max-width:900px){.kenal{grid-template-columns:1fr}.polaroid{max-width:420px;margin:0 auto}.stats{grid-template-columns:repeat(2,1fr)}.duo{grid-template-columns:1fr}}
+
+/* DAFTAR ISI */
+.toc{padding:clamp(80px,10vw,140px) 6vw clamp(120px,14vw,190px);position:relative}
+.toc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.toc h2{font:400 clamp(50px,7vw,110px)/.9 var(--fd)}
+.toc h2 em{font-style:normal;color:var(--blue)}
+.toc .note{font:400 20px/1.3 var(--fh);display:flex;align-items:center;gap:10px}
+.toc .peek{position:absolute;right:7vw;top:clamp(20px,4vw,60px);width:clamp(90px,10vw,150px)}
+.folders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,26px);margin-top:44px}
+.folder{position:relative;display:block;padding-top:22px;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.folder:hover{transform:translateY(-8px) rotate(-1deg)}
+.folder .tab{position:absolute;top:0;left:0;width:46%;height:30px;background:var(--fc,var(--navy));border:2.5px solid var(--navy);border-bottom:0;border-radius:12px 12px 0 0}
+.folder .body{position:relative;aspect-ratio:1.25;background:var(--fc,var(--navy));border:2.5px solid var(--navy);border-radius:0 14px 14px 14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:5px 5px 0 var(--navy);overflow:hidden}
+.folder .body::after{content:"";position:absolute;left:10%;right:-10%;bottom:-30%;height:70%;background:var(--lime);border-radius:12px;transform:rotate(-8deg);opacity:.95;border:2.5px solid var(--navy)}
+.folder .num{font:400 clamp(34px,4vw,56px)/1 var(--fd);color:var(--lime);position:relative;z-index:1}
+.folder .lbl{position:relative;z-index:2;font:400 clamp(13px,1.3vw,17px)/1.15 var(--fl);color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:8px;padding:8px 10px;align-self:flex-start}
+.folder.gc{--fc:#1a1408}.folder.gc .num{color:var(--gc2)}.folder.gc .body::after{background:var(--gc)}
+@media(max-width:760px){.folders{grid-template-columns:1fr 1fr}.toc .peek{display:none}}
+
+/* CHAPTERS */
+.chap{position:relative;z-index:1;margin-top:-64px;color:#fff;background:var(--bgc,var(--navy));padding:clamp(110px,12vw,170px) 6vw clamp(110px,12vw,170px);border-radius:28px 28px 0 0;overflow:hidden;--acc:var(--lime)}
+.chap::before{content:"";position:absolute;inset:0;pointer-events:none}
+.chap .ftab{position:absolute;top:0;left:6vw;display:flex;align-items:center;gap:12px;height:56px;padding:0 22px;background:var(--acc);color:var(--navy);border-radius:0 0 16px 16px;font:400 14px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase}
+.chap .ftab b{font:400 24px/1 var(--fd);letter-spacing:0}
+.chap .grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(30px,5vw,80px);align-items:center}
+.chap .tier{display:inline-block;font:400 12px/1 var(--fl);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);border:1.5px solid var(--acc);border-radius:999px;padding:8px 12px}
+.chap h2{font:400 clamp(54px,8vw,128px)/.88 var(--fd);margin:18px 0 22px;color:var(--acc)}
+.chap .desc{font-size:clamp(16px,1.4vw,19px);line-height:1.6;max-width:50ch;color:#dbe5ff}
+.facts{display:grid;gap:10px;margin-top:26px;max-width:560px}
+.fact{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px}
+.fact i{font-style:normal;font:400 11px/1.4 var(--fl);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);min-width:58px;padding-top:2px}
+.fact span{font-size:15.5px;line-height:1.45}
+.analog{margin-top:20px;font:400 20px/1.3 var(--fh);color:var(--acc)}
+.stage{position:relative;min-height:clamp(380px,46vw,620px)}
+.phone{position:absolute;width:clamp(150px,15vw,230px);aspect-ratio:560/1212;border-radius:30px;background:#0a0f1a;padding:9px;border:2px solid rgba(255,255,255,.2);box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 6px var(--acc)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:22px}
+.phone::before{content:"";position:absolute;top:16px;left:50%;width:34%;height:14px;transform:translateX(-50%);background:#0a0f1a;border-radius:999px;z-index:1}
+.photo{position:absolute;width:clamp(200px,24vw,360px);border:5px solid #fff;border-radius:12px;box-shadow:0 24px 50px rgba(0,0,0,.4)}
+.photo img{aspect-ratio:3/2;object-fit:cover;border-radius:7px}
+.spark{position:absolute;width:42px;color:var(--acc);opacity:.9}
+.mini{position:absolute;width:clamp(90px,10vw,150px);filter:drop-shadow(0 12px 14px rgba(0,0,0,.4))}
+.chap.parent{--acc:var(--peach);--bgc:#132c52}
+.chap.gcs{--acc:var(--pink);--bgc:#0f2647}
+.chap.reg{--acc:var(--lime);--bgc:#0b2547}
+.chap.gcx{--acc:var(--gc2);--bgc:#120e05}
+.chap.gcx::before{background:radial-gradient(circle at 75% 45%,rgba(245,183,0,.28),transparent 55%)}
+.chap.gcx h2 .ch{background:linear-gradient(180deg,#fff1b8,var(--gc) 60%,#c98a00);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.gcbadge{position:absolute;left:50%;top:50%;width:min(88%,440px);transform:translate(-50%,-50%)}
+@media(max-width:900px){.chap .grid{grid-template-columns:1fr}.stage{min-height:420px;margin-top:10px}}
+
+/* PETA */
+.peta{padding:clamp(90px,11vw,150px) 6vw;background:#fff;position:relative}
+.peta .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.peta h2{font:400 clamp(48px,6.5vw,100px)/.9 var(--fd)}
+.peta p{max-width:44ch;font-size:17px;line-height:1.55;opacity:.8}
+.map{margin-top:40px;border:3px solid var(--navy);border-radius:24px;background:var(--navy);overflow:hidden;box-shadow:8px 8px 0 var(--lime),8px 8px 0 2.5px var(--navy)}
+.map svg{display:block;width:100%;height:auto}
+
+/* SEKOLAH */
+.sek{padding:70px 0 90px;background:var(--paper);overflow:hidden}
+.sek h3{text-align:center;font:400 clamp(28px,3.4vw,46px)/1 var(--fd);margin-bottom:28px;padding:0 6vw}
+.logos{display:flex;width:max-content;gap:18px;animation:mq 44s linear infinite}
+.logos div{width:120px;height:120px;flex:0 0 auto;background:#fff;border:2.5px solid var(--navy);border-radius:20px;display:grid;place-items:center;padding:14px}
+.logos img{max-height:100%;object-fit:contain}
+
+/* CTA */
+.cta{position:relative;background:var(--lime);padding:clamp(100px,12vw,170px) 6vw;text-align:center;overflow:hidden;border-top:3px solid var(--navy)}
+.cta h2{font:400 clamp(70px,15vw,240px)/.82 var(--fd);color:var(--navy)}
+.cta p{font-size:clamp(17px,1.6vw,21px);max-width:46ch;margin:26px auto 34px;line-height:1.5}
+.cta .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cta .btn{background:var(--navy);color:var(--lime)}
+.cta .btn.ghost{background:#fff;color:var(--navy)}
+.cta .m{position:absolute;bottom:-10px;width:clamp(110px,14vw,220px)}
+.cta .m.l{left:3vw;transform:rotate(-8deg)}.cta .m.r{right:3vw;transform:rotate(8deg)}
+@media(max-width:760px){.cta .m{width:96px;opacity:.9}}
+footer{background:var(--navy);color:#c3d3ec;padding:34px 6vw;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+footer b{color:#fff}
+.demo{position:fixed;left:14px;bottom:14px;z-index:60;font:400 11px/1 var(--fl);letter-spacing:.12em;text-transform:uppercase;background:var(--pink);color:#fff;padding:9px 12px;border-radius:999px;border:2px solid var(--navy)}
+
+/* split letters */
+.split .ch{display:inline-block;will-change:transform}
+.split .wd{display:inline-block;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.burst,.ticker .row,.logos,.hint i{animation:none}}
+</style>
+</head>
+<body>
+<div class="demo">Contoh desain · belum tayang</div>
+
+<nav class="nav">
+  <a class="brand" href="#top"><img src="/img/logo-sfl-junior.webp" alt="SFL Junior"><span>SFL Junior 2027</span></a>
+  <ul><li><a href="#momen">Momen</a></li><li><a href="#kenal">Tentang</a></li><li><a href="#isi">Kompetisi</a></li><li><a href="#peta">Kota</a></li></ul>
+  <a class="btn" href="/portal/#daftar">Buat Akun Tim</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero grid-bg" id="top">
+  <div class="hero-in">
+    <div class="collage" aria-hidden="true">
+      <img src="/img/arsip/s2/00-k.webp" alt=""><img src="/img/arsip/s1/01-k.webp" alt=""><img src="/img/arsip/s2/01-k.webp" alt="">
+      <img src="/img/arsip/s1/02-k.webp" alt=""><img src="/img/arsip/s2/02-k.webp" alt=""><img src="/img/arsip/s1/03-k.webp" alt="">
+      <img src="/img/arsip/s2/03-k.webp" alt=""><img src="/img/arsip/s1/04-k.webp" alt=""><img src="/img/arsip/s2/04-k.webp" alt="">
+      <img src="/img/arsip/s1/05-k.webp" alt=""><img src="/img/arsip/s1/06-k.webp" alt=""><img src="/img/arsip/s1/07-k.webp" alt="">
+    </div>
+    <h1 class="title" aria-label="SFL Junior">
+      <span class="w w1 outline">SFL</span>
+      <span class="mascots"><img src="/img/maskot/tetes-sapa.webp" alt="Seagel"><img src="/img/maskot/monster-sapa.webp" alt="Tuzuu"></span>
+      <span class="w w2 outline">2027</span>
+    </h1>
+    <p class="tag t1 hand">Liga sepak bola sekolah <svg width="40" height="26" viewBox="0 0 40 26" fill="none" stroke="#0b2547" stroke-width="2.4" stroke-linecap="round"><path d="M2 4c10 2 22 6 32 18M34 22l1-9M34 22l-9-1"/></svg></p>
+    <p class="tag t2"><b>Jabodeta · 2027</b></p>
+    <p class="tag t3 hand"><b>U-8 · U-10 · U-12</b> mulai 31 Januari</p>
+    <svg class="burst" viewBox="0 0 120 120" aria-hidden="true"><path fill="#d4ff1a" stroke="#0b2547" stroke-width="3" d="M60 4l9 20 20-11-2 23 23-1-14 18 19 13-22 7 8 21-22-7-6 22-13-18-13 18-6-22-22 7 8-21-22-7 19-13L13 35l23 1-2-23 20 11z"/><text x="60" y="56" text-anchor="middle" font-family="Archivo Black" font-size="15" fill="#0b2547">SFL</text><text x="60" y="74" text-anchor="middle" font-family="Archivo Black" font-size="12" fill="#0b2547">JUNIOR</text></svg>
+    <div class="hint">Scroll<i></i></div>
+  </div>
+</section>
+
+<div class="ticker"><div class="row" aria-hidden="true">
+  <span>SFL JUNIOR 2027 <em>✱</em></span><span>REGIONAL SERIES <em>✱</em></span><span>GRAND CHAMPIONS <em>✱</em></span><span>GCS <em>✱</em></span><span>PARENT CUP <em>✱</em></span><span>SFLIGA.COM <em>✱</em></span><span>@SFL.JUNIOR <em>✱</em></span>
+  <span>SFL JUNIOR 2027 <em>✱</em></span><span>REGIONAL SERIES <em>✱</em></span><span>GRAND CHAMPIONS <em>✱</em></span><span>GCS <em>✱</em></span><span>PARENT CUP <em>✱</em></span><span>SFLIGA.COM <em>✱</em></span><span>@SFL.JUNIOR <em>✱</em></span>
+</div></div>
+
+<!-- MOMEN -->
+<section class="momen" id="momen">
+  <div class="momen-pin">
+    <div class="track">
+      <div class="momen-head">
+        <span class="kicker">Rekam jejak</span>
+        <h2 class="split">Momen &amp; Juara</h2>
+        <p>Dua musim, 54 tim, dan ratusan senyum di lapangan. Ini sebagian ceritanya.</p>
+        <span class="hand">geser terus →</span>
+      </div>
+      <div class="mcard"><span class="tape"></span><figure><img src="/img/arsip/s2/00.webp" alt="Tim juara Season 2" loading="lazy"><figcaption>Juara Season 2 <span class="chip">Season 2</span></figcaption></figure></div>
+      <div class="mcard"><figure><img src="/img/arsip/s2/01.webp" alt="Angkat piala juara" loading="lazy"><figcaption>Angkat piala juara <span class="chip">Season 2</span></figcaption></figure></div>
+      <div class="mcard"><span class="tape"></span><figure><img src="/img/arsip/s1/02.webp" alt="Selebrasi juara Season 1" loading="lazy"><figcaption>Selebrasi juara <span class="chip s1">Season 1</span></figcaption></figure></div>
+      <div class="mcard"><figure><img src="/img/arsip/s2/03.webp" alt="Momen Season 2" loading="lazy"><figcaption>Semangat di lapangan <span class="chip">Season 2</span></figcaption></figure></div>
+      <div class="mcard"><span class="tape"></span><figure><img src="/img/arsip/s1/04.webp" alt="Momen Season 1" loading="lazy"><figcaption>Jonas Mini Soccer, 30 Agustus 2025 <span class="chip s1">Season 1</span></figcaption></figure></div>
+      <div class="mcard"><figure><img src="/img/arsip/s1/06.webp" alt="Momen Season 1" loading="lazy"><figcaption>Kebersamaan tim <span class="chip s1">Season 1</span></figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<!-- KENALAN -->
+<section class="kenal grid-bg" id="kenal">
+  <div class="polaroid rv">
+    <span class="tape"></span>
+    <div class="pic"><img src="/img/maskot/tetes-bola.webp" alt="Seagel"><img src="/img/maskot/monster-bola.webp" alt="Tuzuu"></div>
+    <p class="cap">Seagel &amp; Tuzuu, maskot SFL ⚽</p>
+  </div>
+  <div>
+    <span class="kicker">Tentang SFL</span>
+    <h2 class="split">Kenalan dengan <span class="outline">SFL Junior</span></h2>
+    <p class="lead rv">Student Football League (SFL) adalah liga sepak bola antarsekolah di Jabodeta untuk anak SD: U-8, U-10, dan U-12. Satu musim penuh, empat kompetisi, satu gelar tertinggi: Grand Champions.</p>
+    <div class="duo rv">
+      <div><b style="color:var(--blue)">Seagel</b><p>Tetes air yang lincah dan selalu ceria. Paling semangat menyapa semua tim.</p></div>
+      <div><b style="color:#3aa02a">Tuzuu</b><p>Monster hijau bertenaga super. Tendangannya bisa sampai ke langit!</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><b data-n="54">54</b><span>Tim berpartisipasi</span></div>
+      <div class="stat rv"><b data-n="114">114</b><span>Pertandingan</span></div>
+      <div class="stat rv"><b data-n="756">756</b><span>Pemain</span></div>
+      <div class="stat rv"><b data-n="2">2</b><span>Season</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DAFTAR ISI -->
+<section class="toc grid-bg" id="isi">
+  <img class="peek" src="/img/maskot/monster-lari.webp" alt="">
+  <div class="toc-head">
+    <div><span class="kicker">Satu musim, empat kompetisi</span><h2 class="split">Daftar <em>Isi</em></h2></div>
+    <p class="note">pilih map-nya <svg width="46" height="30" viewBox="0 0 46 30" fill="none" stroke="#0b2547" stroke-width="2.4" stroke-linecap="round"><path d="M3 4c14 0 28 6 36 20M39 24l2-10M39 24l-10-2"/></svg></p>
+  </div>
+  <div class="folders">
+    <a class="folder rv" href="#c1" style="--fc:#132c52"><span class="tab"></span><div class="body"><span class="num">01</span><span class="lbl">Parent Cup</span></div></a>
+    <a class="folder rv" href="#c2" style="--fc:#0f2647"><span class="tab"></span><div class="body"><span class="num">02</span><span class="lbl">GCS</span></div></a>
+    <a class="folder rv" href="#c3"><span class="tab"></span><div class="body"><span class="num">03</span><span class="lbl">Regional Series</span></div></a>
+    <a class="folder gc rv" href="#c4"><span class="tab"></span><div class="body"><span class="num">04</span><span class="lbl">Grand Champions</span></div></a>
+  </div>
+</section>
+
+<!-- BAB 01 -->
+<section class="chap parent dark-grid" id="c1">
+  <div class="ftab"><b>01</b> Parent Cup</div>
+  <div class="grid">
+    <div>
+      <span class="tier">Komunitas</span>
+      <h2 class="split">Parent Cup</h2>
+      <p class="desc rv">Turnamen khusus orang tua dan wali murid untuk memperkuat ikatan komunitas sekolah. Kali ini, giliran ayah dan bunda yang turun ke lapangan.</p>
+      <div class="facts rv"><div class="fact"><i>Siapa</i><span>Orang tua &amp; wali murid sekolah peserta</span></div><div class="fact"><i>Kapan</i><span>Diumumkan kemudian</span></div></div>
+      <p class="analog rv">✱ turnamen komunitas</p>
+    </div>
+    <div class="stage">
+      <div class="photo fl" style="left:4%;top:8%;transform:rotate(-6deg)" data-y="-60"><img src="/img/arsip/s2/02-k.webp" alt=""></div>
+      <div class="photo fl" style="right:2%;top:40%;transform:rotate(5deg)" data-y="50"><img src="/img/arsip/s1/05-k.webp" alt=""></div>
+      <img class="mini fl" src="/img/maskot/tetes-sapa.webp" style="left:6%;bottom:2%" data-y="-30" alt="">
+      <svg class="spark" style="right:12%;top:6%" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0l4 16 16 4-16 4-4 16-4-16L0 20l16-4z"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- BAB 02 -->
+<section class="chap gcs dark-grid" id="c2">
+  <div class="ftab"><b>02</b> GCS</div>
+  <div class="grid">
+    <div>
+      <span class="tier">Ajang komunitas</span>
+      <h2 class="split">Gladiator Community Shield</h2>
+      <p class="desc rv">Turnamen undangan eksklusif untuk menjaga tensi persaingan. Ajang gengsi tersendiri, bukan jalur ke Grand Champions.</p>
+      <div class="facts rv"><div class="fact"><i>Siapa</i><span>5 tim terpilih per kategori</span></div><div class="fact"><i>Kapan</i><span>Mengikuti kalender sekolah</span></div></div>
+      <p class="analog rv">✱ setara Community Shield</p>
+    </div>
+    <div class="stage">
+      <div class="photo fl" style="right:6%;top:4%;transform:rotate(4deg)" data-y="-50"><img src="/img/arsip/s1/03-k.webp" alt=""></div>
+      <div class="photo fl" style="left:0;top:46%;transform:rotate(-5deg)" data-y="60"><img src="/img/arsip/s2/03-k.webp" alt=""></div>
+      <img class="mini fl" src="/img/maskot/monster-bola.webp" style="right:4%;bottom:0" data-y="-40" alt="">
+      <svg class="spark" style="left:10%;top:10%" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0l4 16 16 4-16 4-4 16-4-16L0 20l16-4z"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- BAB 03 -->
+<section class="chap reg dark-grid" id="c3">
+  <div class="ftab"><b>03</b> Regional Series</div>
+  <div class="grid">
+    <div>
+      <span class="tier">Kualifikasi wilayah</span>
+      <h2 class="split">Regional Series</h2>
+      <p class="desc rv">Seri kualifikasi di empat kota dan satu-satunya jalur ke Grand Champions. Format 7 lawan 7: fase grup 2×10 menit, semifinal &amp; final 2×12 menit.</p>
+      <div class="facts rv">
+        <div class="fact"><i>Siapa</i><span>10 sekolah per kategori di tiap kota</span></div>
+        <div class="fact"><i>Kapan</i><span>Mulai 31 Januari 2027 · Jakarta, ACS Jakarta (East Campus)</span></div>
+        <div class="fact"><i>Hadiah</i><span>Trofi regional custom · juara 3 bersama · 15 medali per tim · juara 1 lolos ke Grand Champions</span></div>
+      </div>
+      <p class="analog rv">✱ setara liga domestik</p>
+    </div>
+    <div class="stage">
+      <div class="phone fl" style="left:6%;top:4%;transform:rotate(-7deg)" data-y="-70"><img src="/img/panduan/beranda.webp" alt="Akun Tim SFL"></div>
+      <div class="phone fl" style="right:6%;top:14%;transform:rotate(6deg)" data-y="40"><img src="/img/panduan/idcard.webp" alt="ID card SFL"></div>
+      <svg class="spark" style="left:44%;top:0" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0l4 16 16 4-16 4-4 16-4-16L0 20l16-4z"/></svg>
+      <svg class="spark" style="right:2%;bottom:6%;width:30px" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0l4 16 16 4-16 4-4 16-4-16L0 20l16-4z"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- BAB 04 -->
+<section class="chap gcx" id="c4">
+  <div class="ftab"><b>04</b> Grand Champions</div>
+  <div class="grid">
+    <div>
+      <span class="tier">Puncak musim</span>
+      <h2 class="split">Grand Champions</h2>
+      <p class="desc rv">Mempertemukan juara dari setiap Regional Series untuk memperebutkan gelar penguasa Jabodeta. Hanya para juara yang bisa sampai di sini.</p>
+      <div class="facts rv"><div class="fact"><i>Siapa</i><span>4 sekolah per kategori (juara 4 Regional Series)</span></div><div class="fact"><i>Kapan</i><span>Akhir tahun, penutup musim</span></div></div>
+      <p class="analog rv">✱ setara Liga Champions</p>
+    </div>
+    <div class="stage">
+      <svg class="gcbadge fl" data-y="-30" viewBox="0 0 400 400" aria-hidden="true">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".55" stop-color="#f5b700"/><stop offset="1" stop-color="#b67d00"/></linearGradient></defs>
+        <circle cx="200" cy="200" r="182" fill="none" stroke="#f5b700" stroke-width="3" stroke-dasharray="4 10" class="ringspin"/>
+        <circle cx="200" cy="200" r="150" fill="#1d1608" stroke="url(#g1)" stroke-width="10"/>
+        <path d="M200 92l28 58 64 9-46 45 11 63-57-30-57 30 11-63-46-45 64-9z" fill="url(#g1)" stroke="#5a3d00" stroke-width="4"/>
+        <text x="200" y="300" text-anchor="middle" font-family="Archivo Black" font-size="19" letter-spacing="4" fill="#ffd55c">GRAND CHAMPIONS</text>
+        <text x="200" y="326" text-anchor="middle" font-family="Archivo Black" font-size="13" letter-spacing="5" fill="#c9a24a">SFL JUNIOR 2027</text>
+      </svg>
+      <svg class="spark" style="left:8%;top:10%;color:#ffd55c" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0l4 16 16 4-16 4-4 16-4-16L0 20l16-4z"/></svg>
+      <svg class="spark" style="right:6%;bottom:12%;width:30px;color:#ffd55c" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0l4 16 16 4-16 4-4 16-4-16L0 20l16-4z"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- PETA -->
+<section class="peta" id="peta">
+  <div class="head">
+    <div><span class="kicker">Jalan menuju puncak</span><h2 class="split">Empat kota, satu takhta</h2></div>
+    <p class="rv">Regional Series digelar di Jakarta, Bogor, Depok, dan Tangerang. Juara 1 tiap kategori di tiap kota melaju ke Grand Champions.</p>
+  </div>
+  <div class="map rv">
+    <svg viewBox="0 0 1000 520" role="img" aria-label="Peta Regional Series Jabodeta">
+      <defs><pattern id="gp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.06)"/></pattern></defs>
+      <rect width="1000" height="520" fill="url(#gp)"/>
+      <path d="M120 150c60-60 170-80 260-60s150 20 230-10 200-20 260 40 40 160-20 230-120 110-230 120-240-10-330-30-170-60-200-120 0-110 30-170z" fill="rgba(106,166,236,.12)" stroke="rgba(106,166,236,.5)" stroke-width="2" stroke-dasharray="6 8"/>
+      <g fill="none" stroke="#d4ff1a" stroke-width="3" stroke-dasharray="10 9" stroke-linecap="round" class="routes">
+        <path d="M520 180C560 220 580 250 600 270"/><path d="M250 250C380 250 500 260 600 270"/><path d="M470 400C520 330 560 300 600 270"/><path d="M560 450C580 380 590 320 600 270"/>
+      </g>
+      <g font-family="Archivo Black" font-size="17">
+        <g class="pin"><circle cx="520" cy="180" r="13" fill="#d4ff1a" stroke="#0b2547" stroke-width="4"/><rect x="380" y="118" width="120" height="34" rx="17" fill="#fff"/><text x="440" y="141" text-anchor="middle" fill="#0b2547">JAKARTA</text><text x="545" y="160" fill="#d4ff1a" font-size="13">31 JAN · ACS</text></g>
+        <g class="pin"><circle cx="250" cy="250" r="13" fill="#d4ff1a" stroke="#0b2547" stroke-width="4"/><rect x="150" y="196" width="150" height="34" rx="17" fill="#fff"/><text x="225" y="219" text-anchor="middle" fill="#0b2547">TANGERANG</text></g>
+        <g class="pin"><circle cx="470" cy="400" r="13" fill="#d4ff1a" stroke="#0b2547" stroke-width="4"/><rect x="330" y="420" width="110" height="34" rx="17" fill="#fff"/><text x="385" y="443" text-anchor="middle" fill="#0b2547">DEPOK</text></g>
+        <g class="pin"><circle cx="560" cy="450" r="13" fill="#d4ff1a" stroke="#0b2547" stroke-width="4"/><rect x="590" y="436" width="104" height="34" rx="17" fill="#fff"/><text x="642" y="459" text-anchor="middle" fill="#0b2547">BOGOR</text></g>
+      </g>
+      <g class="crown"><circle cx="600" cy="270" r="46" fill="#1d1608" stroke="#f5b700" stroke-width="5"/><path d="M600 240l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#f5b700"/><text x="660" y="262" font-family="Bagel Fat One" font-size="30" fill="#ffd55c">Grand</text><text x="660" y="294" font-family="Bagel Fat One" font-size="30" fill="#ffd55c">Champions</text></g>
+    </svg>
+  </div>
+</section>
+
+<!-- SEKOLAH -->
+<section class="sek">
+  <h3 class="split">Sekolah yang pernah bertanding</h3>
+  <div class="logos" id="logos"></div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <img class="m l" src="/img/maskot/tetes-tendang.webp" alt="">
+  <img class="m r" src="/img/maskot/monster-lari.webp" alt="">
+  <span class="kicker">Musim 2027 segera dimulai</span>
+  <h2 class="split">Ayo Main!</h2>
+  <p>Buat Akun Tim sekolahmu, simpan data pemain sekali, dan ikut event SFL sepanjang musim.</p>
+  <div class="btns"><a class="btn" href="/portal/#daftar">Buat Akun Tim →</a><a class="btn ghost" href="/faq/">Tanya jawab</a></div>
+</section>
+<footer><span><b>SFL · Student Football League</b> · Jabodeta</span><span>sfliga.com · @sfl.junior</span></footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script>
+(() => {
+  const SEK = ["al-azhar-15-pamulang","al-jabr","al-syukro-universal","al-wildan-4-jakarta","al-zahra-indonesia","bm-400","cikal-harapan-bsd","insan-cendekia-madani","jakarta-islamic-school","mentari-intercultural-school-jakarta","sd-al-jannah","sd-islam-al-azkiya-depok","sd-islam-ruhama","sd-yasporbi-1","sdi-asysyakirin","sdit-auliya","sdit-finsa","sds-alam-madinah-school","tara-salvia"];
+  const lg = document.getElementById("logos");
+  lg.innerHTML = [...SEK, ...SEK].map(s => `<div><img src="/img/sekolah/${s}.webp" alt="" loading="lazy"></div>`).join("");
+
+  // pecah judul jadi huruf
+  document.querySelectorAll(".split").forEach(el => {
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(w => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.append(" "); return; }
+          const wd = document.createElement("span"); wd.className = "wd";
+          [...w].forEach(c => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; wd.append(s); });
+          frag.append(wd);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+    walk(el);
+  });
+
+  if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  gsap.registerPlugin(ScrollTrigger);
+  const E = "power3.out";
+
+  // intro hero
+  gsap.from(".title .w1", { xPercent: -40, opacity: 0, duration: .9, ease: "back.out(1.6)" });
+  gsap.from(".title .w2", { xPercent: 40, opacity: 0, duration: .9, ease: "back.out(1.6)" });
+  gsap.from(".mascots img", { y: 120, scale: .6, opacity: 0, duration: .8, ease: "back.out(1.8)", stagger: .12, delay: .15 });
+  gsap.from(".tag, .burst", { y: 24, opacity: 0, duration: .6, ease: E, stagger: .08, delay: .45 });
+
+  // hero: kolase foto meledak saat scroll
+  const mm = gsap.matchMedia();
+  mm.add({ d: "(min-width: 761px)", m: "(max-width: 760px)" }, ctx => {
+    const mob = ctx.conditions.m;
+    const P = mob
+      ? [[-30,-36,-8],[28,-38,7],[-34,-14,5],[32,-12,-6],[-28,14,-5],[30,16,8],[-32,36,6],[28,38,-7],[0,-44,3],[0,44,-4],[-6,-26,0],[6,26,0]]
+      : [[-38,-30,-8],[-14,-36,5],[14,-34,-4],[38,-28,7],[-42,0,6],[42,2,-6],[-36,30,-5],[-12,36,4],[12,35,-6],[38,30,5],[-26,-8,3],[26,10,-3]];
+    const imgs = gsap.utils.toArray(".collage img");
+    const tl = gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "+=110%", scrub: .6, pin: true } });
+    imgs.forEach((im, i) => {
+      const [x, y, r] = P[i % P.length];
+      tl.to(im, { opacity: 1, scale: 1, rotation: r, x: `${x}vw`, y: `${y}vh`, ease: "power2.out", duration: 1 }, i * .04);
+    });
+    tl.to(".title .w1", { xPercent: -14, ease: "none", duration: 1 }, 0)
+      .to(".title .w2", { xPercent: 14, ease: "none", duration: 1 }, 0)
+      .to(".mascots", { scale: 1.12, ease: "none", duration: 1 }, 0)
+      .to(".tag, .hint", { opacity: 0, duration: .3 }, 0);
+
+    // galeri momen geser horizontal (desktop)
+    if (!mob) {
+      const track = document.querySelector(".track");
+      gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: "none",
+        scrollTrigger: { trigger: ".momen", start: "top top", end: () => "+=" + (track.scrollWidth - innerWidth), scrub: .8, pin: true, invalidateOnRefresh: true } });
+    }
+  });
+
+  // huruf judul naik satu per satu
+  gsap.utils.toArray(".split").forEach(el => {
+    gsap.from(el.querySelectorAll(".ch"), { yPercent: 110, opacity: 0, rotation: 6, duration: .55, ease: "back.out(1.7)", stagger: .025,
+      scrollTrigger: { trigger: el, start: "top 85%" } });
+  });
+  // muncul halus
+  ScrollTrigger.batch(".rv", { start: "top 88%", onEnter: b => gsap.from(b, { y: 40, opacity: 0, duration: .6, ease: E, stagger: .06, overwrite: true }) });
+
+  // angka naik
+  gsap.utils.toArray(".stat b[data-n]").forEach(b => {
+    const o = { v: 0 }, n = +b.dataset.n;
+    gsap.to(o, { v: n, duration: 1.4, ease: "power2.out", scrollTrigger: { trigger: b, start: "top 90%" }, onUpdate: () => b.textContent = Math.round(o.v) });
+  });
+
+  // bab: map folder ditarik naik
+  gsap.utils.toArray(".chap").forEach(ch => {
+    gsap.from(ch, { y: 140, scale: .96, ease: "power2.out", scrollTrigger: { trigger: ch, start: "top bottom", end: "top 40%", scrub: .6 } });
+    ch.querySelectorAll(".fl").forEach(f => {
+      gsap.to(f, { y: +f.dataset.y || 0, ease: "none", scrollTrigger: { trigger: ch, start: "top bottom", end: "bottom top", scrub: .8 } });
+    });
+    gsap.from(ch.querySelectorAll(".phone,.photo,.mini,.gcbadge"), { opacity: 0, scale: .7, duration: .7, ease: "back.out(1.6)", stagger: .1,
+      scrollTrigger: { trigger: ch, start: "top 60%" } });
+  });
+  gsap.to(".ringspin", { rotation: 360, transformOrigin: "50% 50%", duration: 30, repeat: -1, ease: "none" });
+
+  // peta: rute tergambar
+  const routes = gsap.utils.toArray(".routes path");
+  routes.forEach(p => { const L = p.getTotalLength(); gsap.set(p, { strokeDasharray: L, strokeDashoffset: L }); });
+  gsap.timeline({ scrollTrigger: { trigger: ".map", start: "top 70%" } })
+    .from(".pin", { scale: 0, transformOrigin: "50% 50%", opacity: 0, duration: .45, ease: "back.out(2)", stagger: .12 })
+    .to(routes, { strokeDashoffset: 0, duration: 1, ease: "power2.inOut", stagger: .1 })
+    .from(".crown", { scale: 0, transformOrigin: "600px 270px", duration: .6, ease: "back.out(2)" });
+
+  // CTA maskot
+  gsap.from(".cta .m", { y: 200, duration: .8, ease: "back.out(1.6)", stagger: .1, scrollTrigger: { trigger: ".cta", start: "top 70%" } });
+})();
+</script>
+</body>
+</html>
